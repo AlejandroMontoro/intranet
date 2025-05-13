@@ -1,0 +1,230 @@
+/* Estilos compartidos para páginas de autenticación */
+body {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+}
+
+/* Contenedor principal */
+.login-container, .recovery-container {
+    width: 100%;
+    max-width: 400px;
+    padding: 2rem;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    position: relative;
+}
+
+.login-container::before, .recovery-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--sidebar-bg);
+    border-radius: 10px 10px 0 0;
+}
+
+/* Encabezado */
+.login-header, .recovery-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.login-header img, .recovery-header img {
+    height: 60px;
+    margin-bottom: 0.8rem;
+}
+
+.login-header h2, .recovery-header h2 {
+    color: var(--sidebar-bg);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    font-size: 1.5rem;
+}
+
+.login-header p, .recovery-header p {
+    color: #6c757d;
+    font-size: 0.85rem;
+}
+
+/* Campos de formulario */
+.input-group-custom {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.input-group-custom .input-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    z-index: 4;
+    font-size: 1rem;
+}
+
+.input-group-custom .form-control {
+    padding-left: 42px;
+    height: 48px;
+    border-radius: 6px;
+    border: 1px solid #e0e6ed;
+    transition: all 0.2s;
+    font-size: 0.95rem;
+}
+
+.input-group-custom label {
+    position: absolute;
+    left: 42px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    transition: all 0.2s;
+    pointer-events: none;
+    background: transparent;
+    padding: 0 5px;
+    font-size: 0.9rem;
+}
+
+.input-group-custom .form-control:focus {
+    border-color: var(--sidebar-bg);
+    box-shadow: 0 0 0 0.2rem rgba(46, 105, 248, 0.1);
+}
+
+.input-group-custom .form-control:focus+label,
+.input-group-custom .form-control:not(:placeholder-shown)+label {
+    top: 0;
+    transform: translateY(-50%) scale(0.85);
+    background: white;
+    color: var(--sidebar-bg);
+    left: 37px;
+}
+
+/* Botones */
+.btn-login, .btn-recovery {
+    background-color: var(--sidebar-bg);
+    color: white;
+    padding: 0.65rem;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+    width: 100%;
+    transition: all 0.2s;
+    height: 46px;
+    font-size: 0.95rem;
+}
+
+.btn-login:hover, .btn-recovery:hover {
+    background-color: #1a56e9;
+}
+
+/* Enlaces */
+.forgot-password {
+    text-align: right;
+    margin-bottom: 1.5rem;
+}
+
+.forgot-password a {
+    color: #6c757d;
+    font-size: 0.82rem;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.forgot-password a:hover {
+    color: var(--sidebar-bg);
+}
+
+.login-footer, .back-to-login {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.login-footer a, .back-to-login a {
+    color: var(--sidebar-bg);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.login-footer a:hover, .back-to-login a:hover {
+    text-decoration: underline;
+}
+
+/* Efecto de carga */
+.spinner-border {
+    display: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-width: 0.15em;
+}
+
+/* Modal styles */
+.modal-admin .modal-header {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.modal-admin .modal-title {
+    font-weight: 600;
+    color: var(--sidebar-bg);
+    font-size: 1.1rem;
+}
+
+.admin-info {
+    padding: 0.5rem 0 1rem;
+}
+
+.admin-info-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.2rem;
+}
+
+.admin-info-item i {
+    margin-right: 1rem;
+    color: var(--sidebar-bg);
+    font-size: 1.2rem;
+    width: 24px;
+    text-align: center;
+}
+
+.admin-info-item a {
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.admin-info-item a:hover {
+    color: var(--sidebar-bg);
+    text-decoration: underline;
+}
+
+/* Instrucciones de recuperación */
+.instructions {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+    padding: 0 0.5rem;
+    text-align: center;
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    padding: 10px;
+}
+
+/* Versión móvil */
+@media (max-width: 576px) {
+    .login-container, .recovery-container {
+        margin: 1rem;
+        padding: 1.5rem;
+    }
+
+    .login-header img, .recovery-header img {
+        height: 45px;
+    }
+}

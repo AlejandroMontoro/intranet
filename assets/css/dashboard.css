@@ -1,0 +1,253 @@
+/* Estilos para el sidebar y dashboard */
+body {
+    overflow-x: hidden;
+}
+
+#sidebar {
+    width: var(--sidebar-width);
+    height: 100vh;
+    position: fixed;
+    background: var(--sidebar-bg);
+    color: var(--sidebar-color);
+    transition: all 0.3s ease;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-header {
+    padding: 20px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    flex-shrink: 0;
+    background-color: var(--sidebar-bg);
+}
+
+.sidebar-header h5 {
+    font-weight: 700;
+    color: white;
+    margin-bottom: 5px;
+    font-size: 1.4rem;
+}
+
+.sidebar-header .brand-subtitle {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.8em;
+    font-weight: 400;
+}
+
+.sidebar-menu-container {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 20px;
+}
+
+.sidebar-menu {
+    padding: 15px 0;
+}
+
+.sidebar-menu .nav-link {
+    color: var(--sidebar-color);
+    padding: 12px 25px;
+    margin: 2px 0;
+    border-left: 3px solid transparent;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    font-size: 0.95em;
+    justify-content: flex-start;
+}
+
+.sidebar-menu .nav-link .bi-chevron-down {
+    margin-left: auto;
+    transition: transform 0.3s ease;
+    font-size: 0.8em;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.sidebar-menu .nav-link:hover {
+    background: var(--sidebar-hover-bg);
+    border-left: 3px solid var(--brand-accent);
+}
+
+.sidebar-menu .nav-link.active {
+    background: var(--sidebar-active-bg);
+    border-left: 3px solid var(--brand-secondary);
+    font-weight: 500;
+}
+
+.sidebar-menu .nav-link i {
+    margin-right: 12px;
+    width: 20px;
+    text-align: center;
+    font-size: 1.1em;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.sidebar-menu .nav-link.collapsed .bi-chevron-down {
+    transform: rotate(-90deg);
+}
+
+.submenu {
+    padding-left: 20px;
+    background: var(--sidebar-scroll-bg);
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.3s ease;
+}
+
+.submenu.show {
+    max-height: 500px;
+}
+
+.submenu .nav-link {
+    padding: 10px 25px 10px 45px;
+    font-size: 0.9em;
+    border-left: none;
+    color: rgba(255, 255, 255, 0.9);
+    justify-content: flex-start;
+}
+
+.submenu .nav-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.submenu .nav-link i {
+    font-size: 0.9em;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+#content {
+    width: calc(100% - var(--sidebar-width));
+    min-height: 100vh;
+    margin-left: var(--sidebar-width);
+    transition: all 0.3s ease;
+    background-color: #f8fafc;
+}
+
+#topbar {
+    height: var(--topbar-height);
+    background: white;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.main-content {
+    padding: 30px;
+}
+
+#sidebar.collapsed {
+    margin-left: -250px;
+}
+
+#content.expanded {
+    width: 100%;
+    margin-left: 0;
+}
+
+.user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 10px;
+    border: 2px solid var(--brand-secondary);
+}
+
+.page-title {
+    color: var(--sidebar-bg);
+    font-weight: 600;
+    margin-bottom: 25px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--brand-accent);
+    font-size: 1.8rem;
+}
+
+.sidebar-menu-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar-menu-container::-webkit-scrollbar-thumb {
+    background-color: var(--brand-accent);
+    border-radius: 3px;
+}
+
+.sidebar-menu-container::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+@media (max-width: 768px) {
+    #sidebar {
+        margin-left: -250px;
+    }
+
+    #sidebar.show {
+        margin-left: 0;
+    }
+
+    #content {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .main-content {
+        padding: 20px;
+    }
+}
+
+/* Estilos para las tarjetas del dashboard */
+.dashboard-card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.dashboard-card .card-footer {
+    background-color: transparent;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.dashboard-card .card-footer a {
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.dashboard-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.dashboard-icon i {
+    font-size: 1.5rem;
+}
+
+/* Estilos para las tablas */
+.table-hover tbody tr:hover {
+    background-color: rgba(46, 105, 248, 0.05);
+}
+
+/* Estilos para los badges */
+.badge {
+    padding: 0.4em 0.6em;
+    font-weight: 500;
+}
+
+/* Estilos para los gráficos */
+.chart-container {
+    position: relative;
+    margin: auto;
+}

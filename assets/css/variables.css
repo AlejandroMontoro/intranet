@@ -1,0 +1,18 @@
+:root {
+    --sidebar-width: 250px;
+    --topbar-height: 60px;
+    --sidebar-bg: #2e69f8;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #5a85fa;
+    --sidebar-hover-bg: #4a7bf9;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+    --brand-secondary: #ff7b54;
+    --brand-accent: #6cbeff;
+    --text-primary: #2a3547;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8fafc;
+    color: var(--text-primary);
+}

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SES Nómina - Login</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Estilos personalizados -->
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/auth.css">
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iIzJlNjlmOCIgcng9IjgiLz48dGV4dCB4PSI1MCUiIHk9IjUwJSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjQ4IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiPlNFUzwvdGV4dD48L3N2Zz4=" alt="SES Logo">
+            <h2>SES Nómina</h2>
+            <p>Sistema de Timbrado CFDI</p>
+        </div>
+
+        <form id="loginForm" action="../../controllers/AuthController.php" method="post">
+            <div class="input-group-custom">
+                <i class="bi bi-person-fill input-icon"></i>
+                <input type="text" class="form-control" id="username" name="usuario" placeholder=" " required>
+                <label for="username">Usuario</label>
+            </div>
+
+            <div class="input-group-custom">
+                <i class="bi bi-lock-fill input-icon"></i>
+                <input type="password" class="form-control" id="password" name="password" placeholder=" " required>
+                <label for="password">Contraseña</label>
+            </div>
+
+            <div class="forgot-password">
+                <a href="password-recovery.php">¿Olvidaste tu contraseña?</a>
+            </div>
+
+            <button type="submit" class="btn btn-login mb-3" id="loginButton">
+                <span id="loginText">Iniciar sesión</span>
+                <span class="spinner-border spinner-border-sm" id="loginSpinner" role="status" aria-hidden="true"></span>
+            </button>
+
+            <div class="login-footer">
+                <p>¿No tienes una cuenta? <a href="#" data-bs-toggle="modal" data-bs-target="#adminModal">Contacta al administrador</a></p>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal del Administrador -->
+    <div class="modal fade modal-admin" id="adminModal" tabindex="-1" aria-labelledby="adminModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="adminModalLabel">Contacto del Administrador</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="admin-info">
+                        <div class="admin-info-item">
+                            <i class="bi bi-person-badge"></i>
+                            <div>Isidro Alejandro Montoro Perez</div>
+                        </div>
+                        <div class="admin-info-item">
+                            <i class="bi bi-envelope"></i>
+                            <a href="mailto:alejandro.montoro@cordina.mx">alejandro.montoro@cordina.mx</a>
+                        </div>
+                        <div class="admin-info-item">
+                            <i class="bi bi-telephone"></i>
+                            <a href="tel:+525555555555">55 5555 5555</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Mostrar spinner y cambiar texto
+            document.getElementById('loginText').style.display = 'none';
+            document.getElementById('loginSpinner').style.display = 'inline-block';
+            document.getElementById('loginButton').disabled = true;
+            
+            // Enviar el formulario después de mostrar el spinner
+            setTimeout(() => {
+                this.submit();
+            }, 500);
+        });
+    </script>
+</body>
+
+</html>
