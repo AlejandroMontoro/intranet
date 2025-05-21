@@ -1,16 +1,3 @@
-<?php
-session_start();
-require_once '../config/config.php';
-
-// Verificar si el usuario está autenticado
-if (!isAuthenticated()) {
-    redirect('views/auth/login.php');
-    exit();
-}
-
-
-?>
-
 <!-- Contenido principal del dashboard -->
 <div class="main-content">
     <div class="container-fluid">
@@ -211,71 +198,67 @@ if (!isAuthenticated()) {
         </div>
     </div>
 </div>
-
 <script>
-
     
     // Configuración de gráficos
-    document.addEventListener('DOMContentLoaded', function() {
-        // Gráfico de nóminas por periodo
-        const nominasCtx = document.getElementById('nominasChart').getContext('2d');
-        const nominasChart = new Chart(nominasCtx, {
-            type: 'bar',
-            data: {
-                labels: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo'],
-                datasets: [{
-                    label: 'Nóminas procesadas',
-                    data: [12, 19, 15, 17, 14],
-                    backgroundColor: 'rgba(46, 105, 248, 0.7)',
-                    borderColor: 'rgba(46, 105, 248, 1)',
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
+    // Gráfico de nóminas por periodo
+    var nominasCtx = document.getElementById('nominasChart').getContext('2d');
+    var nominasChart = new Chart(nominasCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo'],
+            datasets: [{
+                label: 'Nóminas procesadas',
+                data: [12, 19, 15, 17, 14],
+                backgroundColor: 'rgba(46, 105, 248, 0.7)',
+                borderColor: 'rgba(46, 105, 248, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
                 }
             }
-        });
+        }
+    });
 
-        // Gráfico de empleados por empresa
-        const empleadosCtx = document.getElementById('empleadosChart').getContext('2d');
-        const empleadosChart = new Chart(empleadosCtx, {
-            type: 'doughnut',
-            data: {
-                labels: ['Empresa A', 'Empresa B', 'Empresa C', 'Empresa D', 'Otras'],
-                datasets: [{
-                    data: [65, 45, 35, 28, 75],
-                    backgroundColor: [
-                        'rgba(46, 105, 248, 0.7)',
-                        'rgba(40, 167, 69, 0.7)',
-                        'rgba(255, 193, 7, 0.7)',
-                        'rgba(23, 162, 184, 0.7)',
-                        'rgba(108, 117, 125, 0.7)'
-                    ],
-                    borderColor: [
-                        'rgba(46, 105, 248, 1)',
-                        'rgba(40, 167, 69, 1)',
-                        'rgba(255, 193, 7, 1)',
-                        'rgba(23, 162, 184, 1)',
-                        'rgba(108, 117, 125, 1)'
-                    ],
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'right',
-                    }
+    // Gráfico de empleados por empresa
+    var empleadosCtx = document.getElementById('empleadosChart').getContext('2d');
+    var empleadosChart = new Chart(empleadosCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Empresa A', 'Empresa B', 'Empresa C', 'Empresa D', 'Otras'],
+            datasets: [{
+                data: [65, 45, 35, 28, 75],
+                backgroundColor: [
+                    'rgba(46, 105, 248, 0.7)',
+                    'rgba(40, 167, 69, 0.7)',
+                    'rgba(255, 193, 7, 0.7)',
+                    'rgba(23, 162, 184, 0.7)',
+                    'rgba(108, 117, 125, 0.7)'
+                ],
+                borderColor: [
+                    'rgba(46, 105, 248, 1)',
+                    'rgba(40, 167, 69, 1)',
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(23, 162, 184, 1)',
+                    'rgba(108, 117, 125, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
                 }
             }
-        });
+        }
     });
 </script>
