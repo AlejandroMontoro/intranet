@@ -1,10 +1,19 @@
+<?php
+require_once '../../config/config.php';
+
+
+if (isset($_SESSION['user_id'])) {
+    redirect('includes/menu.php');
+    exit();
+}
+?>
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SES Nómina - Login</title>
+    <title><?php echo APP_NAME ?> - Login</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
@@ -17,9 +26,14 @@
 <body>
     <div class="login-container">
         <div class="login-header">
-            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iIzJlNjlmOCIgcng9IjgiLz48dGV4dCB4PSI1MCUiIHk9IjUwJSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjQ4IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiPlNFUzwvdGV4dD48L3N2Zz4=" alt="SES Logo">
-            <h2>SES Nómina</h2>
-            <p>Sistema de Timbrado CFDI</p>
+            <img src="<?php echo BASE_URL . 'assets/img/' . APP_LOGO; ?>" alt="SES Logo">
+            <h2><?php echo APP_NAME ?></h2>
+            <p><?php echo APP_DESCRIPTION ?><br>Ver.<?php echo APP_VERSION ?></p>
+            <?php if (isset($_GET['error']) && $_GET['error'] == 1): ?>
+                <div class="alert alert-danger text-center mt-3" role="alert">
+                    Usuario o contraseña incorrectos.
+                </div>
+            <?php endif; ?>
         </div>
 
         <form id="loginForm" action="../../controllers/AuthController.php" method="post">
@@ -70,7 +84,7 @@
                         </div>
                         <div class="admin-info-item">
                             <i class="bi bi-telephone"></i>
-                            <a href="tel:+525555555555">55 5555 5555</a>
+                            <a href="tel:+5255-2595-3074">55-2595-3074</a>
                         </div>
                     </div>
                 </div>
@@ -92,7 +106,7 @@
             document.getElementById('loginText').style.display = 'none';
             document.getElementById('loginSpinner').style.display = 'inline-block';
             document.getElementById('loginButton').disabled = true;
-            
+
             // Enviar el formulario después de mostrar el spinner
             setTimeout(() => {
                 this.submit();
