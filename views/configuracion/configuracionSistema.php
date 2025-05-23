@@ -49,7 +49,7 @@ require_once '../../config/config.php';
                             <div class="flex-grow-1">
                                 <input type="file" class="form-control form-control-sm"
                                     id="logo_sistema" name="logo_sistema"
-                                    accept="image/png, image/jpeg" required>
+                                    accept="image/png, image/jpeg">
                             </div>
                         </div>
                     </div>
@@ -72,9 +72,6 @@ require_once '../../config/config.php';
             </div>
 
             <div class="mt-4 pt-3 border-top text-end">
-                <button type="reset" class="btn btn-outline-secondary btn-sm me-2">
-                    Restablecer
-                </button>
                 <button type="submit" class="btn btn-primary btn-sm">
                     Guardar configuración
                 </button>
@@ -83,4 +80,4 @@ require_once '../../config/config.php';
     </div>
 </div>
 
-<script src="../assets/js/configuracion-sistema.js"></script>
+<script src="../assets/js/configuracionSistema.js"></script>

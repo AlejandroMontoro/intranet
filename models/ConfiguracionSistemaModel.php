@@ -16,6 +16,13 @@ class ConfiguracionSistemaModel {
     }
 
     public function actualizarConfiguracion($data) {
+        // Verificar si logo_sistema está vacío
+        if (empty($data['logo_sistema'])) {
+            // Obtener el valor actual del logo
+            $configActual = $this->obtenerConfiguracion();
+            $data['logo_sistema'] = $configActual['logo_sistema'];
+        }
+        
         $sql = "UPDATE configuracion_sistema SET 
                     nombre_sistema = ?, 
                     descripcion_sistema = ?, 

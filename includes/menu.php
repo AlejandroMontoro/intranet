@@ -45,7 +45,7 @@ if (!isAuthenticated()) {
                         <div class="submenu collapse" id="configMenu">
                             <ul class="nav flex-column">
                                 <li class="nav-item">
-                                    <a class="nav-link" href="#" data-url="../views/configuracion/configuracion-sistema.php">
+                                    <a class="nav-link" href="#" data-url="../views/configuracion/configuracionSistema.php">
                                         <i class="bi bi-gear"></i> Datos generales del sistema
                                     </a>
                                 </li>
@@ -64,10 +64,10 @@ if (!isAuthenticated()) {
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link" href="#" data-url="../views/empresas/index.php">
-                            <i class="bi bi-building"></i> Empresas
-                        </a>
-                    </li>
+                <a class="nav-link" href="#" data-url="../views/mantenimiento/mantenimiento.php">
+                    <i class="bi bi-building"></i> Empresas
+                </a>
+            </li>
 
                     <li class="nav-item">
                         <a class="nav-link" data-bs-toggle="collapse" href="#usuariosMenu">

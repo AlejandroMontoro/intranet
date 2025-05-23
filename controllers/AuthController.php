@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['usuario'] = $usuario;
         $_SESSION['last_activity'] = time(); // Para control de tiempo de sesión
         
-        // Redireccionar al dashboard principal en lugar de empresas/dashboard.php
+        // Redireccionar al dashboard principal
         header("Location: ../includes/menu.php");
         exit();
     } else {
