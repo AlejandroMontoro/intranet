@@ -15,6 +15,7 @@ require_once '../../config/config.php';
     <!-- Estilos personalizados -->
     <link rel="stylesheet" href="../../assets/css/variables.css">
     <link rel="stylesheet" href="../../assets/css/auth.css">
+    <link rel="stylesheet" href="../../assets/css/modals.css">
 </head>
 
 <body>
@@ -49,26 +50,71 @@ require_once '../../config/config.php';
 
     <!-- Bootstrap 5 JS Bundle with Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Modal Handler -->
+    <script src="../../assets/js/modal-handler.js"></script>
 
     <script>
-        document.getElementById('recoveryForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            // Mostrar spinner y cambiar texto
-            document.getElementById('recoveryText').style.display = 'none';
-            document.getElementById('recoverySpinner').style.display = 'inline-block';
-            document.getElementById('recoveryButton').disabled = true;
-
-            // Simular envío (remplazar con llamada real)
-            setTimeout(function() {
-                // Aquí iría la lógica de recuperación
-                alert('Se han enviado las nuevas credenciales a tu correo electrónico');
-
-                // Restaurar botón (en caso de error)
-                // document.getElementById('recoveryText').style.display = 'inline-block';
-                // document.getElementById('recoverySpinner').style.display = 'none';
-                // document.getElementById('recoveryButton').disabled = false;
-            }, 1500);
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mostrar mensaje de éxito si viene de envío exitoso
+            <?php if (isset($_GET['sent']) && $_GET['sent'] == 1): ?>
+                ModalHandler.success('Se han enviado las nuevas credenciales a tu correo electrónico.');
+            <?php endif; ?>
+            
+            // Manejar el envío del formulario con AJAX
+            const recoveryForm = document.getElementById('recoveryForm');
+            const recoveryButton = document.getElementById('recoveryButton');
+            const recoveryText = document.getElementById('recoveryText');
+            const recoverySpinner = document.getElementById('recoverySpinner');
+            
+            recoveryForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Mostrar spinner y deshabilitar botón
+                recoveryButton.disabled = true;
+                recoveryText.style.display = 'none';
+                recoverySpinner.style.display = 'inline-block';
+                
+                // Crear objeto FormData con los datos del formulario
+                const formData = new FormData(recoveryForm);
+                
+                // Enviar petición AJAX
+                fetch(recoveryForm.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Ocultar spinner y habilitar botón
+                    recoveryButton.disabled = false;
+                    recoveryText.style.display = 'inline-block';
+                    recoverySpinner.style.display = 'none';
+                    
+                    if (data.success) {
+                        // Mostrar modal de éxito
+                        ModalHandler.success(data.message, function() {
+                            if (data.redirect) {
+                                window.location.href = data.redirect;
+                            }
+                        });
+                    } else {
+                        // Mostrar modal de error
+                        ModalHandler.error(data.message);
+                    }
+                })
+                .catch(error => {
+                    // Ocultar spinner y habilitar botón
+                    recoveryButton.disabled = false;
+                    recoveryText.style.display = 'inline-block';
+                    recoverySpinner.style.display = 'none';
+                    
+                    // Mostrar modal de error
+                    ModalHandler.error('Error al procesar la solicitud. Inténtelo de nuevo.');
+                    console.error('Error:', error);
+                });
+            });
         });
     </script>
 </body>

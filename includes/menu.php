@@ -19,9 +19,11 @@ if (!isAuthenticated()) {
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="../assets/css/variables.css">
     <link rel="stylesheet" href="../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../assets/css/modals.css">
 </head>
 
-<body>
+<body data-session-timeout="<?php echo SESSION_TIMEOUT ?>">
+
     <!-- Sidebar -->
     <nav id="sidebar">
         <div class="sidebar-header">
@@ -50,7 +52,7 @@ if (!isAuthenticated()) {
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" href="#" data-url="../views/config/menus.php">
+                                    <a class="nav-link" href="#" data-url="../views/configuracion/menus.php">
                                         <i class="bi bi-list-ul"></i> Gestión de Menús
                                     </a>
                                 </li>
@@ -64,10 +66,10 @@ if (!isAuthenticated()) {
                     </li>
 
                     <li class="nav-item">
-                <a class="nav-link" href="#" data-url="../views/mantenimiento/mantenimiento.php">
-                    <i class="bi bi-building"></i> Empresas
-                </a>
-            </li>
+                        <a class="nav-link" href="#" data-url="../views/mantenimiento/mantenimiento.php">
+                            <i class="bi bi-buildings"></i> Empresas
+                        </a>
+                    </li>
 
                     <li class="nav-item">
                         <a class="nav-link" data-bs-toggle="collapse" href="#usuariosMenu">
@@ -164,6 +166,23 @@ if (!isAuthenticated()) {
             </div>
         </div>
     </div>
+    <div class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" id="sessionModal" tabindex="-1" aria-labelledby="sessionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-warning">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title" id="sessionModalLabel">Sesión a punto de expirar</h5>
+                </div>
+                <div class="modal-body">
+                    Tu sesión está a punto de expirar por inactividad.<br>
+                    ¿Deseas extender tu sesión?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="keepSessionAlive" class="btn btn-success" data-bs-dismiss="modal">Seguir conectado</button>
+                    <a href="../controllers/logout.php" class="btn btn-danger">Salir</a>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Scripts -->
     <script>
@@ -233,6 +252,35 @@ if (!isAuthenticated()) {
 
             // Carga inicial del dashboard
             cargarVista('../views/dashboard.php');
+
+            //Validacion de sesion
+
+            var timeout = parseInt(document.body.dataset.sessionTimeout); // en segundos
+            var showModalSecondsBefore = 60; // mostrar modal 1 minuto antes
+            var sessionModal = new bootstrap.Modal(document.getElementById('sessionModal'), {backdrop: 'static', keyboard: false});
+            let timerId;
+
+            function startInactivityTimer() {
+                clearTimeout(timerId);
+
+                timerId = setTimeout(() => {
+                    sessionModal.show();
+                }, (timeout - showModalSecondsBefore) * 1000);
+            }
+
+            // Escucha cualquier interacción para reiniciar el contador
+            ['click', 'mousemove', 'keypress'].forEach(evt =>
+                document.addEventListener(evt, startInactivityTimer)
+            );
+
+            // Cuando el usuario da clic en "Seguir conectado"
+            document.getElementById('keepSessionAlive').addEventListener('click', () => {
+                fetch('<?= BASE_URL ?>keep_alive.php'); // archivo que actualiza la sesión
+                startInactivityTimer();
+            });
+
+            startInactivityTimer();
+
         });
 
         // Sidebar toggle
@@ -258,6 +306,21 @@ if (!isAuthenticated()) {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+    <!-- Modal Handler Script -->
+    <script src="../assets/js/modal-handler.js"></script>
+
+    <script>
+        // Ejemplo de uso del sistema de modales
+        // Puedes descomentar estas líneas para probar los diferentes tipos de modales
+        /*
+        document.addEventListener('DOMContentLoaded', function() {
+            // ModalHandler.success('Operación completada con éxito');
+            // ModalHandler.error('Ha ocurrido un error');
+            // ModalHandler.warning('Advertencia: esta acción no se puede deshacer');
+            // ModalHandler.info('Información importante');
+        });
+        */
+    </script>
 </body>
 
 </html>

@@ -79,5 +79,5 @@ require_once '../../config/config.php';
         </form>
     </div>
 </div>
-
+<script src="../../assets/js/modal-handler.js"></script>
 <script src="../assets/js/configuracionSistema.js"></script>

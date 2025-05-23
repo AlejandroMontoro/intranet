@@ -1,0 +1,100 @@
+/**
+ * Estilos para modales - SES-Nomina
+ * Estos estilos personalizan la apariencia de los modales del sistema
+ */
+
+/* Fondo del modal con opacidad personalizada */
+.modal-backdrop {
+    opacity: 0.7 !important;
+}
+
+/* Contenedor principal del modal */
+.modal-content {
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Encabezado del modal */
+.modal-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    padding: 1rem 1.5rem;
+}
+
+/* Título del modal */
+.modal-title {
+    font-weight: 600;
+    font-size: 1.2rem;
+}
+
+/* Cuerpo del modal */
+.modal-body {
+    padding: 1.5rem;
+}
+
+/* Pie del modal */
+.modal-footer {
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    padding: 1rem 1.5rem;
+}
+
+/* Botones en el modal */
+.modal-footer .btn {
+    font-weight: 500;
+    padding: 0.5rem 1.5rem;
+    border-radius: 5px;
+}
+.btn-xxs {
+    padding: 0.1rem 0.3rem;
+    font-size: 0.75rem;
+    line-height: 1;
+    border-radius: 3px;
+}
+.btn-xxs:hover {
+    filter: brightness(0.9);
+    box-shadow: 0 0 2px #888;
+}
+
+/* Estilos para los diferentes tipos de modales */
+.bg-success {
+    background-color: var(--bs-success) !important;
+}
+
+.bg-danger {
+    background-color: var(--bs-danger) !important;
+}
+
+.bg-warning {
+    background-color: var(--bs-warning) !important;
+}
+
+.bg-info {
+    background-color: var(--bs-info) !important;
+}
+
+/* Iconos en los modales */
+.modal-body .bi {
+    display: inline-block;
+    margin-right: 10px;
+}
+
+/* Animación de entrada del modal */
+.modal.fade .modal-dialog {
+    transition: transform 0.3s ease-out;
+    transform: scale(0.9);
+}
+
+.modal.show .modal-dialog {
+    transform: scale(1);
+}
+
+/* Estilos responsivos */
+@media (max-width: 576px) {
+    .modal-dialog {
+        margin: 0.5rem;
+    }
+    
+    .modal-body {
+        padding: 1rem;
+    }
+}

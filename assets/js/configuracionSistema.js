@@ -14,7 +14,7 @@ fetch('../controllers/ConfiguracionSistemaController.php', {
                     input.value = data[campo];
                 } else if (input.type !== 'file') { // No establecer valor para inputs de tipo file
                     input.value = data[campo];
-                  
+
                 }
             }
         }
@@ -39,11 +39,13 @@ document.getElementById("formConfiguracionSistema").addEventListener("submit", f
         .then(res => res.json())
         .then(res => {
             if (res.success) {
-                alert("Configuración actualizada correctamente.");
-                // Opcional: recargar la página para mostrar los cambios
-                 window.location.reload();
+
+                ModalHandler.success("Configuración actualizada correctamente.", function () {
+                    window.location.reload();
+                });
+
             } else {
-                alert("Error al actualizar: " + (res.message || "Error desconocido"));
+                ModalHandler.error("Error al actualizar: " + (res.message || "Error desconocido"));
             }
         })
         .catch(error => {
