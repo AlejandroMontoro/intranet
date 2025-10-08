@@ -8,7 +8,7 @@
 
 // Verificar si ModalUnified ya existe para evitar redeclaración
 if (typeof window.ModalUnified !== 'undefined') {
-    console.log('⚠️ ModalUnified ya está cargado. Saltando redeclaración.');
+    console.log('ModalUnified ya está cargado. Saltando redeclaración.');
 } else {
 
 const ModalUnified = {
@@ -27,7 +27,7 @@ const ModalUnified = {
      */
     init() {
         if (this.config.debug) {
-            console.log('🚀 Inicializando Sistema Unificado de Modales');
+            console.log('Inicializando Sistema Unificado de Modales');
         }
 
         // Configurar todos los modales existentes
@@ -40,7 +40,7 @@ const ModalUnified = {
         this.setupGlobalFocusManagement();
 
         if (this.config.debug) {
-            console.log('✅ Sistema Unificado de Modales inicializado');
+            console.log('Sistema Unificado de Modales inicializado');
         }
     },
 
@@ -60,7 +60,7 @@ const ModalUnified = {
         const modalId = modalElement.id;
         
         if (this.config.debug) {
-            console.log(`🔧 Configurando modal: ${modalId}`);
+            console.log(`Configurando modal: ${modalId}`);
         }
 
         // Solo manejar modales informativos, no tocar modales dinámicos
@@ -73,7 +73,7 @@ const ModalUnified = {
         } else if (modalId === 'dynamicModal') {
             // No tocar modales dinámicos del ModalHandler
             if (this.config.debug) {
-                console.log(`⚠️ Saltando modal dinámico: ${modalId}`);
+                console.log(`Saltando modal dinámico: ${modalId}`);
             }
             return;
         } else {

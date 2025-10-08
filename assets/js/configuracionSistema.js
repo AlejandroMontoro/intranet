@@ -68,53 +68,43 @@ function cargarConfiguracion() {
 // Cargar la configuración al inicializar la página
 cargarConfiguracion();
 
-// Manejar el envío del formulario
-document.getElementById("formConfiguracionSistema").addEventListener("submit", function (e) {
-    e.preventDefault();
+// Event listener para el formulario de configuración (implementación simple y nativa)
+document.addEventListener('DOMContentLoaded', function() {
+    const formConfiguracion = document.getElementById("formConfiguracionSistema");
+    if (formConfiguracion) {
+        formConfiguracion.addEventListener('submit', function(e) {
+            e.preventDefault();
 
-    // Usar FormData para manejar correctamente archivos
-    const formData = new FormData(this);
-    formData.append("accion", "actualizar");
+            // Usar FormData para manejar correctamente archivos
+            const formData = new FormData(this);
+            formData.append("accion", "actualizar");
 
-    fetch(window.BASE_URL + 'controllers/ConfiguracionSistemaController.php', {
-        method: 'POST',
-        body: formData // Enviar FormData directamente para manejar archivos
-    })
-        .then(response => {
-            // Verificar si la respuesta es exitosa
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            return response.json();
-        })
-        .then(data => {
-            if (data.success) {
-                ModalHandler.success("Configuración actualizada correctamente.", function () {
-                    // Cerrar el modal si existe
-                    const modal = document.querySelector('.modal.show');
-                    if (modal) {
-                        const modalInstance = bootstrap.Modal.getInstance(modal);
-                        if (modalInstance) {
-                            modalInstance.hide();
-                        }
+            fetch(window.BASE_URL + 'controllers/ConfiguracionSistemaController.php', {
+                method: 'POST',
+                body: formData // Enviar FormData directamente para manejar archivos
+            })
+                .then(response => {
+                    // Verificar si la respuesta es exitosa
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
                     }
-                    // Recargar solo los datos de configuración sin recargar toda la página
-                    cargarConfiguracion();
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        ModalHandler.success(data.message || 'Configuración actualizada correctamente');
+                        // Recargar la configuración después de guardar
+                        cargarConfiguracion();
+                    } else {
+                        ModalHandler.error(data.message || 'Error al actualizar la configuración');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    ModalHandler.error('Error al procesar la solicitud');
                 });
-            } else {
-                ModalHandler.error("Error al actualizar: " + (data.message || "Error desconocido"));
-            }
-        })
-        .catch(error => {
-            console.error("Error completo:", error);
-            
-            // Si el error contiene información sobre JSON, mostrar un mensaje más específico
-            if (error.message.includes('JSON')) {
-                ModalHandler.error("Error en la respuesta del servidor. Revise la consola para más detalles.");
-            } else {
-                ModalHandler.error("Error de conexión: " + error.message);
-            }
         });
+    }
 });
 
 // Manejar el mensaje informativo del modo mantenimiento

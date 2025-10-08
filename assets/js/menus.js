@@ -22,7 +22,7 @@ function cargarTablaMenus() {
     .then(response => {
         const menus = Array.isArray(response.data) ? response.data : [];
         let html = `
-            <table class="table table-hover" id="tablaMenusTable">
+            <table class="table table-bordered table-hover table-sm align-middle" id="tablaMenusTable">
                 <thead>
                     <tr>
                         <th>#</th>
@@ -59,17 +59,9 @@ function cargarTablaMenus() {
         const tablaMenusDiv = document.getElementById('tablaMenus');
         if (tablaMenusDiv) {
             tablaMenusDiv.innerHTML = html;
-            // Inicializar DataTable sin botones de exportación
-            if (typeof $ !== 'undefined' && typeof $.fn.DataTable !== 'undefined') {
-                $('#tablaMenusTable').DataTable({
-                    responsive: true,
-                    dom: 'lfrtip',
-                    pageLength: 10,
-                    processing: true,
-                    language: {
-                        url: window.BASE_URL + 'assets/libs/datatables/i18n/es-ES.json',
-                        processing: '<div class="d-flex justify-content-center align-items-center"><div class="spinner-border text-primary me-2" role="status"><span class="visually-hidden">Cargando...</span></div>Cargando datos...</div>'
-                    },
+            // Inicializar DataTable usando función centralizada
+            if (typeof initDataTable !== 'undefined') {
+                initDataTable('#tablaMenusTable', {
                     columnDefs: [
                         { targets: -1, orderable: false, className: 'no-sort text-center' }
                     ],
@@ -198,73 +190,15 @@ function renderModal(menu = {}, menusPadre = []) {
         </form>
     `;
     
-    // Aplicar solución completa para aria-hidden
+    // Mostrar modal con Bootstrap nativo
     const modalElement = document.getElementById('modalMenu');
     if (modalElement) {
-        // Forzar limpieza del modal antes de mostrarlo
-        modalElement.classList.remove('show');
-        modalElement.style.display = 'none';
-        modalElement.setAttribute('aria-hidden', 'true');
-        modalElement.removeAttribute('aria-modal');
-        modalElement.removeAttribute('role');
-        
-        // Limpiar backdrop si existe
-        const existingBackdrop = document.querySelector('.modal-backdrop');
-        if (existingBackdrop) {
-            existingBackdrop.remove();
-        }
-        
-        // Restaurar scroll del body
-        document.body.classList.remove('modal-open');
-        document.body.style.overflow = '';
-        document.body.style.paddingRight = '';
-        
-        // Pequeño delay para asegurar que la limpieza se complete
-        setTimeout(() => {
-            // Remover aria-hidden antes de mostrar
-            modalElement.removeAttribute('aria-hidden');
-            
-            // Destruir cualquier instancia previa del modal
-            const existingModal = bootstrap.Modal.getInstance(modalElement);
-            if (existingModal) {
-                existingModal.dispose();
-            }
-            
-            // Crear nueva instancia del modal
-            const modal = new bootstrap.Modal(modalElement, {
-                backdrop: 'static',
-                keyboard: false
-            });
-            
-            // Gestión de foco específica para modales estáticos
-            // Los modales estáticos necesitan su propia gestión ya que modal-handler.js solo maneja dinámicos
-            
-            // Manejar foco cuando el modal empieza a cerrarse
-            modalElement.addEventListener('hide.bs.modal', function() {
-                const focusedElement = modalElement.querySelector(':focus');
-                if (focusedElement) {
-                    focusedElement.blur();
-                }
-            }, { once: true });
-
-            // Manejar foco cuando el modal se cierra completamente
-            modalElement.addEventListener('hidden.bs.modal', function() {
-                // Asegurar que no hay elementos con foco problemático
-                if (document.activeElement && document.activeElement !== document.body) {
-                    document.activeElement.blur();
-                }
-                // Enfocar el body para evitar conflictos
-                document.body.focus();
-            }, { once: true });
-            
-            // Remover focus justo antes de mostrar para evitar conflictos con aria-hidden
-            if (document.activeElement && document.activeElement !== document.body) {
-                document.activeElement.blur();
-            }
-            
-            modal.show();
-            actualizarVistaPreviaMenu();
-        }, 50);
+        const modal = new bootstrap.Modal(modalElement, {
+            backdrop: 'static',
+            keyboard: false
+        });
+        modal.show();
+        actualizarVistaPreviaMenu();
     }
 }
 

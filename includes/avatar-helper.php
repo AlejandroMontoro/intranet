@@ -71,30 +71,55 @@ function generateLocalAvatar($name, $role = 'usuario', $size = 'normal') {
  * Evita completamente servicios externos para cumplir con CSP
  * @param string $name Nombre para el avatar
  * @param string $role Rol del usuario
- * @param string $size Tamaño del avatar
+ * @param string|int $size Tamaño del avatar (small, normal, large o número en px)
  * @return string HTML del avatar local
  */
 function generateAvatarWithFallback($name, $role = 'usuario', $size = 'normal') {
     $initials = getInitials($name);
     $roleClass = getAvatarRoleClass($role);
-    $sizeClass = $size !== 'normal' ? $size : '';
+    
+    // Manejar tamaños numéricos y nombres
+    $sizeClass = '';
+    $customStyle = '';
+    
+    if (is_numeric($size)) {
+        // Tamaño numérico en píxeles
+        $customStyle = "style=\"width: {$size}px; height: {$size}px; font-size: " . round($size * 0.4) . "px;\"";
+        $sizeClass = 'custom-size';
+    } else {
+        // Tamaño por nombre (small, normal, large)
+        $sizeClass = $size !== 'normal' ? $size : '';
+    }
     
     $classes = "user-avatar-fallback {$roleClass} {$sizeClass}";
     $classes = trim($classes);
     
     // Solo usar avatar local para cumplir con CSP
-    $html = "<div class=\"{$classes}\" title=\"{$name}\">{$initials}</div>";
+    $html = "<div class=\"{$classes}\" {$customStyle} title=\"{$name}\">{$initials}</div>";
     
     return $html;
 }
 
 /**
  * Función de conveniencia para usar en las vistas
- * @param string $roleName Nombre del rol actual
+ * @param int $size Tamaño del avatar (opcional)
  * @return string HTML del avatar
  */
-function renderUserAvatar($roleName = null) {
-    $name = $roleName ?: (defined('ROL_NOMBRE') ? ROL_NOMBRE : 'Usuario');
-    return generateAvatarWithFallback($name, $name);
+function renderUserAvatar($size = null) {
+    // Obtener el nombre del usuario de la sesión
+    $userData = $_SESSION['user_data'] ?? null;
+    $userName = 'Usuario'; // Valor por defecto
+    $userRole = 'usuario'; // Rol por defecto
+    
+    if ($userData && isset($userData['nombres'])) {
+        $userName = trim($userData['nombres'] . ' ' . ($userData['apellidos'] ?? ''));
+    }
+    
+    // Obtener el rol para el color del avatar
+    if (defined('ROL_NOMBRE')) {
+        $userRole = ROL_NOMBRE;
+    }
+    
+    return generateAvatarWithFallback($userName, $userRole, $size ?: 'normal');
 }
 ?>

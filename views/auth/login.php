@@ -85,7 +85,7 @@ if (isset($_SESSION['user_id'])) {
     </div>
 
     <!-- Modal del Administrador -->
-    <div class="modal fade modal-admin" id="adminModal" tabindex="-1" aria-labelledby="adminModalLabel" aria-hidden="true">
+    <div class="modal fade modal-admin" id="adminModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="adminModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">

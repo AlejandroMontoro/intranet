@@ -90,7 +90,7 @@ class RolController extends BaseController {
                     'total_usuarios' => $rol['total_usuarios'],
                     'estatus' => $rol['estatus'],
                     'estado' => $estadoBadge,
-                    'fecha_creacion' => date('d/m/Y H:i', strtotime($rol['fecha_creacion'])),
+                    'fecha_creacion' => $rol['fecha_creacion'],
                     'acciones' => $acciones
                 ];
             }

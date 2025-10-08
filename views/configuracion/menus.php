@@ -37,7 +37,7 @@ checkMaintenanceMode();
 </div>
 
 <!-- Modal -->
-<div class="modal fade" id="modalMenu" tabindex="-1" aria-labelledby="modalMenuTitle" aria-hidden="true">
+<div class="modal fade" id="modalMenu" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalMenuTitle" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content" id="modalContent">
             <div class="modal-header">
@@ -160,4 +160,3 @@ checkMaintenanceMode();
 </script>
 <script src="<?php echo BASE_URL; ?>assets/js/menus.js"></script>
 <!-- Script para modales de información -->
-<script src="<?php echo BASE_URL; ?>assets/js/info-modals.js?v=<?php echo time(); ?>"></script>

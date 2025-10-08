@@ -268,11 +268,23 @@ foreach ($menus as $menu) {
                 
                 // Re-registrar event listeners después de cargar contenido dinámico
                 setTimeout(() => {
-                    // Llamar a las funciones de registro de eventos si existen
-                    if (typeof registrarEventListeners === 'function') {
-                        console.log('🔄 Re-registrando event listeners después de carga dinámica...');
-                        registrarEventListeners();
+                    // Llamar a las funciones específicas de cada vista si existen
+                    if (typeof registrarEventListenersPerfil === 'function' && document.getElementById('btnEditarPerfil')) {
+                        console.log('Re-registrando event listeners del perfil...');
+                        registrarEventListenersPerfil();
                     }
+                    
+                    if (typeof registrarEventListenersUsuarios === 'function' && document.getElementById('btnNuevoUsuario')) {
+                        console.log('Re-registrando event listeners de usuarios...');
+                        registrarEventListenersUsuarios();
+                    }
+                    
+                    if (typeof registrarEventListenersRoles === 'function' && document.getElementById('btnNuevoRol')) {
+                        console.log('Re-registrando event listeners de roles...');
+                        registrarEventListenersRoles();
+                    }
+                    
+
                 }, 100); // Pequeño delay para asegurar que los scripts se ejecuten primero
             }
 
@@ -381,7 +393,7 @@ foreach ($menus as $menu) {
     <!-- DataTables CSS (Local) -->
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/libs/datatables/css/jquery.dataTables.min.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/datatables-custom.css">
-    <!-- jQuery -->
+    <!-- jQuery (Local) -->
     <script src="<?php echo BASE_URL; ?>assets/libs/jquery/jquery-3.7.1.min.js"></script>
     <!-- DataTables JS (Local) -->
     <script src="<?php echo BASE_URL; ?>assets/libs/datatables/js/jquery.dataTables.min.js"></script>
@@ -391,7 +403,6 @@ foreach ($menus as $menu) {
     <!-- Session Manager - Debe cargarse antes que otros scripts -->
     <script src="<?php echo BASE_URL; ?>assets/js/session-manager.js"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/modal-handler.js"></script>
-    <script src="<?php echo BASE_URL; ?>assets/js/modal-form-reset.js"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/datatables-init.js"></script>
     <!-- Chart.js -->
     <script src="<?php echo BASE_URL; ?>assets/libs/chartjs/chart.js"></script>

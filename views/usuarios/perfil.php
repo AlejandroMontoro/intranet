@@ -323,7 +323,7 @@ if (!$userData) {
 
 <!-- Modales Estáticos para Mensajes -->
 <!-- Modal de Éxito -->
-<div class="modal fade no-auto-reset" id="modalExitoPerfil" tabindex="-1" aria-hidden="true">
+<div class="modal fade no-auto-reset" id="modalExitoPerfil" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-success text-white">
@@ -341,7 +341,7 @@ if (!$userData) {
 </div>
 
 <!-- Modal de Error -->
-<div class="modal fade no-auto-reset" id="modalErrorPerfil" tabindex="-1" aria-hidden="true">
+<div class="modal fade no-auto-reset" id="modalErrorPerfil" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-danger text-white">
@@ -359,7 +359,7 @@ if (!$userData) {
 </div>
 
 <!-- Modal de Advertencia -->
-<div class="modal fade no-auto-reset" id="modalWarningPerfil" tabindex="-1" aria-hidden="true">
+<div class="modal fade no-auto-reset" id="modalWarningPerfil" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-warning text-dark">
@@ -401,4 +401,3 @@ if (!$userData) {
 <!-- Script específico de perfil -->
 <script src="<?php echo BASE_URL; ?>assets/js/perfil.js?v=<?php echo time(); ?>"></script>
 <!-- Script para modales de información -->
-<script src="<?php echo BASE_URL; ?>assets/js/info-modals.js?v=<?php echo time(); ?>"></script>

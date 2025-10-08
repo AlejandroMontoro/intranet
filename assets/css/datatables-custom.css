@@ -75,26 +75,47 @@
     margin-bottom: 0.5rem !important;
 }
 
-/* Botones de paginación */
+/* Pagination buttons - Mayor especificidad para sobrescribir estilos por defecto */
 .dataTables_wrapper .dataTables_paginate .paginate_button {
-    padding: 0.375rem 0.75rem !important;
-    margin: 0 0.125rem !important;
-    border: 1px solid #dee2e6 !important;
-    border-radius: 0.375rem !important;
-    background-color: #ffffff !important;
-    color: #495057 !important;
-    font-size: 0.875rem !important;
+    padding: 6px 12px !important;
+    margin-left: 2px !important;
+    display: inline-block !important;
+    text-decoration: none !important;
+    border: 1px solid #ddd !important;
+    color: #007bff !important;
+    background-color: #fff !important;
+    border-radius: 4px !important;
+    transition: all 0.3s ease !important;
+    min-width: auto !important;
+    text-align: center !important;
+    cursor: pointer !important;
 }
 
 .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
-    background-color: #e9ecef !important;
-    border-color: #adb5bd !important;
+    background-color: #007bff !important;
+    color: #fff !important;
+    border-color: #007bff !important;
+    text-decoration: none !important;
 }
 
 .dataTables_wrapper .dataTables_paginate .paginate_button.current {
     background-color: #007bff !important;
+    color: #fff !important;
     border-color: #007bff !important;
-    color: #ffffff !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
+    color: #6c757d !important;
+    background-color: #fff !important;
+    border-color: #ddd !important;
+    cursor: not-allowed !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover {
+    color: #6c757d !important;
+    background-color: #fff !important;
+    border-color: #ddd !important;
+    cursor: not-allowed !important;
 }
 
 /* Input de búsqueda */

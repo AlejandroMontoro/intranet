@@ -95,7 +95,7 @@ function cargarAsignaciones() {
                         <tr>
                             <td>${assignment.rol_nombre}</td>
                             <td>${assignment.menu_nombre}</td>
-                            <td class="text-center">${formatDate(assignment.fecha_registro)}</td>
+                            <td class="text-center">${formatearFecha(assignment.fecha_registro)}</td>
                             <td class="text-center no-sort">
                                 <i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" onclick="eliminarAsignacion(${assignment.rol_id}, ${assignment.menu_id})" title="Eliminar"></i>
                             </td>
@@ -105,7 +105,7 @@ function cargarAsignaciones() {
             </table>
         `;
         document.getElementById('tablaAsignaciones').innerHTML = html;
-        initDataTable('#tablaAsignacionesTable');
+        initAssignmentsDataTable('#tablaAsignacionesTable');
     })
     .catch(error => {
         console.error('Error al cargar asignaciones:', error);
@@ -115,19 +115,7 @@ function cargarAsignaciones() {
     });
 }
 
-function formatDate(dateString) {
-    if (!dateString) return 'No disponible';
-    const date = new Date(dateString);
-    
-    // Formatear como d/m/Y H:i para coincidir con el resto del sistema
-    const day = date.getDate().toString().padStart(2, '0');
-    const month = (date.getMonth() + 1).toString().padStart(2, '0');
-    const year = date.getFullYear();
-    const hours = date.getHours().toString().padStart(2, '0');
-    const minutes = date.getMinutes().toString().padStart(2, '0');
-    
-    return `${day}/${month}/${year} ${hours}:${minutes}`;
-}
+// Nota: Se usa la función formatearFecha global definida en modal-handler.js
 
 function cargarRoles() {
     const formData = new FormData();
@@ -457,30 +445,21 @@ function exportarExcel() {
     window.open(getControllerPath() + '?accion=export', '_blank');
 }
 
-function initDataTable(selector) {
-    // Verificar si jQuery y DataTables están disponibles
-    if (typeof $ === 'undefined' || typeof $.fn.DataTable === 'undefined') {
-        console.warn('jQuery o DataTables no están disponibles');
-        return;
+function initAssignmentsDataTable(selector) {
+    // Usar función centralizada si está disponible
+    if (typeof initDataTable !== 'undefined') {
+        if (assignmentsTable) {
+            assignmentsTable.destroy();
+        }
+        assignmentsTable = initDataTable(selector, {
+            order: [[2, 'desc']],
+            columnDefs: [
+                { targets: -1, orderable: false }
+            ]
+        });
+    } else {
+        console.warn('Función initDataTable centralizada no disponible');
     }
-    
-    if (assignmentsTable) {
-        assignmentsTable.destroy();
-    }
-    assignmentsTable = $(selector).DataTable({
-        responsive: true,
-        dom: 'lfrtip',
-        pageLength: 10,
-        processing: true,
-        language: {
-            url: window.BASE_URL + 'assets/libs/datatables/i18n/es-ES.json',
-            processing: '<div class="d-flex justify-content-center align-items-center"><div class="spinner-border text-primary me-2" role="status"><span class="visually-hidden">Cargando...</span></div>Cargando datos...</div>'
-        },
-        order: [[2, 'desc']],
-        columnDefs: [
-            { targets: -1, orderable: false }
-        ]
-    });
 }
 
 function mostrarModalBasico(titulo, mensaje, tipo) {

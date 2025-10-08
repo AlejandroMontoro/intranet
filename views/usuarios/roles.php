@@ -43,7 +43,7 @@ checkMaintenanceMode();
     </div>
 
     <!-- Modal para nuevo/editar rol -->
-    <div class="modal fade" id="modalRol" tabindex="-1" aria-labelledby="modalRolTitle" aria-hidden="true">
+    <div class="modal fade" id="modalRol" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalRolTitle" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
@@ -89,7 +89,7 @@ checkMaintenanceMode();
     </div>
 
     <!-- Modal de confirmación para eliminar -->
-    <div class="modal fade" id="modalEliminarRol" tabindex="-1" aria-labelledby="modalEliminarRolTitle" aria-hidden="true">
+    <div class="modal fade" id="modalEliminarRol" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalEliminarRolTitle" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header bg-danger text-white">
@@ -119,7 +119,7 @@ checkMaintenanceMode();
     </div>
 
     <!-- Modal para ver usuarios del rol -->
-    <div class="modal fade" id="modalUsuariosRol" tabindex="-1" aria-labelledby="modalUsuariosRolTitle" aria-hidden="true">
+    <div class="modal fade" id="modalUsuariosRol" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalUsuariosRolTitle" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -182,4 +182,3 @@ checkMaintenanceMode();
 <!-- Script específico de roles -->
 <script src="<?php echo BASE_URL; ?>assets/js/roles.js"></script>
 <!-- Script para modales de información -->
-<script src="<?php echo BASE_URL; ?>assets/js/info-modals.js?v=<?php echo time(); ?>"></script>

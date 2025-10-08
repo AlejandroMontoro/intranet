@@ -83,18 +83,18 @@ const ModalHandler = {
 
         // Manejar foco para evitar warnings de aria-hidden - MEJORADO
         modalElement.addEventListener('hide.bs.modal', function() {
-            console.log('🔒 Modal dinámico cerrándose, manejando foco...');
+            console.log('Modal dinámico cerrándose, manejando foco...');
             // Remover foco de cualquier elemento dentro del modal antes de cerrarlo
             const focusedElement = modalElement.querySelector(':focus');
             if (focusedElement) {
                 focusedElement.blur();
-                console.log('🎯 Foco removido del elemento dentro del modal dinámico');
+                console.log('Foco removido del elemento dentro del modal dinámico');
             }
         });
 
         // Manejar foco al cerrar completamente el modal
         modalElement.addEventListener('hidden.bs.modal', function() {
-            console.log('🔒 Modal dinámico cerrado completamente, limpiando foco...');
+            console.log('Modal dinámico cerrado completamente, limpiando foco...');
             // Asegurar que no hay elementos con foco problemático
             if (document.activeElement && document.activeElement !== document.body) {
                 document.activeElement.blur();
@@ -633,4 +633,24 @@ window.standardFetch = function(url, options = {}) {
             }
             errorDiv.textContent = mensaje;
         }
+    };
+
+    /**
+     * Función global para registrar event listeners de forma segura
+     * Remueve listeners existentes antes de agregar nuevos para evitar duplicados
+     * @param {string} elementId - ID del elemento
+     * @param {string} event - Tipo de evento (submit, change, click, etc.)
+     * @param {function} handler - Función manejadora del evento
+     * @returns {boolean} True si el elemento existe y se registró el listener, false en caso contrario
+     */
+    window.registrarEventListener = function(elementId, event, handler) {
+        const element = document.getElementById(elementId);
+        if (element) {
+            // Remover event listener existente si existe
+            element.removeEventListener(event, handler);
+            // Agregar el event listener
+            element.addEventListener(event, handler);
+            return true;
+        }
+        return false;
     };

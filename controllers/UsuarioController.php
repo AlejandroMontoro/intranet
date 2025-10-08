@@ -92,8 +92,9 @@ class UsuarioController extends BaseController {
                         $estadoBadge = '<span class="badge bg-secondary">Desconocido</span>';
                 }
                 
-                // Avatar inicial
-                $inicial = strtoupper(substr($usuario['nombres'], 0, 1));
+                // Avatar con iniciales del nombre completo
+                $nombreCompleto = trim($usuario['nombres'] . ' ' . $usuario['apellidos']);
+                $iniciales = $this->getInitials($nombreCompleto);
                 $colorAvatar = $this->getAvatarColor($usuario['id_usuario']);
                 
                 // Formatear último login
@@ -106,7 +107,7 @@ class UsuarioController extends BaseController {
                 $data[] = [
                     'id' => $usuario['id_usuario'],
                     'usuario' => '<div class="d-flex align-items-center">
-                                    <div class="avatar-circle ' . $colorAvatar . ' text-white me-2">' . $inicial . '</div>
+                                    <div class="avatar-circle ' . $colorAvatar . ' text-white me-2">' . $iniciales . '</div>
                                     <strong>' . htmlspecialchars($usuario['id_usuario']) . '</strong>
                                   </div>',
                     'nombre_completo' => htmlspecialchars($usuario['nombres'] . ' ' . $usuario['apellidos']),
@@ -115,7 +116,7 @@ class UsuarioController extends BaseController {
                     'ultimo_login' => $ultimoLogin,
                     'estatus' => $usuario['estatus'],
                     'estado' => $estadoBadge,
-                    'fecha_creacion' => date('d/m/Y H:i', strtotime($usuario['fecha_creacion'])),
+                    'fecha_creacion' => $usuario['fecha_creacion'],
                     'acciones' => $acciones
                 ];
             }
@@ -450,6 +451,14 @@ class UsuarioController extends BaseController {
     private function getAvatarColor($id) {
         require_once __DIR__ . '/../helpers/avatar-helper.php';
         return getAvatarColor($id);
+    }
+    
+    /**
+     * Generar iniciales del nombre completo
+     */
+    private function getInitials($name) {
+        require_once __DIR__ . '/../includes/avatar-helper.php';
+        return getInitials($name);
     }
     
     /**

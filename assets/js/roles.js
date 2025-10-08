@@ -19,16 +19,8 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Función alternativa para registrar el event listener si DOMContentLoaded ya pasó
-function registrarEventListeners() {
-    const formRol = document.getElementById('formRol');
-    if (formRol) {
-        // Remover event listener existente si existe
-        formRol.removeEventListener('submit', guardarRol);
-        // Agregar el event listener
-        formRol.addEventListener('submit', guardarRol);
-        return true;
-    }
-    return false;
+function registrarEventListenersRoles() {
+    return registrarEventListener('formRol', 'submit', guardarRol);
 }
 
 // Inicializar DataTable
@@ -164,74 +156,15 @@ function nuevoRol() {
     limpiarErrores();
     
     // Configurar eventos del formulario antes de mostrar modal
-    registrarEventListeners();
+    registrarEventListenersRoles();
     
-    // Aplicar solución completa para aria-hidden
+    // Mostrar modal con Bootstrap nativo
     const modalElement = document.getElementById('modalRol');
-    
-    // Forzar limpieza del modal antes de mostrarlo
-    modalElement.classList.remove('show');
-    modalElement.style.display = 'none';
-    modalElement.setAttribute('aria-hidden', 'true');
-    modalElement.removeAttribute('aria-modal');
-    modalElement.removeAttribute('role');
-    
-    // Limpiar backdrop si existe
-    const existingBackdrop = document.querySelector('.modal-backdrop');
-    if (existingBackdrop) {
-        existingBackdrop.remove();
-    }
-    
-    // Restaurar scroll del body
-    document.body.classList.remove('modal-open');
-    document.body.style.overflow = '';
-    document.body.style.paddingRight = '';
-    
-    // Pequeño delay para asegurar que la limpieza se complete
-    setTimeout(() => {
-        // Remover aria-hidden antes de mostrar
-        modalElement.removeAttribute('aria-hidden');
-        
-        // Destruir cualquier instancia previa del modal
-        const existingModal = bootstrap.Modal.getInstance(modalElement);
-        if (existingModal) {
-            existingModal.dispose();
-        }
-        
-        // Crear nueva instancia del modal
-        const modal = new bootstrap.Modal(modalElement, {
-            backdrop: 'static',
-            keyboard: false
-        });
-        
-        // Gestión de foco específica para modales estáticos
-        // Los modales estáticos necesitan su propia gestión ya que modal-handler.js solo maneja dinámicos
-        
-        // Manejar foco cuando el modal empieza a cerrarse
-        modalElement.addEventListener('hide.bs.modal', function() {
-            const focusedElement = modalElement.querySelector(':focus');
-            if (focusedElement) {
-                focusedElement.blur();
-            }
-        }, { once: true });
-
-        // Manejar foco cuando el modal se cierra completamente
-        modalElement.addEventListener('hidden.bs.modal', function() {
-            // Asegurar que no hay elementos con foco problemático
-            if (document.activeElement && document.activeElement !== document.body) {
-                document.activeElement.blur();
-            }
-            // Enfocar el body para evitar conflictos
-            document.body.focus();
-        }, { once: true });
-        
-        // Remover focus justo antes de mostrar para evitar conflictos con aria-hidden
-        if (document.activeElement && document.activeElement !== document.body) {
-            document.activeElement.blur();
-        }
-        
-        modal.show();
-    }, 50);
+    const modal = new bootstrap.Modal(modalElement, {
+        backdrop: 'static',
+        keyboard: false
+    });
+    modal.show();
 }
 
 // Editar rol
@@ -256,74 +189,15 @@ function editarRol(id) {
             limpiarErrores();
             
             // Configurar eventos del formulario para edición
-            registrarEventListeners();
+            registrarEventListenersRoles();
             
-            // Aplicar solución completa para aria-hidden
+            // Mostrar modal con Bootstrap nativo
             const modalElement = document.getElementById('modalRol');
-            
-            // Forzar limpieza del modal antes de mostrarlo
-            modalElement.classList.remove('show');
-            modalElement.style.display = 'none';
-            modalElement.setAttribute('aria-hidden', 'true');
-            modalElement.removeAttribute('aria-modal');
-            modalElement.removeAttribute('role');
-            
-            // Limpiar backdrop si existe
-            const existingBackdrop = document.querySelector('.modal-backdrop');
-            if (existingBackdrop) {
-                existingBackdrop.remove();
-            }
-            
-            // Restaurar scroll del body
-            document.body.classList.remove('modal-open');
-            document.body.style.overflow = '';
-            document.body.style.paddingRight = '';
-            
-            // Pequeño delay para asegurar que la limpieza se complete
-            setTimeout(() => {
-                // Remover aria-hidden antes de mostrar
-                modalElement.removeAttribute('aria-hidden');
-                
-                // Destruir cualquier instancia previa del modal
-                const existingModal = bootstrap.Modal.getInstance(modalElement);
-                if (existingModal) {
-                    existingModal.dispose();
-                }
-                
-                // Crear nueva instancia del modal
-                const modal = new bootstrap.Modal(modalElement, {
-                    backdrop: 'static',
-                    keyboard: false
-                });
-                
-                // Gestión de foco específica para modales estáticos
-                // Los modales estáticos necesitan su propia gestión ya que modal-handler.js solo maneja dinámicos
-                
-                // Manejar foco cuando el modal empieza a cerrarse
-                modalElement.addEventListener('hide.bs.modal', function() {
-                    const focusedElement = modalElement.querySelector(':focus');
-                    if (focusedElement) {
-                        focusedElement.blur();
-                    }
-                }, { once: true });
-
-                // Manejar foco cuando el modal se cierra completamente
-                modalElement.addEventListener('hidden.bs.modal', function() {
-                    // Asegurar que no hay elementos con foco problemático
-                    if (document.activeElement && document.activeElement !== document.body) {
-                        document.activeElement.blur();
-                    }
-                    // Enfocar el body para evitar conflictos
-                    document.body.focus();
-                }, { once: true });
-                
-                // Remover focus justo antes de mostrar para evitar conflictos con aria-hidden
-                if (document.activeElement && document.activeElement !== document.body) {
-                    document.activeElement.blur();
-                }
-                
-                modal.show();
-            }, 50);
+            const modal = new bootstrap.Modal(modalElement, {
+                backdrop: 'static',
+                keyboard: false
+            });
+            modal.show();
         } else {
             ModalHandler.error(response.message || 'Error al obtener los datos del rol');
         }
@@ -671,26 +545,9 @@ function mostrarErroresValidacion(errores) {
     }
 }
 
-// Limpiar errores de validación
-function limpiarErrores() {
-    const inputs = document.querySelectorAll('.is-invalid');
-    inputs.forEach(input => {
-        input.classList.remove('is-invalid');
-    });
-}
+// Nota: Se usa la función limpiarErrores global definida en modal-handler.js
 
-// Función auxiliar para formatear fechas
-function formatearFecha(fecha) {
-    if (!fecha) return 'N/A';
-    const date = new Date(fecha);
-    return date.toLocaleDateString('es-ES', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
-    });
-}
+// Nota: Se usa la función formatearFecha global definida en modal-handler.js
 
 // Exposición global de funciones necesarias para onclick
 window.nuevoRol = nuevoRol;

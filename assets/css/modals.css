@@ -107,14 +107,14 @@
     }
 }
 
-/* Reduce table cell and header padding */
-.dataTable th, .dataTable td {
+/* Reduce table cell and header padding - SOLO EN MODALES */
+.modal .dataTable th, .modal .dataTable td {
   padding: 0.2rem 0.4rem !important;
   font-size: 0.85rem;
 }
 
-/* Make DataTables export and pagination buttons extra small */
-.dt-buttons .dt-button, .dataTables_paginate .paginate_button {
+/* Make DataTables export and pagination buttons extra small - SOLO EN MODALES */
+.modal .dt-buttons .dt-button, .modal .dataTables_paginate .paginate_button {
   padding: 0.1rem 0.4rem !important;
   font-size: 0.75rem !important;
   line-height: 1.1;

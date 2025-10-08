@@ -177,4 +177,3 @@ window.BASE_URL = '<?php echo BASE_URL; ?>';
 </script>
 <script src="<?php echo BASE_URL; ?>assets/js/configuracionSistema.js"></script>
 <!-- Script para modales de información -->
-<script src="<?php echo BASE_URL; ?>assets/js/info-modals.js?v=<?php echo time(); ?>"></script>

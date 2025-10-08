@@ -31,10 +31,10 @@ class SessionManager {
         this.startSessionTimer();
         this.startPeriodicCheck();
         
-        console.log('🔐 SessionManager inicializado:');
-        console.log('   📅 Duración de sesión:', this.config.sessionTimeoutMinutes, 'minutos');
-        console.log('   ⚠️ Advertencia en:', this.config.warningMinutes, 'minutos antes');
-        console.log('   🔍 Verificación cada:', this.config.checkInterval / 1000, 'segundos');
+        console.log('SessionManager inicializado:');
+        console.log('   Duración de sesión:', this.config.sessionTimeoutMinutes, 'minutos');
+        console.log('   Advertencia en:', this.config.warningMinutes, 'minutos antes');
+        console.log('   Verificación cada:', this.config.checkInterval / 1000, 'segundos');
     }
 
     /**

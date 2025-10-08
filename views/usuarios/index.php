@@ -55,7 +55,7 @@ $systemConfig = getSystemConfig();
     </div>
 
     <!-- Modal Nuevo/Editar Usuario -->
-    <div class="modal fade" id="modalUsuario" tabindex="-1" aria-labelledby="modalUsuarioTitle" aria-hidden="true">
+    <div class="modal fade" id="modalUsuario" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalUsuarioTitle" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -213,7 +213,7 @@ $systemConfig = getSystemConfig();
     </div>
 
     <!-- Modal Ver Detalles Usuario -->
-    <div class="modal fade" id="modalVerUsuario" tabindex="-1" aria-labelledby="modalVerUsuarioTitle" aria-hidden="true">
+    <div class="modal fade" id="modalVerUsuario" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalVerUsuarioTitle" aria-hidden="true">
         <div class="modal-dialog modal-xl">
             <div class="modal-content border-0 shadow-lg">
                 <div class="modal-header bg-gradient bg-info text-white border-0">
@@ -332,4 +332,3 @@ $systemConfig = getSystemConfig();
 <!-- Script específico de usuarios -->
 <script src="<?php echo BASE_URL; ?>assets/js/usuarios.js?v=<?php echo time(); ?>"></script>
 <!-- Script para modales de información -->
-<script src="<?php echo BASE_URL; ?>assets/js/info-modals.js?v=<?php echo time(); ?>"></script>

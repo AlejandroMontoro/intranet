@@ -351,6 +351,5 @@ foreach ($menus as $menu) {
     <script src="../assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
     <!-- Session Manager - Debe cargarse antes que otros scripts -->
     <script src="../assets/js/session-manager.js"></script>
-    <script src="../assets/js/modal-form-reset.js"></script>
 </body>
 </html>

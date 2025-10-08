@@ -24,8 +24,8 @@ const dashboardFunctions = {
      * Este método se ejecuta cuando se carga la página
      */
     inicializar: function() {
-        console.log('📋 Dashboard: Inicializando plantilla base...');
-        console.log('🔧 Listo para personalizar según las necesidades del sistema');
+        console.log('Dashboard: Inicializando plantilla base...');
+        console.log('Listo para personalizar según las necesidades del sistema');
         
         // OPCIONAL: Descomentar para cargar datos
         // this.cargarDatos();
@@ -33,7 +33,7 @@ const dashboardFunctions = {
         // OPCIONAL: Configurar actualización automática
         // this.configurarActualizacionAutomatica();
         
-        console.log('✅ Dashboard: Inicialización completa');
+        console.log('Dashboard: Inicialización completa');
     },
 
     /**
@@ -41,7 +41,7 @@ const dashboardFunctions = {
      * Personaliza este método según tu sistema
      */
     cargarDatos: function() {
-        console.log('📊 Cargando datos del dashboard...');
+        console.log('Cargando datos del dashboard...');
         
         // EJEMPLO DE IMPLEMENTACIÓN:
         /*
@@ -71,7 +71,7 @@ const dashboardFunctions = {
      * Personaliza este método según tu sistema
      */
     actualizarInterfaz: function(datos) {
-        console.log('🔄 Actualizando interfaz con datos:', datos);
+        console.log('Actualizando interfaz con datos:', datos);
         
         // EJEMPLO DE IMPLEMENTACIÓN:
         /*
@@ -85,7 +85,7 @@ const dashboardFunctions = {
      * Configurar actualización automática (opcional)
      */
     configurarActualizacionAutomatica: function() {
-        console.log('⏰ Configurando actualización automática...');
+        console.log('Configurando actualización automática...');
         
         // EJEMPLO: Actualizar cada 5 minutos
         /*
@@ -99,7 +99,7 @@ const dashboardFunctions = {
      * Refrescar dashboard manualmente
      */
     refrescarDashboard: function() {
-        console.log('🔄 Refrescando dashboard...');
+        console.log('Refrescando dashboard...');
         
         // OPCIONAL: Implementar lógica de refresco
         // this.cargarDatos();
@@ -109,7 +109,7 @@ const dashboardFunctions = {
      * Limpiar recursos al salir
      */
     destruir: function() {
-        console.log('🧹 Limpiando recursos del dashboard...');
+        console.log('Limpiando recursos del dashboard...');
         
         // Limpiar intervalos
         Object.values(this.intervalos).forEach(intervalo => {
@@ -123,7 +123,7 @@ const dashboardFunctions = {
             }
         });
         
-        console.log('✅ Recursos limpiados correctamente');
+        console.log('Recursos limpiados correctamente');
     }
 };
 

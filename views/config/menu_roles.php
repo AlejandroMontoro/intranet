@@ -51,7 +51,7 @@ checkMaintenanceMode();
 </div>
 
 <!-- Modal para nueva asignación -->
-<div class="modal fade" id="modalAsignacion" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modalAsignacion" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -91,7 +91,7 @@ checkMaintenanceMode();
 </div>
 
 <!-- Modal de confirmación de eliminación -->
-<div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modalEliminar" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
         <div class="modal-content">
             <div class="modal-header bg-warning text-dark">
@@ -157,4 +157,3 @@ checkMaintenanceMode();
 
 <script src="<?php echo BASE_URL; ?>assets/js/menu-roles.js"></script>
 <!-- Script para modales de información -->
-<script src="<?php echo BASE_URL; ?>assets/js/info-modals.js?v=<?php echo time(); ?>"></script>
