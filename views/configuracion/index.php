@@ -175,8 +175,6 @@ $systemConfig = getSystemConfig();
 // Configurar BASE_URL para JavaScript
 window.BASE_URL = '<?php echo BASE_URL; ?>';
 </script>
-<!-- Sistema Unificado de Modales - DEBE CARGARSE PRIMERO -->
-<script src="<?php echo BASE_URL; ?>assets/js/modal-unified.js?v=<?php echo time(); ?>"></script>
 <script src="<?php echo BASE_URL; ?>assets/js/configuracionSistema.js"></script>
-<!-- Script para modales de información (deprecated) -->
+<!-- Script para modales de información -->
 <script src="<?php echo BASE_URL; ?>assets/js/info-modals.js?v=<?php echo time(); ?>"></script>
