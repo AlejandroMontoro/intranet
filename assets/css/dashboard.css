@@ -91,13 +91,14 @@ body {
 .submenu {
     padding-left: 20px;
     background: var(--sidebar-scroll-bg);
-    overflow: hidden;
-    max-height: 0;
-    transition: max-height 0.3s ease;
 }
 
-.submenu.show {
-    max-height: 500px;
+.submenu.collapse:not(.show) {
+    display: none;
+}
+
+.submenu.collapse.show {
+    display: block;
 }
 
 .submenu .nav-link {
@@ -119,10 +120,7 @@ body {
 }
 
 #content {
-    width: calc(100% - var(--sidebar-width));
     min-height: 100vh;
-    margin-left: var(--sidebar-width);
-    transition: all 0.3s ease;
     background-color: #f8fafc;
 }
 
@@ -139,14 +137,7 @@ body {
     padding: 30px;
 }
 
-#sidebar.collapsed {
-    margin-left: -250px;
-}
 
-#content.expanded {
-    width: 100%;
-    margin-left: 0;
-}
 
 .user-avatar {
     width: 36px;

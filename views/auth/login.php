@@ -1,6 +1,9 @@
 <?php
 require_once '../../config/config.php';
+$systemConfig = getSystemConfig();
 
+// Verificar modo mantenimiento
+checkMaintenanceMode();
 
 if (isset($_SESSION['user_id'])) {
     redirect('includes/menu.php');
@@ -13,11 +16,16 @@ if (isset($_SESSION['user_id'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo APP_NAME ?> - Login</title>
+    <title><?php echo $systemConfig['nombre_sistema'] ?? 'SES Core'; ?> - Login</title>
+    
+    <!-- Favicon del sistema -->
+    <link rel="icon" type="image/png" href="../../assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_ses.png'; ?>">
+    <link rel="shortcut icon" type="image/png" href="../../assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_ses.png'; ?>">
+    
     <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../../assets/libs/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../assets/libs/bootstrap-icons/bootstrap-icons.css">
     <!-- Estilos personalizados -->
     <link rel="stylesheet" href="../../assets/css/variables.css">
     <link rel="stylesheet" href="../../assets/css/auth.css">
@@ -27,23 +35,38 @@ if (isset($_SESSION['user_id'])) {
 <body>
     <div class="login-container">
         <div class="login-header">
-            <img src="<?php echo BASE_URL . 'assets/img/' . APP_LOGO; ?>" alt="SES Logo">
-            <h2><?php echo APP_NAME ?></h2>
-            <p><?php echo APP_DESCRIPTION ?><br>Ver.<?php echo APP_VERSION ?></p>
-            <!-- Los mensajes de error ahora se mostrarán en un modal -->
+            <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? 'logo_ses.png'); ?>" alt="SES Logo">
+            <h2><?php echo $systemConfig['nombre_sistema'] ?? 'SES Core'; ?></h2>
+            <p><?php echo $systemConfig['descripcion_sistema'] ?? 'Sistema de Gestión Empresarial'; ?><br>Ver.<?php echo $systemConfig['version_sistema'] ?? '1.0.0'; ?></p>
         </div>
+
+        <!-- Área para mostrar errores de login -->
+        <div id="loginError" class="alert alert-danger" style="display: none;" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span id="loginErrorMessage"></span>
+        </div>
+
+        <!-- Mensaje de modo mantenimiento -->
+        <?php if (isset($_GET['maintenance']) && $_GET['maintenance'] == '1'): ?>
+        <div class="alert alert-warning" role="alert">
+            <i class="bi bi-tools me-2"></i>
+            <strong>Sistema en Mantenimiento:</strong> Tu sesión ha sido cerrada porque el sistema está en modo mantenimiento. Solo los administradores pueden acceder durante este período.
+        </div>
+        <?php endif; ?>
 
         <form id="loginForm" action="../../controllers/AuthController.php" method="post">
             <div class="input-group-custom">
                 <i class="bi bi-person-fill input-icon"></i>
-                <input type="text" class="form-control" id="username" name="usuario" placeholder=" " required>
+                <input type="text" class="form-control" id="username" name="usuario" placeholder=" " required maxlength="20" pattern="[a-zA-Z0-9_]+">
                 <label for="username">Usuario</label>
+                <div class="invalid-feedback">El usuario es obligatorio (máximo 20 caracteres, solo letras, números y guión bajo)</div>
             </div>
 
             <div class="input-group-custom">
                 <i class="bi bi-lock-fill input-icon"></i>
-                <input type="password" class="form-control" id="password" name="password" placeholder=" " required>
+                <input type="password" class="form-control" id="password" name="password" placeholder=" " required maxlength="255">
                 <label for="password">Contraseña</label>
+                <div class="invalid-feedback">La contraseña es obligatoria</div>
             </div>
 
             <div class="forgot-password">
@@ -86,32 +109,54 @@ if (isset($_SESSION['user_id'])) {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i>Cerrar
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Bootstrap 5 JS Bundle with Popper -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
     <!-- Modal Handler -->
     <script src="../../assets/js/modal-handler.js"></script>
     
     <script>
-        // Verificar si hay un error de autenticación y mostrar el modal
         document.addEventListener('DOMContentLoaded', function() {
-            <?php if (isset($_GET['error']) && $_GET['error'] == 1): ?>
-                ModalHandler.error('Usuario o contraseña incorrectos.');//Correcto
-            <?php endif; ?>
-            
-            // Manejar el envío del formulario con AJAX
             const loginForm = document.getElementById('loginForm');
             const loginButton = document.getElementById('loginButton');
             const loginText = document.getElementById('loginText');
             const loginSpinner = document.getElementById('loginSpinner');
+            const loginError = document.getElementById('loginError');
+            const loginErrorMessage = document.getElementById('loginErrorMessage');
             
+            // Función para mostrar errores
+            function showError(message) {
+                loginErrorMessage.textContent = message;
+                loginError.style.display = 'block';
+                // Scroll suave hacia el error
+                loginError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            
+            // Función para ocultar errores
+            function hideError() {
+                loginError.style.display = 'none';
+            }
+            
+            // Verificar si hay un error en la URL y mostrarlo
+            <?php if (isset($_GET['error']) && $_GET['error'] == 1): ?>
+                showError('Usuario o contraseña incorrectos.');
+            <?php elseif (isset($_GET['server_error']) && $_GET['server_error'] == 1): ?>
+                showError('Error interno del servidor. Inténtelo de nuevo más tarde.');
+            <?php endif; ?>
+            
+            // Manejar el envío del formulario con AJAX
             loginForm.addEventListener('submit', function(e) {
                 e.preventDefault();
+                
+                // Ocultar errores previos
+                hideError();
                 
                 // Mostrar spinner y deshabilitar botón
                 loginButton.disabled = true;
@@ -131,10 +176,17 @@ if (isset($_SESSION['user_id'])) {
                 })
                 .then(response => response.json())
                 .then(data => {
-                    
                     if (data.success) {
-                        window.location.href = data.redirect;
-                    } 
+                        window.location.href = data.data.redirect;
+                    } else {
+                        // Mostrar error en el formulario
+                        showError(data.message || 'Error al iniciar sesión');
+                        
+                        // Restaurar botón
+                        loginButton.disabled = false;
+                        loginText.style.display = 'inline-block';
+                        loginSpinner.style.display = 'none';
+                    }
                 })
                 .catch(error => {
                     // Ocultar spinner y habilitar botón
@@ -142,27 +194,11 @@ if (isset($_SESSION['user_id'])) {
                     loginText.style.display = 'inline-block';
                     loginSpinner.style.display = 'none';
                     
-                    // Mostrar modal de error
-                    ModalHandler.error('Error al procesar la solicitud. Inténtelo de nuevo.');
+                    // Mostrar error en el formulario
+                    showError('Error al procesar la solicitud. Inténtelo de nuevo.');
                     console.error('Error:', error);
                 });
             });
-        });
-    </script>
-
-    <script>
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            // Mostrar spinner y cambiar texto
-            document.getElementById('loginText').style.display = 'none';
-            document.getElementById('loginSpinner').style.display = 'inline-block';
-            document.getElementById('loginButton').disabled = true;
-
-            // Enviar el formulario después de mostrar el spinner
-            setTimeout(() => {
-                this.submit();
-            }, 500);
         });
     </script>
 </body>

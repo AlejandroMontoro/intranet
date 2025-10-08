@@ -1,0 +1,204 @@
+# ===========================
+# Gitignore para SES-Nómina
+# Sistema de Gestión de Nóminas en PHP
+# ===========================
+
+# ===========================
+# Variables de Entorno y Configuración Sensible
+# ===========================
+.env
+.env.local
+.env.production
+.env.staging
+config/database.local.php
+config/app.local.php
+config/secrets.php
+
+# ===========================
+# Logs del Sistema
+# ===========================
+logs/
+*.log
+error_log
+php_errors.log
+access.log
+nomina_logs/
+user_activity.log
+system_errors.log
+security.log
+
+# ===========================
+# Dependencias
+# ===========================
+/vendor/
+composer.lock
+composer.phar
+node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# ===========================
+# Archivos Temporales y Cache
+# ===========================
+tmp/
+temp/
+cache/
+sessions/
+templates_c/
+smarty_cache/
+config_cache/
+system_cache/
+
+# ===========================
+# Base de Datos y Backups
+# ===========================
+*.sql
+*.dump
+backups/
+db_backup/
+backup_*/
+auto_backup/
+*.backup
+*.bak
+
+# ===========================
+# Archivos del Sistema Operativo
+# ===========================
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.AppleDouble
+.LSOverride
+Icon?
+*~
+.directory
+
+# ===========================
+# IDEs y Editores
+# ===========================
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.iml
+*.ipr
+*.iws
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+
+# ===========================
+# Testing y Análisis de Código
+# ===========================
+coverage/
+.phpunit.result.cache
+phpunit.xml
+tests/coverage/
+.phpstan.neon
+.php_cs.cache
+
+# ===========================
+# Uploads y Archivos de Usuario
+# ===========================
+uploads/*
+!uploads/.gitkeep
+!uploads/README.md
+files/
+temp_images/
+resize_cache/
+empleados/fotos/
+empleados/documentos/
+
+# ===========================
+# Reportes y Documentos Generados
+# ===========================
+generated_docs/
+reports/generated/
+reportes/pdf/
+reportes/excel/
+reportes/temp/
+nominas/procesadas/
+nominas/temp/
+docs/generated/
+api_docs/
+phpdoc/
+
+# ===========================
+# Seguridad y Certificados
+# ===========================
+*.pem
+*.key
+*.crt
+*.p12
+keys/
+certificates/
+auth_tokens.txt
+api_keys.txt
+
+# ===========================
+# Configuración de Servidor Web
+# ===========================
+.htaccess.local
+.htaccess.backup
+nginx.conf.local
+nginx.conf.backup
+
+# ===========================
+# Archivos de Build y Distribución
+# ===========================
+dist/
+build/
+public/build/
+assets/compiled/
+*.min.js
+*.min.css
+
+# ===========================
+# Desarrollo y Debug
+# ===========================
+debug.log
+debug/
+xdebug/
+profiler/
+*.prof
+dev_notes.txt
+todo.txt
+scratch/
+
+# ===========================
+# Monitoreo y Métricas
+# ===========================
+monitoring/
+metrics/
+performance/
+load_test_results/
+performance_tests/
+
+# ===========================
+# Archivos Temporales Diversos
+# ===========================
+*.tmp
+*.temp
+temp_*
+tmp_*
+*.lock
+.lock
+
+# ===========================
+# Mantener Estructura de Directorios
+# ===========================
+!assets/.gitkeep
+!logs/.gitkeep
+!cache/.gitkeep
+!temp/.gitkeep

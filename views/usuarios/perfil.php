@@ -1,0 +1,404 @@
+<?php
+// Esta vista se carga dentro del contenedor principal menu.php
+require_once __DIR__ . '/../../config/config.php';
+require_once __DIR__ . '/../../helpers/avatar-helper.php';
+
+// Verificar modo mantenimiento
+checkMaintenanceMode();
+
+// Verificar autenticación
+if (!isAuthenticated()) {
+    redirect('views/auth/login.php');
+    exit();
+}
+
+$systemConfig = getSystemConfig();
+$userData = $_SESSION['user_data'] ?? null;
+
+if (!$userData) {
+    echo '<div class="alert alert-danger">Error: No se pudo cargar la información del usuario.</div>';
+    exit();
+}
+?>
+
+<!-- Contenido de la página de perfil -->
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <div class="page-header-left">
+                    <h2 class="mb-0 me-2"><i class="bi bi-person-circle"></i> Mi Perfil</h2>
+                    <button type="button" class="btn btn-link p-0 text-info" data-bs-toggle="modal" data-bs-target="#infoModalPerfil" title="¿Qué puedes hacer aquí?">
+                        <i class="bi bi-info-circle fs-5"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <p class="text-muted mb-4">Gestiona tu información personal, cambia tu contraseña y personaliza tu experiencia en el sistema.</p>
+
+            <div class="row">
+                <!-- Información Personal -->
+                <div class="col-lg-8">
+                    <div class="card mb-3">
+                        <div class="card-header d-flex justify-content-between align-items-center py-2">
+                            <h6 class="mb-0"><i class="bi bi-person-badge me-2"></i>Información Personal</h6>
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="btnEditarPerfil">
+                                <i class="bi bi-pencil me-1"></i>Editar
+                            </button>
+                        </div>
+                        <div class="card-body py-3">
+                            <form id="formPerfil">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-2">
+                                            <label class="form-label small">Nombres</label>
+                                            <p class="form-control-plaintext fw-semibold small mb-0"><?php echo htmlspecialchars($userData['nombres'] ?? 'No disponible'); ?></p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-2">
+                                            <label class="form-label small">Apellidos</label>
+                                            <p class="form-control-plaintext fw-semibold small mb-0"><?php echo htmlspecialchars($userData['apellidos'] ?? 'No disponible'); ?></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-2">
+                                            <label for="email" class="form-label small">
+                                                Correo Electrónico 
+                                                <span class="text-primary">
+                                                    <i class="bi bi-pencil-square" style="font-size: 0.7em;"></i>
+                                                    <small>Editable</small>
+                                                </span>
+                                            </label>
+                                            <input type="email" class="form-control form-control-sm" id="email" name="email" 
+                                                   value="<?php echo htmlspecialchars($userData['email'] ?? ''); ?>" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-2">
+                                            <label class="form-label small">Rol</label>
+                                            <p class="form-control-plaintext fw-semibold small mb-0">
+                                                <span class="badge bg-primary"><?php echo htmlspecialchars($userData['nombre_rol'] ?? 'No asignado'); ?></span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-2">
+                                            <label class="form-label small">
+                                                <i class="bi bi-calendar-plus me-1"></i>Fecha de Registro
+                                            </label>
+                                            <p class="form-control-plaintext fw-semibold text-muted small mb-0">
+                                                <?php echo isset($userData['fecha_creacion']) ? date('d/m/Y H:i', strtotime($userData['fecha_creacion'])) : 'No disponible'; ?>
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-2">
+                                            <label class="form-label small">
+                                                <i class="bi bi-clock-history me-1"></i>Último Acceso
+                                            </label>
+                                            <p class="form-control-plaintext fw-semibold text-muted small mb-0">
+                                                <?php echo isset($userData['ultimo_login']) ? date('d/m/Y H:i', strtotime($userData['ultimo_login'])) : 'No disponible'; ?>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-none" id="botonesEdicion">
+                                    <div class="alert alert-info py-1 mb-2">
+                                        <i class="bi bi-info-circle me-1"></i>
+                                        <small><strong>Editando correo:</strong> Solo puedes modificar tu dirección de correo electrónico.</small>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-success btn-sm" id="btnGuardarPerfil">
+                                            <i class="bi bi-check-lg me-1"></i>Guardar
+                                        </button>
+                                        <button type="button" class="btn btn-secondary btn-sm" id="btnCancelarEdicion">
+                                            <i class="bi bi-x-lg me-1"></i>Cancelar
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Cambio de Contraseña -->
+                    <div class="card mb-3">
+                        <div class="card-header py-2">
+                            <h6 class="mb-0"><i class="bi bi-shield-lock me-2"></i>Seguridad</h6>
+                        </div>
+                        <div class="card-body py-3">
+                            <form id="formPassword">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="mb-2">
+                                            <label for="passwordActual" class="form-label small">Contraseña Actual</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="password" class="form-control" id="passwordActual" name="passwordActual" required>
+                                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('passwordActual')">
+                                                    <i class="bi bi-eye" id="iconPasswordActual"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-2">
+                                            <label for="passwordNueva" class="form-label small">Nueva Contraseña</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="password" class="form-control" id="passwordNueva" name="passwordNueva" required>
+                                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('passwordNueva')">
+                                                    <i class="bi bi-eye" id="iconPasswordNueva"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-2">
+                                            <label for="passwordConfirmar" class="form-label small">Confirmar Nueva Contraseña</label>
+                                            <div class="input-group input-group-sm">
+                                                <input type="password" class="form-control" id="passwordConfirmar" name="passwordConfirmar" required>
+                                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('passwordConfirmar')">
+                                                    <i class="bi bi-eye" id="iconPasswordConfirmar"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-warning btn-sm" id="btnCambiarPassword">
+                                    <i class="bi bi-key me-1"></i>Cambiar Contraseña
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel Lateral -->
+                <div class="col-lg-4">
+                    <!-- Avatar y Resumen -->
+                    <div class="card mb-3">
+                        <div class="card-body text-center py-3">
+                            <div class="mb-2">
+                                <?php 
+                                if (function_exists('renderUserAvatar')) {
+                                    echo renderUserAvatar(80);
+                                } else {
+                                    // Fallback si la función no está disponible
+                                    $iniciales = '';
+                                    if (isset($userData['nombres']) && isset($userData['apellidos'])) {
+                                        $iniciales = strtoupper(substr($userData['nombres'], 0, 1) . substr($userData['apellidos'], 0, 1));
+                                    }
+                                    echo '<div class="avatar-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto" style="width: 80px; height: 80px; border-radius: 50%; font-size: 1.8rem; font-weight: bold;">' . $iniciales . '</div>';
+                                }
+                                ?>
+                            </div>
+                            <h6 class="card-title mb-1"><?php echo htmlspecialchars(($userData['nombres'] ?? '') . ' ' . ($userData['apellidos'] ?? '')); ?></h6>
+                            <p class="text-muted small mb-2"><?php echo htmlspecialchars($userData['nombre_rol'] ?? 'Usuario'); ?></p>
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <div class="border-end">
+                                        <small class="mb-0 fw-semibold">Estado</small>
+                                        <br><span class="badge bg-success">Activo</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <small class="mb-0 fw-semibold">ID Usuario</small>
+                                    <br><small class="text-muted"><?php echo htmlspecialchars($userData['id_usuario'] ?? 'N/A'); ?></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actividad Reciente -->
+                    <div class="card mb-3">
+                        <div class="card-header py-2">
+                            <small class="mb-0 fw-semibold"><i class="bi bi-clock-history me-1"></i>Actividad Reciente</small>
+                        </div>
+                        <div class="card-body py-2">
+                            <div class="timeline">
+                                <div class="timeline-item">
+                                    <div class="timeline-marker bg-primary"></div>
+                                    <div class="timeline-content">
+                                        <small class="mb-0 fw-semibold">Inicio de sesión</small>
+                                        <br><small class="text-muted">Hoy a las <?php echo date('H:i'); ?></small>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-marker bg-info"></div>
+                                    <div class="timeline-content">
+                                        <small class="mb-0 fw-semibold">Último acceso</small>
+                                        <br><small class="text-muted"><?php echo isset($userData['ultimo_login']) ? date('d/m/Y H:i', strtotime($userData['ultimo_login'])) : 'No disponible'; ?></small>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-marker bg-success"></div>
+                                    <div class="timeline-content">
+                                        <small class="mb-0 fw-semibold">Cuenta creada</small>
+                                        <br><small class="text-muted"><?php echo isset($userData['fecha_creacion']) ? date('d/m/Y', strtotime($userData['fecha_creacion'])) : 'No disponible'; ?></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Información -->
+<div class="modal fade" id="infoModalPerfil" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-info-circle me-2"></i>Información - Mi Perfil</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6><i class="bi bi-person-badge me-2"></i>¿Qué puedes hacer en tu perfil?</h6>
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check-circle text-success me-2"></i><strong>Editar correo electrónico:</strong> Actualiza tu dirección de correo electrónico</li>
+                    <li><i class="bi bi-check-circle text-success me-2"></i><strong>Cambiar contraseña:</strong> Modifica tu contraseña por seguridad</li>
+                    <li><i class="bi bi-check-circle text-success me-2"></i><strong>Ver información personal:</strong> Consulta tus datos de perfil y actividad</li>
+                </ul>
+                
+                <div class="alert alert-info">
+                    <i class="bi bi-shield-check me-2"></i>
+                    <strong>Seguridad:</strong> Mantén tu información actualizada y cambia tu contraseña regularmente para mayor seguridad.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 25px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 12px;
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -30px;
+    top: 3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #dee2e6;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: -26px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.timeline-content small {
+    font-size: 0.75rem;
+    line-height: 1.2;
+}
+</style>
+
+<!-- Modales Estáticos para Mensajes -->
+<!-- Modal de Éxito -->
+<div class="modal fade no-auto-reset" id="modalExitoPerfil" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-check-circle me-2"></i>Éxito</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="mensajeExitoPerfil" class="mb-0"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" data-bs-dismiss="modal">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Error -->
+<div class="modal fade no-auto-reset" id="modalErrorPerfil" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Error</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="mensajeErrorPerfil" class="mb-0"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Advertencia -->
+<div class="modal fade no-auto-reset" id="modalWarningPerfil" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Advertencia</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="mensajeWarningPerfil" class="mb-0"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-warning" data-bs-dismiss="modal">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Información -->
+<div class="modal fade no-auto-reset" id="modalInfoPerfil" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title"><i class="bi bi-info-circle me-2"></i>Información</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="mensajeInfoPerfil" class="mb-0"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-info" data-bs-dismiss="modal">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.BASE_URL = '<?php echo BASE_URL; ?>';
+</script>
+
+<!-- Script específico de perfil -->
+<script src="<?php echo BASE_URL; ?>assets/js/perfil.js?v=<?php echo time(); ?>"></script>
+<!-- Script para modales de información -->
+<script src="<?php echo BASE_URL; ?>assets/js/info-modals.js?v=<?php echo time(); ?>"></script>

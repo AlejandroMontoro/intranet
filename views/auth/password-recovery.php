@@ -1,5 +1,9 @@
 <?php
 require_once '../../config/config.php';
+$systemConfig = getSystemConfig();
+
+// Verificar modo mantenimiento
+checkMaintenanceMode();
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -7,11 +11,16 @@ require_once '../../config/config.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo APP_NAME ?> - Recuperar Contraseña</title>
+    <title><?php echo $systemConfig['nombre_sistema'] ?? 'SES Core'; ?> - Recuperar Contraseña</title>
+    
+    <!-- Favicon del sistema -->
+    <link rel="icon" type="image/png" href="../../assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_ses.png'; ?>">
+    <link rel="shortcut icon" type="image/png" href="../../assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_ses.png'; ?>">
+    
     <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../../assets/libs/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../assets/libs/bootstrap-icons/bootstrap-icons.css">
     <!-- Estilos personalizados -->
     <link rel="stylesheet" href="../../assets/css/variables.css">
     <link rel="stylesheet" href="../../assets/css/auth.css">
@@ -21,20 +30,21 @@ require_once '../../config/config.php';
 <body>
     <div class="recovery-container">
         <div class="recovery-header">
-            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iIzJlNjlmOCIgcng9IjgiLz48dGV4dCB4PSI1MCUiIHk9IjUwJSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjQ4IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiPlNFUzwvdGV4dD48L3N2Zz4=" alt="SES Logo">
+            <img src="../../assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_sistema.png'; ?>" alt="<?php echo $systemConfig['nombre_sistema'] ?? 'Sistema'; ?> Logo" style="max-width: 120px; height: auto;">
             <h2>Recuperar Contraseña</h2>
-            <p>Ingresa tu correo electrónico registrado</p>
+            <p>Ingresa tu número de usuario registrado</p>
         </div>
 
         <div class="instructions">
-            <i class="bi bi-info-circle"></i> En breve recibirás en tu correo electrónico los nuevos datos de acceso. Por favor revisa tu bandeja de entrada y, si no lo encuentras, la carpeta de spam.
+            <i class="bi bi-info-circle"></i> En breve recibirás en tu correo electrónico registrado los nuevos datos de acceso. Por favor revisa tu bandeja de entrada y, si no lo encuentras, la carpeta de spam.
         </div>
 
         <form id="recoveryForm" action="../../controllers/RecoveryController.php" method="post">
             <div class="input-group-custom">
-                <i class="bi bi-envelope-fill input-icon"></i>
-                <input type="email" class="form-control" id="email" name="email" placeholder=" " required>
-                <label for="email">Correo electrónico</label>
+                <i class="bi bi-person-fill input-icon"></i>
+                <input type="text" class="form-control" id="usuario_id" name="usuario_id" placeholder=" " required maxlength="20" pattern="[0-9]+" title="Solo se permiten números">
+                <label for="usuario_id">Número de Usuario</label>
+                <div class="invalid-feedback">El número de usuario es obligatorio y debe contener solo números</div>
             </div>
 
             <button type="submit" class="btn btn-recovery" id="recoveryButton">
@@ -49,7 +59,7 @@ require_once '../../config/config.php';
     </div>
 
     <!-- Bootstrap 5 JS Bundle with Popper -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
     <!-- Modal Handler -->
     <script src="../../assets/js/modal-handler.js"></script>
 

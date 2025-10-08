@@ -1,0 +1,303 @@
+<?php
+/**
+ * Controlador para gestión del perfil de usuario
+ * Maneja actualización de datos, cambio de contraseña y descarga de datos
+ */
+
+session_start();
+require_once __DIR__ . '/BaseController.php';
+require_once '../config/config.php';
+require_once '../models/Usuario.php';
+
+class PerfilController extends BaseController {
+    private $usuario;
+    
+    public function __construct() {
+        $this->usuario = new Usuario();
+    }
+    
+    /**
+     * Procesa las peticiones del perfil
+     */
+    public function procesarPeticion() {
+        // Verificar que el usuario esté autenticado
+        if (!isset($_SESSION['usuario_id'])) {
+            $this->sendErrorResponse('No autorizado', 401);
+            return;
+        }
+        
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->sendErrorResponse('Método no permitido', 405);
+            return;
+        }
+        
+        $action = $_POST['action'] ?? '';
+        
+        switch ($action) {
+            case 'actualizar_perfil':
+                $this->actualizarPerfil();
+                break;
+                
+            case 'cambiar_password':
+                $this->cambiarPassword();
+                break;
+                
+            case 'descargar_datos':
+                $this->descargarDatos();
+                break;
+                
+            default:
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'Acción no válida']);
+        }
+    }
+    
+    /**
+     * Actualiza los datos del perfil del usuario
+     */
+    private function actualizarPerfil() {
+        try {
+            $usuarioId = $_SESSION['usuario_id'];
+            $nombres = trim($_POST['nombres'] ?? '');
+            $apellidos = trim($_POST['apellidos'] ?? '');
+            $email = trim($_POST['email'] ?? '');
+            
+            // Validaciones
+            $errores = $this->validarDatosPerfil($nombres, $apellidos, $email, $usuarioId);
+            
+            if (!empty($errores)) {
+                echo json_encode([
+                    'success' => false, 
+                    'message' => implode(', ', $errores)
+                ]);
+                return;
+            }
+            
+            // Actualizar en la base de datos
+            $resultado = $this->usuario->actualizarPerfil($usuarioId, $nombres, $apellidos, $email);
+            
+            if ($resultado) {
+                // Actualizar datos en la sesión
+                $_SESSION['usuario_nombres'] = $nombres;
+                $_SESSION['usuario_apellidos'] = $apellidos;
+                $_SESSION['usuario_email'] = $email;
+                
+                // Actualizar también el array user_data si existe
+                if (isset($_SESSION['user_data'])) {
+                    $_SESSION['user_data']['nombres'] = $nombres;
+                    $_SESSION['user_data']['apellidos'] = $apellidos;
+                    $_SESSION['user_data']['email'] = $email;
+                    // Actualizar timestamp del cache
+                    $_SESSION['user_data_timestamp'] = time();
+                }
+                
+                // Registrar actividad
+                $this->registrarActividad('Perfil actualizado');
+                
+                echo json_encode([
+                    'success' => true, 
+                    'message' => 'Perfil actualizado correctamente'
+                ]);
+            } else {
+                echo json_encode([
+                    'success' => false, 
+                    'message' => 'Error al actualizar el perfil'
+                ]);
+            }
+            
+        } catch (Exception $e) {
+            error_log("Error al actualizar perfil: " . $e->getMessage());
+            echo json_encode([
+                'success' => false, 
+                'message' => 'Error interno del servidor'
+            ]);
+        }
+    }
+    
+    /**
+     * Cambia la contraseña del usuario
+     */
+    private function cambiarPassword() {
+        try {
+            $usuarioId = $_SESSION['usuario_id'];
+            $passwordActual = $_POST['password_actual'] ?? '';
+            $passwordNueva = $_POST['password_nueva'] ?? '';
+            
+            // Validar contraseña actual
+            if (!$this->usuario->verificarPassword($usuarioId, $passwordActual)) {
+                echo json_encode([
+                    'success' => false, 
+                    'message' => 'La contraseña actual es incorrecta'
+                ]);
+                return;
+            }
+            
+            // Validar nueva contraseña
+            $errores = $this->validarPassword($passwordNueva);
+            if (!empty($errores)) {
+                echo json_encode([
+                    'success' => false, 
+                    'message' => implode(', ', $errores)
+                ]);
+                return;
+            }
+            
+            // Actualizar contraseña
+            $resultado = $this->usuario->cambiarPassword($usuarioId, $passwordNueva);
+            
+            if ($resultado) {
+                // Registrar actividad
+                $this->registrarActividad('Contraseña cambiada');
+                
+                echo json_encode([
+                    'success' => true, 
+                    'message' => 'Contraseña cambiada correctamente'
+                ]);
+            } else {
+                echo json_encode([
+                    'success' => false, 
+                    'message' => 'Error al cambiar la contraseña'
+                ]);
+            }
+            
+        } catch (Exception $e) {
+            error_log("Error al cambiar contraseña: " . $e->getMessage());
+            echo json_encode([
+                'success' => false, 
+                'message' => 'Error interno del servidor'
+            ]);
+        }
+    }
+    
+    /**
+     * Genera y descarga los datos del usuario
+     */
+    private function descargarDatos() {
+        try {
+            $usuarioId = $_SESSION['usuario_id'];
+            
+            // Obtener datos del usuario
+            $datosUsuario = $this->usuario->obtenerDatosCompletos($usuarioId);
+            
+            if (!$datosUsuario) {
+                echo json_encode([
+                    'success' => false, 
+                    'message' => 'Error al obtener los datos del usuario'
+                ]);
+                return;
+            }
+            
+            // Preparar datos para descarga (sin información sensible)
+            $datosDescarga = [
+                'informacion_personal' => [
+                    'nombres' => $datosUsuario['nombres'],
+                    'apellidos' => $datosUsuario['apellidos'],
+                    'email' => $datosUsuario['email'],
+                    'usuario' => $datosUsuario['usuario'],
+                    'rol' => $datosUsuario['rol_nombre'],
+                    'fecha_creacion' => $datosUsuario['fecha_creacion'],
+                    'ultimo_acceso' => $datosUsuario['ultimo_acceso']
+                ],
+                'configuracion' => [
+                    'estado' => $datosUsuario['estado'],
+                    'zona_horaria' => 'America/Bogota',
+                    'idioma' => 'es'
+                ],
+                'metadatos' => [
+                    'fecha_descarga' => date('Y-m-d H:i:s'),
+                    'version_sistema' => '1.0.0'
+                ]
+            ];
+            
+            // Registrar actividad
+            $this->registrarActividad('Datos descargados');
+            
+            // Configurar headers para descarga
+            header('Content-Type: application/json');
+            header('Content-Disposition: attachment; filename="mis_datos_perfil.json"');
+            header('Cache-Control: no-cache, must-revalidate');
+            header('Expires: Sat, 26 Jul 1997 05:00:00 GMT');
+            
+            echo json_encode($datosDescarga, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            
+        } catch (Exception $e) {
+            error_log("Error al descargar datos: " . $e->getMessage());
+            echo json_encode([
+                'success' => false, 
+                'message' => 'Error interno del servidor'
+            ]);
+        }
+    }
+    
+    /**
+     * Valida los datos del perfil
+     */
+    private function validarDatosPerfil($nombres, $apellidos, $email, $usuarioId) {
+        $errores = [];
+        
+        // Validar nombres
+        if (empty($nombres)) {
+            $errores[] = 'Los nombres son obligatorios';
+        } elseif (strlen($nombres) < 2) {
+            $errores[] = 'Los nombres deben tener al menos 2 caracteres';
+        } elseif (strlen($nombres) > 50) {
+            $errores[] = 'Los nombres no pueden exceder 50 caracteres';
+        }
+        
+        // Validar apellidos
+        if (empty($apellidos)) {
+            $errores[] = 'Los apellidos son obligatorios';
+        } elseif (strlen($apellidos) < 2) {
+            $errores[] = 'Los apellidos deben tener al menos 2 caracteres';
+        } elseif (strlen($apellidos) > 50) {
+            $errores[] = 'Los apellidos no pueden exceder 50 caracteres';
+        }
+        
+        // Validar email
+        if (empty($email)) {
+            $errores[] = 'El correo electrónico es obligatorio';
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errores[] = 'El correo electrónico no es válido';
+        } elseif (strlen($email) > 100) {
+            $errores[] = 'El correo electrónico no puede exceder 100 caracteres';
+        } else {
+            // Verificar que el email no esté en uso por otro usuario
+            if ($this->usuario->emailExiste($email, $usuarioId)) {
+                $errores[] = 'El correo electrónico ya está en uso por otro usuario';
+            }
+        }
+        
+        return $errores;
+    }
+    
+    /**
+     * Valida la nueva contraseña
+     */
+    private function validarPassword($password) {
+        $errores = [];
+        
+        if (empty($password)) {
+            $errores[] = 'La contraseña es obligatoria';
+        }
+        
+        return $errores;
+    }
+    
+    /**
+     * Registra una actividad del usuario
+     */
+    private function registrarActividad($descripcion) {
+        try {
+            $this->usuario->registrarActividad($_SESSION['usuario_id'], $descripcion);
+        } catch (Exception $e) {
+            error_log("Error al registrar actividad: " . $e->getMessage());
+        }
+    }
+    
+
+}
+
+// Procesar la petición
+$controller = new PerfilController();
+$controller->procesarPeticion();
+?>

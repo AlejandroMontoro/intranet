@@ -1,0 +1,338 @@
+<?php
+session_start();
+require_once __DIR__ . '/BaseController.php';
+require_once __DIR__ . '/../models/RolModel.php';
+
+class RolController extends BaseController {
+    private $rolModel;
+    
+    public function __construct() {
+        $this->rolModel = new RolModel();
+    }
+    
+    /**
+     * Procesar las peticiones AJAX
+     */
+    public function procesarPeticion() {
+        // Verificar que el usuario esté autenticado
+        if (!$this->requireAuthentication()) {
+            return;
+        }
+        
+        $action = $_POST['action'] ?? $_GET['action'] ?? '';
+        
+        try {
+            switch ($action) {
+                case 'listar':
+                    $this->listarRoles();
+                    break;
+                case 'obtener':
+                    $this->obtenerRol();
+                    break;
+                case 'crear':
+                    $this->crearRol();
+                    break;
+                case 'actualizar':
+                    $this->actualizarRol();
+                    break;
+                case 'eliminar':
+                    $this->eliminarRol();
+                    break;
+                case 'cambiar_estado':
+                    $this->cambiarEstadoRol();
+                    break;
+                case 'cancelar':
+                    $this->cancelarRol();
+                    break;
+                case 'obtener_usuarios':
+                    $this->obtenerUsuariosDelRol();
+                    break;
+                default:
+                    $this->sendErrorResponse('Acción no válida');
+                    break;
+            }
+        } catch (Exception $e) {
+            $this->sendErrorResponse('Error interno del servidor', 500);
+        }
+    }
+    
+    /**
+     * Listar todos los roles
+     */
+    private function listarRoles() {
+        try {
+            $roles = $this->rolModel->obtenerTodosLosRoles();
+            
+            // Formatear los datos para DataTables
+            $data = [];
+            foreach ($roles as $rol) {
+                // Usar el campo estatus con códigos de una letra
+                switch ($rol['estatus']) {
+                    case 'A':
+                        $estadoBadge = '<span class="badge bg-success">Activo</span>';
+                        break;
+                    case 'D':
+                        $estadoBadge = '<span class="badge bg-warning">Desactivado</span>';
+                        break;
+                    case 'B':
+                        $estadoBadge = '<span class="badge bg-danger">Baja</span>';
+                        break;
+                    default:
+                        $estadoBadge = '<span class="badge bg-secondary">Desconocido</span>';
+                }
+                
+                $acciones = $this->generarBotonesAccion($rol);
+                
+                $data[] = [
+                    'id' => $rol['id'],
+                    'nombre' => htmlspecialchars($rol['nombre']),
+                    'descripcion' => htmlspecialchars($rol['descripcion'] ?? ''),
+                    'total_usuarios' => $rol['total_usuarios'],
+                    'estatus' => $rol['estatus'],
+                    'estado' => $estadoBadge,
+                    'fecha_creacion' => date('d/m/Y H:i', strtotime($rol['fecha_creacion'])),
+                    'acciones' => $acciones
+                ];
+            }
+            
+            $this->sendSuccessResponse($data);
+        } catch (Exception $e) {
+            $this->sendErrorResponse('Error al obtener la lista de roles', 500);
+        }
+    }
+    
+    /**
+     * Obtener un rol específico
+     */
+    private function obtenerRol() {
+        $id = $_POST['id'] ?? 0;
+        
+        if (!$id) {
+            $this->sendErrorResponse('ID de rol requerido');
+            return;
+        }
+        
+        try {
+            $rol = $this->rolModel->obtenerRolPorId($id);
+            
+            if (!$rol) {
+                $this->sendErrorResponse('Rol no encontrado');
+                return;
+            }
+            
+            $this->sendSuccessResponse($rol);
+        } catch (Exception $e) {
+            $this->sendErrorResponse('Error al obtener el rol', 500);
+        }
+    }
+    
+    /**
+     * Crear un nuevo rol
+     */
+    private function crearRol() {
+        $nombre = trim($_POST['nombre'] ?? '');
+        $descripcion = trim($_POST['descripcion'] ?? '');
+        $estatus = isset($_POST['activo']) && $_POST['activo'] ? 'A' : 'D';
+        
+        // Validaciones
+        if (empty($nombre)) {
+            $this->sendErrorResponse('El nombre del rol es requerido');
+            return;
+        }
+        
+        if (strlen($nombre) > 50) {
+            $this->sendErrorResponse('El nombre del rol no puede exceder 50 caracteres');
+            return;
+        }
+        
+        try {
+            $id = $this->rolModel->crearRol($nombre, $descripcion, $estatus);
+            $this->sendSuccessResponse(['id' => $id], 'Rol creado exitosamente');
+        } catch (Exception $e) {
+            $this->sendErrorResponse($e->getMessage(), 400);
+        }
+    }
+    
+    /**
+     * Actualizar un rol existente
+     */
+    private function actualizarRol() {
+        $id = $_POST['id'] ?? 0;
+        $nombre = trim($_POST['nombre'] ?? '');
+        $descripcion = trim($_POST['descripcion'] ?? '');
+        $estatus = isset($_POST['activo']) && $_POST['activo'] ? 'A' : 'D';
+        
+        // Validaciones
+        if (!$id) {
+            $this->sendErrorResponse('ID de rol requerido');
+            return;
+        }
+        
+        if (empty($nombre)) {
+            $this->sendErrorResponse('El nombre del rol es requerido');
+            return;
+        }
+        
+        if (strlen($nombre) > 50) {
+            $this->sendErrorResponse('El nombre del rol no puede exceder 50 caracteres');
+            return;
+        }
+        
+        try {
+            $resultado = $this->rolModel->actualizarRol($id, $nombre, $descripcion, $estatus);
+            
+            if ($resultado) {
+                $this->sendSuccessResponse(null, 'Rol actualizado exitosamente');
+            } else {
+                $this->sendErrorResponse('No se pudo actualizar el rol');
+            }
+        } catch (Exception $e) {
+            $this->sendErrorResponse($e->getMessage(), 400);
+        }
+    }
+    
+    /**
+     * Eliminar un rol
+     */
+    private function eliminarRol() {
+        $id = $_POST['id'] ?? 0;
+        
+        if (!$id) {
+            $this->sendErrorResponse('ID de rol requerido');
+            return;
+        }
+        
+        try {
+            $resultado = $this->rolModel->eliminarRol($id);
+            
+            if ($resultado) {
+                $this->sendSuccessResponse(null, 'Rol eliminado exitosamente');
+            } else {
+                $this->sendErrorResponse('No se pudo eliminar el rol');
+            }
+        } catch (Exception $e) {
+            $this->sendErrorResponse($e->getMessage(), 400);
+        }
+    }
+    
+    /**
+     * Cambiar estado de un rol
+     */
+    private function cambiarEstadoRol() {
+        $id = $_POST['id'] ?? 0;
+        $activo = $_POST['activo'] ?? 0;
+        $estatus = $activo ? 'A' : 'D';
+        
+        if (!$id) {
+            $this->sendErrorResponse('ID de rol requerido');
+            return;
+        }
+        
+        try {
+            $resultado = $this->rolModel->cambiarEstadoRol($id, $estatus);
+            
+            if ($resultado) {
+                $mensaje = $activo ? 'Rol activado exitosamente' : 'Rol desactivado exitosamente';
+                $this->sendSuccessResponse(null, $mensaje);
+            } else {
+                $this->sendErrorResponse('No se pudo cambiar el estado del rol');
+            }
+        } catch (Exception $e) {
+            $this->sendErrorResponse($e->getMessage(), 400);
+        }
+    }
+    
+    /**
+     * Cancelar un rol
+     */
+    private function cancelarRol() {
+        $id = $_POST['id'] ?? 0;
+        
+        if (!$id) {
+            $this->sendErrorResponse('ID de rol requerido');
+            return;
+        }
+        
+        try {
+            $resultado = $this->rolModel->cancelarRol($id);
+            
+            if ($resultado) {
+                $this->sendSuccessResponse(null, 'Rol cancelado exitosamente');
+            } else {
+                $this->sendErrorResponse('No se pudo cancelar el rol');
+            }
+        } catch (Exception $e) {
+            $this->sendErrorResponse($e->getMessage(), 400);
+        }
+    }
+
+    /**
+     * Obtener usuarios asignados a un rol
+     */
+    private function obtenerUsuariosDelRol() {
+        $id = $_POST['id'] ?? 0;
+        
+        if (!$id) {
+            $this->sendErrorResponse('ID de rol requerido');
+            return;
+        }
+        
+        try {
+            $usuarios = $this->rolModel->obtenerUsuariosDelRol($id);
+            $this->sendSuccessResponse($usuarios);
+        } catch (Exception $e) {
+            $this->sendErrorResponse('Error al obtener usuarios del rol', 500);
+        }
+    }
+    
+    /**
+     * Generar botones de acción para cada rol
+     */
+    private function generarBotonesAccion($rol) {
+        $botones = '<div class="d-flex gap-2 justify-content-center">';
+
+        // Ver usuarios
+        $botones .= '<i class="bi bi-people text-info fs-5 cursor-pointer action-icon" onclick="verUsuariosRol(' . $rol['id'] . ')" title="Ver usuarios"></i>';
+
+        // Editar (solo si no está cancelado)
+        if ($rol['estatus'] !== 'B') {
+            $botones .= '<i class="bi bi-pencil text-primary fs-5 cursor-pointer action-icon" onclick="editarRol(' . $rol['id'] . ')" title="Editar"></i>';
+        }
+
+        // Botones de estado según el estatus actual
+        switch ($rol['estatus']) {
+            case 'A':
+                $botones .= '<i class="bi bi-toggle-on text-success fs-5 cursor-pointer action-icon" onclick="cambiarEstadoRol(' . $rol['id'] . ', 0)" title="Desactivar"></i>';
+                $botones .= '<i class="bi bi-x-circle text-danger fs-5 cursor-pointer action-icon" onclick="cancelarRol(' . $rol['id'] . ')" title="Dar de baja"></i>';
+                break;
+            case 'D':
+                $botones .= '<i class="bi bi-toggle-off text-warning fs-5 cursor-pointer action-icon" onclick="cambiarEstadoRol(' . $rol['id'] . ', 1)" title="Activar"></i>';
+                $botones .= '<i class="bi bi-x-circle text-danger fs-5 cursor-pointer action-icon" onclick="cancelarRol(' . $rol['id'] . ')" title="Dar de baja"></i>';
+                break;
+            case 'B':
+                // Los roles dados de baja no pueden cambiar de estado
+                $botones .= '<i class="bi bi-x-circle-fill text-muted fs-5" title="Dado de baja permanentemente"></i>';
+                break;
+            default:
+                $botones .= '<i class="bi bi-question-circle text-muted fs-5" title="Estado desconocido"></i>';
+        }
+
+        // Eliminar (solo si no tiene usuarios y no está dado de baja)
+        if ($rol['total_usuarios'] == 0 && $rol['estatus'] !== 'B') {
+            $botones .= '<i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" onclick="confirmarEliminarRol(' . $rol['id'] . ')" title="Eliminar"></i>';
+        }
+
+        $botones .= '</div>';
+        
+        return $botones;
+    }
+
+
+}
+
+// Procesar la petición si se accede directamente al controlador
+if ($_SERVER['REQUEST_METHOD'] === 'POST' || $_SERVER['REQUEST_METHOD'] === 'GET') {
+    $controller = new RolController();
+    $controller->procesarPeticion();
+}
+?>

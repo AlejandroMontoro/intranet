@@ -1,0 +1,325 @@
+# Estándares de UI para SES Nómina
+
+## 📋 Guía de Implementación para Nuevas Páginas
+
+Esta guía establece los estándares visuales y de experiencia de usuario que deben aplicarse a todas las páginas del sistema SES Nómina.
+
+## 🎨 Estructura de Página Estándar
+
+### 1. Container Principal
+```html
+<div class="container-fluid mt-4">
+    <!-- Contenido de la página -->
+</div>
+```
+
+### 2. Encabezado de Página
+```html
+<div class="d-flex align-items-center mb-3">
+    <h2 class="mb-0 me-2">
+        <i class="bi bi-[icono-apropiado]"></i> Título de la Página
+    </h2>
+    <button type="button" class="btn btn-link p-0 text-info" 
+            data-bs-toggle="modal" data-bs-target="#infoModal[NombrePagina]" 
+            title="¿Qué puedes hacer aquí?">
+        <i class="bi bi-info-circle fs-5"></i>
+    </button>
+</div>
+```
+
+### 3. Descripción
+```html
+<p class="text-muted mb-4">
+    Descripción clara y concisa de la funcionalidad de la página.
+</p>
+```
+
+## 🔧 Espaciado Estándar
+
+- **Título principal**: `mb-3` (margin-bottom: 1rem)
+- **Descripción**: `mb-4` (margin-bottom: 1.5rem)
+- **Container principal**: `mt-4` (margin-top: 1.5rem)
+
+## 📱 Modal de Información
+
+### Estructura del Modal
+```html
+<!-- Modal de Información -->
+<div class="modal fade" id="infoModal[NombrePagina]" tabindex="-1" 
+     aria-labelledby="infoModal[NombrePagina]Label" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title" id="infoModal[NombrePagina]Label">
+                    <i class="bi bi-info-circle me-2"></i>¿Qué puedes hacer aquí?
+                </h5>
+                <button type="button" class="btn-close btn-close-white" 
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-12">
+                        <h6 class="text-info mb-3">
+                            <i class="bi bi-[icono-funcionalidad] me-2"></i>Funcionalidades disponibles:
+                        </h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Descripción de funcionalidad 1
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Descripción de funcionalidad 2
+                            </li>
+                            <!-- Más funcionalidades según sea necesario -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Entendido
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+```
+
+## 🎯 Convenciones de Nomenclatura
+
+### IDs de Modales
+- Formato: `infoModal[NombrePagina]`
+- Ejemplos:
+  - `infoModalUsers` (Gestión de Usuarios)
+  - `infoModalMenus` (Gestión de Menús)
+  - `infoModalConfig` (Configuración del Sistema)
+  - `infoModalRoles` (Gestión de Roles)
+  - `infoModalRoleMenus` (Gestión de Roles y Menús)
+
+### Iconos Recomendados por Sección
+- **Usuarios**: `bi-person-plus`, `bi-people`
+- **Roles**: `bi-shield-lock`
+- **Menús**: `bi-list-ul`, `bi-menu-button-wide`
+- **Configuración**: `bi-gear`, `bi-sliders`
+- **Reportes**: `bi-file-earmark-text`, `bi-graph-up`
+- **Empresas**: `bi-building`
+- **Funcionalidades**: `bi-check-circle` (para listas de características)
+
+## ✅ Checklist para Nuevas Páginas
+
+Antes de considerar completa una nueva página, verificar:
+
+- [ ] Container principal usa `container-fluid mt-4`
+- [ ] Título tiene estructura estándar con icono de información
+- [ ] Espaciado correcto: título `mb-3`, descripción `mb-4`
+- [ ] Modal de información implementado
+- [ ] ID único para el modal
+- [ ] Lista de funcionalidades con iconos de verificación
+- [ ] Botón "Entendido" en el footer del modal
+- [ ] Icono apropiado para la sección
+- [ ] Descripción clara y concisa
+
+## 🔄 Páginas Ya Actualizadas
+
+Las siguientes páginas ya implementan estos estándares:
+
+- ✅ Configuración General del Sistema
+- ✅ Gestión de Menús
+- ✅ Gestión de Roles
+- ✅ Gestión de Usuarios
+- ✅ Gestión de Roles y Menús
+
+## 🎯 Estándares de Modales
+
+### ✅ USAR: Modales Estáticos (Patrón Oficial)
+
+**Estructura recomendada:**
+```html
+<!-- HTML estático en la vista -->
+<div class="modal fade" id="miModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <!-- contenido del modal -->
+        </div>
+    </div>
+</div>
+```
+
+```javascript
+// JavaScript simple para mostrar
+const modal = new bootstrap.Modal(document.getElementById('miModal'));
+modal.show();
+```
+
+**Ventajas:**
+- ✅ Mejor rendimiento
+- ✅ Accesibilidad automática
+- ✅ Consistencia con el sistema
+- ✅ Menos complejidad
+- ✅ Bootstrap maneja `aria-hidden` correctamente
+
+### ❌ EVITAR: Modales Dinámicos
+
+**Solo usar para casos muy específicos:**
+- Mensajes de confirmación simples
+- Alertas del sistema
+- Cuando el contenido es completamente dinámico
+
+**Nota:** Las funciones `mostrarMensaje()` y `mostrarConfirmacion()` en `modal-handler.js` están marcadas como **deprecated** para nuevos desarrollos.
+
+### 📋 Tipos de Modales Estándar
+
+1. **Modal de Formulario**: Para crear/editar registros
+2. **Modal de Información**: Para mostrar ayuda (`infoModal[Pagina]`)
+3. **Modal de Confirmación**: Para acciones destructivas
+4. **Modal de Visualización**: Para mostrar detalles
+
+### 🔧 Implementación Paso a Paso
+
+1. **Crear HTML estático** en la vista
+2. **Usar IDs únicos** por página
+3. **Implementar JavaScript simple** para mostrar/ocultar
+4. **Seguir convenciones de naming**: `modal[Funcionalidad]`
+
+### 📋 Plantillas de Modales Estándar
+
+#### 🎯 Modal de Mensaje (Success/Error/Warning/Info)
+
+```html
+<!-- Modal de Éxito -->
+<div class="modal fade no-auto-reset" id="modalExito[Pagina]" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-check-circle me-2"></i>Éxito</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="mensajeExito[Pagina]" class="mb-0"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" data-bs-dismiss="modal">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Error -->
+<div class="modal fade no-auto-reset" id="modalError[Pagina]" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Error</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="mensajeError[Pagina]" class="mb-0"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+```
+
+#### 📝 Modal de Formulario
+
+```html
+<div class="modal fade" id="modal[Funcionalidad]" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title"><i class="bi bi-[icono] me-2"></i>[Título]</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="form[Funcionalidad]">
+                    <!-- Contenido del formulario -->
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btn[Accion]">
+                    <i class="bi bi-[icono] me-1"></i>[Texto Botón]
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+```
+
+#### ⚠️ Modal de Confirmación
+
+```html
+<div class="modal fade" id="modalConfirmar[Accion]" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Confirmar Acción</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="mensajeConfirmar[Accion]" class="mb-0"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-warning" id="btnConfirmar[Accion]">
+                    <i class="bi bi-check me-1"></i>Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+```
+
+#### 📄 JavaScript para Modales Estáticos
+
+```javascript
+/**
+ * Función para mostrar mensajes usando modales estáticos
+ * @param {string} mensaje - Mensaje a mostrar
+ * @param {string} tipo - Tipo: 'success', 'error', 'warning', 'info'
+ * @param {string} pagina - Sufijo de la página (ej: 'Perfil', 'Usuarios')
+ */
+function mostrarMensaje(mensaje, tipo = 'info', pagina = '') {
+    const modalId = `modal${tipo.charAt(0).toUpperCase() + tipo.slice(1)}${pagina}`;
+    const mensajeId = `mensaje${tipo.charAt(0).toUpperCase() + tipo.slice(1)}${pagina}`;
+    
+    const mensajeElement = document.getElementById(mensajeId);
+    const modalElement = document.getElementById(modalId);
+    
+    if (mensajeElement && modalElement) {
+        mensajeElement.textContent = mensaje;
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    }
+}
+
+/**
+ * Función para mostrar modal de formulario
+ * @param {string} modalId - ID del modal
+ */
+function mostrarModal(modalId) {
+    const modalElement = document.getElementById(modalId);
+    if (modalElement) {
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    }
+}
+```
+
+## 📝 Notas Adicionales
+
+1. **Consistencia**: Mantener siempre el mismo patrón visual
+2. **Accesibilidad**: Usar atributos `aria-label` y `title` apropiados
+3. **Responsividad**: Los modales usan `modal-lg` para mejor legibilidad
+4. **Iconografía**: Usar Bootstrap Icons de manera consistente
+5. **Colores**: Header del modal siempre `bg-info text-white`
+6. **Modales**: **SIEMPRE usar modales estáticos** para nuevos desarrollos
+
+---
+
+**Última actualización**: Enero 2025  
+**Versión**: 1.1 - Estándares de Modales

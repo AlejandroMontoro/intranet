@@ -1,11 +1,51 @@
 <?php
-session_start();
-require_once '../config/config.php';
+// Verificar si ya hay una sesión activa antes de iniciar una nueva
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+require_once __DIR__ . '/../config/config.php';
+$systemConfig = getSystemConfig();
+require_once __DIR__ . '/../models/MenuModel.php';
+require_once 'avatar-helper.php';
+
+// Verificar modo mantenimiento
+checkMaintenanceMode();
 
 // Verificar si el usuario está autenticado
 if (!isAuthenticated()) {
     redirect('views/auth/login.php');
     exit();
+}
+
+// Obtener el rol del usuario desde la sesión
+$rolId = $_SESSION['user_data']['rol_id'] ?? null;
+
+// Crear instancia del modelo de menús
+$menuModel = new MenuModel();
+$menus = array();
+
+if ($rolId) {
+    try {
+        $menus = $menuModel->getMenusByRole($rolId);
+    } catch (Exception $e) {
+        error_log("Error al obtener menús: " . $e->getMessage());
+        $menus = array();
+    }
+}
+
+// Organizar menús en estructura jerárquica
+$menusPrincipales = array();
+$submenus = array();
+
+foreach ($menus as $menu) {
+    if ($menu['menu_padre_id'] === null || $menu['menu_padre_id'] == 0) {
+        $menusPrincipales[] = $menu;
+    } else {
+        if (!isset($submenus[$menu['menu_padre_id']])) {
+            $submenus[$menu['menu_padre_id']] = array();
+        }
+        $submenus[$menu['menu_padre_id']][] = $menu;
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -14,118 +54,64 @@ if (!isAuthenticated()) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo APP_NAME ?></title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="../assets/css/variables.css">
-    <link rel="stylesheet" href="../assets/css/dashboard.css">
-    <link rel="stylesheet" href="../assets/css/modals.css">
+    <title><?php echo $systemConfig['nombre_sistema'] ?? 'SES Core'; ?></title>
+    
+    <!-- Favicon del sistema -->
+    <link rel="icon" type="image/png" href="<?php echo BASE_URL; ?>assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_ses.png'; ?>">
+    <link rel="shortcut icon" type="image/png" href="<?php echo BASE_URL; ?>assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_ses.png'; ?>">
+    
+    <link href="<?php echo BASE_URL; ?>assets/libs/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/libs/bootstrap-icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/variables.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/dashboard.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/modals.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/avatar-fallback.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/form-switches.css">
+
 </head>
 
-<body data-session-timeout="<?php echo SESSION_TIMEOUT ?>">
+<body data-session-timeout="<?php echo ($systemConfig['session_timeout_minutos'] ?? 30) * 60; ?>">
 
     <!-- Sidebar -->
     <nav id="sidebar">
         <div class="sidebar-header">
-            <h5><?php echo APP_NAME ?></h5>
-            <div class="brand-subtitle"><?php echo APP_DESCRIPTION ?><br>Ver.<?php echo APP_VERSION ?></div>
+            <h5><?php echo $systemConfig['nombre_sistema'] ?? 'SES Core'; ?></h5>
+            <div class="brand-subtitle"><?php echo $systemConfig['descripcion_sistema'] ?? 'Sistema de Gestión Empresarial'; ?><br>Ver.<?php echo $systemConfig['version_sistema'] ?? '1.0.0'; ?></div>
         </div>
 
         <div class="sidebar-menu-container">
             <div class="sidebar-menu">
                 <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a class="nav-link active" href="#" data-url="../views/dashboard.php">
-                            <i class="bi bi-house-door"></i> Inicio
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" data-bs-toggle="collapse" href="#configMenu">
-                            <i class="bi bi-sliders"></i> Configuración <i class="bi bi-chevron-down"></i>
-                        </a>
-                        <div class="submenu collapse" id="configMenu">
-                            <ul class="nav flex-column">
-                                <li class="nav-item">
-                                    <a class="nav-link" href="#" data-url="../views/configuracion/configuracionSistema.php">
-                                        <i class="bi bi-gear"></i> Datos generales del sistema
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="#" data-url="../views/configuracion/menus.php">
-                                        <i class="bi bi-list-ul"></i> Gestión de Menús
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="#" data-url="../views/config/menu_roles.php">
-                                        <i class="bi bi-person-lock"></i> Asignación de menús por rol
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" data-url="../views/mantenimiento/mantenimiento.php">
-                            <i class="bi bi-buildings"></i> Empresas
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" data-bs-toggle="collapse" href="#usuariosMenu">
-                            <i class="bi bi-people-fill"></i> Gestión de usuarios <i class="bi bi-chevron-down"></i>
-                        </a>
-                        <div class="submenu collapse" id="usuariosMenu">
-                            <ul class="nav flex-column">
-                                <li class="nav-item">
-                                    <a class="nav-link" href="#" data-url="../views/usuarios/roles.php">
-                                        <i class="bi bi-shield-lock"></i> Roles
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="#" data-url="../views/usuarios/index.php">
-                                        <i class="bi bi-person-plus"></i> Usuarios
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" data-bs-toggle="collapse" href="#timbradoMenu">
-                            <i class="bi bi-file-earmark-check"></i> Timbrado CFDI <i class="bi bi-chevron-down"></i>
-                        </a>
-                        <div class="submenu collapse" id="timbradoMenu">
-                            <ul class="nav flex-column">
-                                <li class="nav-item">
-                                    <a class="nav-link" href="#" data-url="../views/timbrado/metodos_pago.php">
-                                        <i class="bi bi-credit-card"></i> Métodos de pago
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="#" data-url="../views/timbrado/cadenas.php">
-                                        <i class="bi bi-link-45deg"></i> Cadenas Timbrado
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="#" data-url="../views/timbrado/timbrar.php">
-                                        <i class="bi bi-send-check"></i> Timbrar
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="#" data-url="../views/timbrado/cancelaciones.php">
-                                        <i class="bi bi-x-circle"></i> Cancelaciones
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" data-url="../views/reportes/index.php">
-                            <i class="bi bi-graph-up"></i> Reportes
-                        </a>
-                    </li>
+                    <?php foreach ($menusPrincipales as $menu): ?>
+                        <li class="nav-item">
+                            <?php if (isset($submenus[$menu['id']]) && count($submenus[$menu['id']]) > 0): ?>
+                                <!-- Menú con submenús -->
+                                <a class="nav-link" data-bs-toggle="collapse" href="#menu<?php echo $menu['id']; ?>">
+                                    <i class="<?php echo htmlspecialchars($menu['icono']); ?>"></i> 
+                                    <?php echo htmlspecialchars($menu['nombre_menu']); ?> 
+                                    <i class="bi bi-chevron-down"></i>
+                                </a>
+                                <div class="submenu collapse" id="menu<?php echo $menu['id']; ?>">
+                                    <ul class="nav flex-column">
+                                        <?php foreach ($submenus[$menu['id']] as $submenu): ?>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="#" data-url="<?php echo htmlspecialchars($submenu['data_url']); ?>">
+                                                    <i class="<?php echo htmlspecialchars($submenu['icono']); ?>"></i> 
+                                                    <?php echo htmlspecialchars($submenu['nombre_menu']); ?>
+                                                </a>
+                                            </li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </div>
+                            <?php else: ?>
+                                <!-- Menú simple -->
+                                <a class="nav-link <?php echo $menu['id'] == 1 ? 'active' : ''; ?>" href="#" data-url="<?php echo htmlspecialchars($menu['data_url']); ?>">
+                                    <i class="<?php echo htmlspecialchars($menu['icono']); ?>"></i> 
+                                    <?php echo htmlspecialchars($menu['nombre_menu']); ?>
+                                </a>
+                            <?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
                 </ul>
             </div>
         </div>
@@ -140,19 +126,65 @@ if (!isAuthenticated()) {
                     <i class="bi bi-list"></i>
                 </button>
 
+                <!-- Logo del sistema centrado -->
+                <div class="d-flex justify-content-center align-items-center flex-grow-1">
+                    <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? APP_LOGO); ?>" 
+                         alt="<?php echo $systemConfig['nombre_sistema'] ?? 'SES Nómina'; ?>" 
+                         style="max-height: 50px; max-width: 200px; width: auto; height: auto; object-fit: contain;">
+                </div>
+
                 <div class="ms-auto d-flex align-items-center">
                     <div class="dropdown">
                         <a href="#" class="dropdown-toggle text-dark text-decoration-none d-flex align-items-center" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img src="https://ui-avatars.com/api/?name=<?php echo ROL_NOMBRE ?>&background=2e69f8&color=fff" alt="User" class="user-avatar">
-                            <span><?php echo ROL_NOMBRE ?></span>
+                            <?php echo renderUserAvatar(); ?>
+                            <div class="ms-2 d-none d-md-block">
+                                <div class="fw-semibold small">
+                                    <?php 
+                                    $userData = $_SESSION['user_data'] ?? null;
+                                    if ($userData && isset($userData['nombres'])) {
+                                        echo htmlspecialchars($userData['nombres'] . ' ' . ($userData['apellidos'] ?? ''));
+                                    } else {
+                                        echo 'Usuario';
+                                    }
+                                    ?>
+                                </div>
+                                <div class="text-muted small">
+                                    <?php echo defined('ROL_NOMBRE') ? ROL_NOMBRE : 'Sin rol'; ?>
+                                </div>
+                            </div>
+                            <span class="d-md-none"><?php echo defined('ROL_NOMBRE') ? ROL_NOMBRE : 'Usuario'; ?></span>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                            <li><a class="dropdown-item" href="#" data-url="../views/usuarios/perfil.php"><i class="bi bi-person me-2"></i> Perfil</a></li>
-                            <li><a class="dropdown-item" href="#" data-url="../views/config/general.php"><i class="bi bi-gear me-2"></i> Configuración</a></li>
+                        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userDropdown">
+                            <li class="dropdown-header">
+                                <div class="d-flex align-items-center">
+                                    <?php echo renderUserAvatar(); ?>
+                                    <div class="ms-2">
+                                        <div class="fw-semibold small">
+                                            <?php 
+                                            if ($userData && isset($userData['nombres'])) {
+                                                echo htmlspecialchars($userData['nombres'] . ' ' . ($userData['apellidos'] ?? ''));
+                                            } else {
+                                                echo 'Usuario';
+                                            }
+                                            ?>
+                                        </div>
+                                        <div class="text-muted small">
+                                            <?php 
+                                            if ($userData && isset($userData['email'])) {
+                                                echo htmlspecialchars($userData['email']);
+                                            }
+                                            ?>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" data-url="../views/usuarios/perfil.php"><i class="bi bi-person me-2"></i> Mi Perfil</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="mostrarInfoSistema()"><i class="bi bi-info-circle me-2"></i> Información del Sistema</a></li>
                             <li>
                                 <hr class="dropdown-divider">
                             </li>
-                            <li><a class="dropdown-item" href="../controllers/logout.php"><i class="bi bi-box-arrow-right me-2"></i> Cerrar sesión</a></li>
+                            <li><a class="dropdown-item text-danger" href="../controllers/logout.php"><i class="bi bi-box-arrow-right me-2"></i> Cerrar sesión</a></li>
                         </ul>
                     </div>
                 </div>
@@ -190,137 +222,178 @@ if (!isAuthenticated()) {
             const contenedor = document.querySelector('.main-content .container-fluid');
 
             function cargarVista(url) {
-                fetch(url)
+                fetch(url, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
                     .then(res => {
                         if (!res.ok) throw new Error('No se pudo cargar la vista: ' + url);
+                        
+                        // Verificar si la respuesta es JSON (modo mantenimiento)
+                        const contentType = res.headers.get('content-type');
+                        if (contentType && contentType.includes('application/json')) {
+                            return res.json();
+                        }
                         return res.text();
                     })
-                    .then(html => {
-                        contenedor.innerHTML = html;
+                    .then(data => {
+                        // Si es una respuesta de mantenimiento, redirigir
+                        if (typeof data === 'object' && data.maintenance) {
+                            window.location.href = data.redirect;
+                            return;
+                        }
+                        
+                        // Si es HTML normal, cargar la vista
+                        contenedor.innerHTML = data;
                         ejecutarScriptsDesdeContenido(contenedor);
                     })
                     .catch(err => {
-                        contenedor.innerHTML = `<div class="alert alert-danger">Error al cargar: ${url}</div>`;
-                        console.error(err);
+                        console.error('Error:', err);
+                        contenedor.innerHTML = '<div class="alert alert-danger">Error al cargar la vista: ' + url + '</div>';
                     });
             }
 
-            function ejecutarScriptsDesdeContenido(container) {
-                const scripts = container.querySelectorAll('script');
+            function ejecutarScriptsDesdeContenido(contenedor) {
+                const scripts = contenedor.querySelectorAll('script');
                 scripts.forEach(script => {
                     const nuevoScript = document.createElement('script');
                     if (script.src) {
                         nuevoScript.src = script.src;
-                        nuevoScript.async = false;
                     } else {
                         nuevoScript.textContent = script.textContent;
                     }
-                    document.body.appendChild(nuevoScript);
+                    document.head.appendChild(nuevoScript);
                 });
+                
+                // Re-registrar event listeners después de cargar contenido dinámico
+                setTimeout(() => {
+                    // Llamar a las funciones de registro de eventos si existen
+                    if (typeof registrarEventListeners === 'function') {
+                        console.log('🔄 Re-registrando event listeners después de carga dinámica...');
+                        registrarEventListeners();
+                    }
+                }, 100); // Pequeño delay para asegurar que los scripts se ejecuten primero
             }
 
-            // Delegación para links con data-url
-            document.body.addEventListener('click', function(e) {
-                const target = e.target.closest('.nav-link[data-url], .dropdown-item[data-url]');
-                if (target) {
+            // Manejar clics en enlaces del menú
+            document.addEventListener('click', function(e) {
+                const enlace = e.target.closest('[data-url]');
+                if (enlace) {
                     e.preventDefault();
-                    const url = target.getAttribute('data-url');
-                    if (url) {
+                    const url = enlace.getAttribute('data-url');
+                    if (url && url !== '#') {
                         cargarVista(url);
-                        actualizarMenuActivo(target);
+                        
+                        // Actualizar estado activo
+                        document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+                        enlace.classList.add('active');
                     }
                 }
             });
 
-            function actualizarMenuActivo(enlaceActivo) {
-                // Quita 'active' de todos los nav-link
-                document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
-                document.querySelectorAll('.dropdown-item').forEach(link => link.classList.remove('active'));
-
-                // Agrega 'active' al enlace que fue clickeado
-                enlaceActivo.classList.add('active');
-
-                // Si está dentro de un submenu, asegúrate de expandir el menú padre
-                const submenu = enlaceActivo.closest('.submenu');
-                if (submenu && !submenu.classList.contains('show')) {
-                    new bootstrap.Collapse(submenu, {
-                        toggle: true
-                    });
-                }
-            }
-
-
-            // Carga inicial del dashboard
+            // Cargar vista inicial
             cargarVista('../views/dashboard.php');
-
-            //Validacion de sesion
-
-            var timeout = parseInt(document.body.dataset.sessionTimeout); // en segundos
-            var showModalSecondsBefore = 60; // mostrar modal 1 minuto antes
-            var sessionModal = new bootstrap.Modal(document.getElementById('sessionModal'), {backdrop: 'static', keyboard: false});
-            let timerId;
-
-            function startInactivityTimer() {
-                clearTimeout(timerId);
-
-                timerId = setTimeout(() => {
-                    sessionModal.show();
-                }, (timeout - showModalSecondsBefore) * 1000);
-            }
-
-            // Escucha cualquier interacción para reiniciar el contador
-            ['click', 'mousemove', 'keypress'].forEach(evt =>
-                document.addEventListener(evt, startInactivityTimer)
-            );
-
-            // Cuando el usuario da clic en "Seguir conectado"
-            document.getElementById('keepSessionAlive').addEventListener('click', () => {
-                fetch('<?= BASE_URL ?>keep_alive.php'); // archivo que actualiza la sesión
-                startInactivityTimer();
-            });
-
-            startInactivityTimer();
-
         });
 
-        // Sidebar toggle
+        // Toggle sidebar
         document.getElementById('sidebarToggle').addEventListener('click', function() {
-            document.getElementById('sidebar').classList.toggle('collapsed');
-            document.getElementById('content').classList.toggle('expanded');
+            document.body.classList.toggle('sidebar-collapsed');
         });
 
-        function handleResize() {
-            if (window.innerWidth <= 768) {
-                document.getElementById('sidebar').classList.add('collapsed');
-                document.getElementById('content').classList.add('expanded');
-            } else {
-                document.getElementById('sidebar').classList.remove('collapsed');
-                document.getElementById('content').classList.remove('expanded');
-            }
+        // Función para mostrar información del sistema
+        function mostrarInfoSistema() {
+            const modal = document.createElement('div');
+            modal.className = 'modal fade';
+            modal.innerHTML = `
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title"><i class="bi bi-info-circle me-2"></i>Información del Sistema</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-sm-4"><strong>Sistema:</strong></div>
+                                <div class="col-sm-8"><?php echo $systemConfig['nombre_sistema'] ?? 'SES Nómina'; ?></div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-sm-4"><strong>Versión:</strong></div>
+                                <div class="col-sm-8">1.0.0</div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-sm-4"><strong>Usuario:</strong></div>
+                                <div class="col-sm-8"><?php 
+                                    $userData = $_SESSION['user_data'] ?? null;
+                                    if ($userData && isset($userData['nombres'])) {
+                                        echo htmlspecialchars($userData['nombres'] . ' ' . ($userData['apellidos'] ?? ''));
+                                    } else {
+                                        echo 'Usuario';
+                                    }
+                                ?></div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-sm-4"><strong>Rol:</strong></div>
+                                <div class="col-sm-8"><?php echo defined('ROL_NOMBRE') ? ROL_NOMBRE : 'Sin rol'; ?></div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-sm-4"><strong>Sesión iniciada:</strong></div>
+                                <div class="col-sm-8"><?php echo date('d/m/Y H:i:s', $_SESSION['login_time'] ?? time()); ?></div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            // Crear instancia del modal con backdrop estático
+            const bsModal = new bootstrap.Modal(modal, {
+                backdrop: 'static',
+                keyboard: false
+            });
+            
+            // Gestión de foco para modales estáticos
+            modal.addEventListener('hide.bs.modal', function(e) {
+                const activeElement = document.activeElement;
+                if (activeElement && modal.contains(activeElement)) {
+                    activeElement.blur();
+                }
+            });
+            
+            modal.addEventListener('hidden.bs.modal', function() {
+                const activeElement = document.activeElement;
+                if (activeElement && modal.contains(activeElement)) {
+                    activeElement.blur();
+                }
+                modal.remove();
+            });
+            
+            bsModal.show();
         }
-
-        window.addEventListener('load', handleResize);
-        window.addEventListener('resize', handleResize);
     </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <!-- Modal Handler Script -->
-    <script src="../assets/js/modal-handler.js"></script>
-
+    <!-- Bootstrap JS -->
+    <script src="<?php echo BASE_URL; ?>assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- DataTables CSS (Local) -->
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/libs/datatables/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/datatables-custom.css">
+    <!-- jQuery -->
+    <script src="<?php echo BASE_URL; ?>assets/libs/jquery/jquery-3.7.1.min.js"></script>
+    <!-- DataTables JS (Local) -->
+    <script src="<?php echo BASE_URL; ?>assets/libs/datatables/js/jquery.dataTables.min.js"></script>
     <script>
-        // Ejemplo de uso del sistema de modales
-        // Puedes descomentar estas líneas para probar los diferentes tipos de modales
-        /*
-        document.addEventListener('DOMContentLoaded', function() {
-            // ModalHandler.success('Operación completada con éxito');
-            // ModalHandler.error('Ha ocurrido un error');
-            // ModalHandler.warning('Advertencia: esta acción no se puede deshacer');
-            // ModalHandler.info('Información importante');
-        });
-        */
+        window.BASE_URL = '<?php echo BASE_URL; ?>';
     </script>
+    <!-- Session Manager - Debe cargarse antes que otros scripts -->
+    <script src="<?php echo BASE_URL; ?>assets/js/session-manager.js"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/modal-handler.js"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/modal-form-reset.js"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/datatables-init.js"></script>
+    <!-- Chart.js -->
+    <script src="<?php echo BASE_URL; ?>assets/libs/chartjs/chart.js"></script>
 </body>
-
 </html>

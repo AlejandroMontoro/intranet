@@ -1,53 +1,392 @@
 <?php
-require_once '../config/config.php';
-require_once '../models/ConfiguracionSistemaModel.php';
+/**
+ * Controlador de Configuración del Sistema
+ * Maneja las operaciones de configuración del sistema
+ */
 
-// Verificar si la solicitud es POST
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $accion = isset($_POST['accion']) ? $_POST['accion'] : '';
-    $config = new ConfiguracionSistemaModel();
+session_start();
+require_once __DIR__ . '/BaseController.php';
+require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../models/ConfiguracionSistemaModel.php';
 
-    switch ($accion) {
-        case 'obtener':
-            // Obtener la configuración actual
-            $configuracion = $config->obtenerConfiguracion();
-            echo json_encode($configuracion);
-            break;
-
-        case 'actualizar':
-            // Preparar los datos a actualizar
-            $datos = [
-                'nombre_sistema' => isset($_POST['nombre_sistema']) ? $_POST['nombre_sistema'] : '',
-                'descripcion_sistema' => isset($_POST['descripcion_sistema']) ? $_POST['descripcion_sistema'] : '',
-                'version_sistema' => isset($_POST['version_sistema']) ? $_POST['version_sistema'] : '',
-                'session_timeout_minutos' => isset($_POST['session_timeout_minutos']) ? $_POST['session_timeout_minutos'] : 30,
-                'modo_mantenimiento' => isset($_POST['modo_mantenimiento']) ? $_POST['modo_mantenimiento'] : 0,
-                'mensaje_mantenimiento' => isset($_POST['mensaje_mantenimiento']) ? $_POST['mensaje_mantenimiento'] : '',
-                'usuario_ultima_modificacion' => isset($_POST['usuario_ultima_modificacion']) ? $_POST['usuario_ultima_modificacion'] : 1
-            ];
-
-            // Procesar el logo si se ha subido uno nuevo
-            if (isset($_FILES['logo_sistema']) && $_FILES['logo_sistema']['error'] === UPLOAD_ERR_OK) {
-                $archivo_tmp = $_FILES['logo_sistema']['tmp_name'];
-                $extension = pathinfo($_FILES['logo_sistema']['name'], PATHINFO_EXTENSION);
-                $nombre_archivo = 'logo_sistema.' . $extension; // Usar nombre fijo "logo_sistema" con la extensión original
-                $ruta_destino = '../assets/img/' . $nombre_archivo;
-                
-                // Mover el archivo a la carpeta de destino
-                if (move_uploaded_file($archivo_tmp, $ruta_destino)) {
-                    $datos['logo_sistema'] = $nombre_archivo;
+/**
+ * Clase para manejar la configuración del sistema
+ */
+class ConfiguracionSistemaController extends BaseController 
+{
+    private $configModel;
+    
+    public function __construct() 
+    {
+        $this->configModel = new ConfiguracionSistemaModel();
+    }
+    
+    /**
+     * Procesa las peticiones de configuración
+     */
+    public function procesarPeticion() 
+    {
+        // Verificar que el usuario esté autenticado
+        if (!isset($_SESSION['user_id'])) {
+            $this->sendErrorResponse('No autorizado', 401);
+            return;
+        }
+        
+        // Solo acepta peticiones POST para modificar configuración
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->sendErrorResponse('Método no permitido', 405);
+            return;
+        }
+        
+        $accion = $this->validateInput($_POST['accion'] ?? '');
+        
+        if (empty($accion)) {
+            $this->sendErrorResponse('Acción no especificada');
+            return;
+        }
+        
+        try {
+            switch ($accion) {
+                case 'obtener':
+                    $this->obtenerConfiguracion();
+                    break;
+                    
+                case 'actualizar':
+                    $this->actualizarConfiguracion();
+                    break;
+                    
+                default:
+                    $this->sendErrorResponse('Acción no válida');
+                    break;
+            }
+        } catch (Exception $e) {
+            error_log("Error en ConfiguracionSistemaController: " . $e->getMessage());
+            $this->sendErrorResponse('Error interno del servidor', 500);
+        }
+    }
+    
+    /**
+     * Obtiene la configuración actual del sistema
+     */
+    private function obtenerConfiguracion() 
+    {
+        $configuracion = $this->configModel->obtenerConfiguracion();
+        $this->sendSuccessResponse($configuracion);
+    }
+    
+    /**
+     * Actualiza la configuración del sistema
+     */
+    private function actualizarConfiguracion() 
+    {
+        // Validar y sanitizar datos de entrada
+        $validationResult = $this->validateConfigurationData();
+        
+        if (!$validationResult['success']) {
+            $this->sendErrorResponse($validationResult['message'], 400);
+            return;
+        }
+        
+        $datos = $validationResult['data'];
+        
+        // Procesar logo si se ha subido
+        $logoResult = $this->processLogoUpload();
+        if ($logoResult['success'] && $logoResult['filename']) {
+            $datos['logo_sistema'] = $logoResult['filename'];
+        } elseif (!$logoResult['success'] && $logoResult['error']) {
+            $this->sendErrorResponse($logoResult['error'], 400);
+            return;
+        }
+        
+        // Verificar si se está activando el modo mantenimiento
+        $modoMantenimientoAnterior = $this->configModel->obtenerConfiguracionPorClave('modo_mantenimiento');
+        $activandoMantenimiento = ($modoMantenimientoAnterior != '1' && $datos['modo_mantenimiento'] == 1);
+        
+        // Actualizar configuración
+        $resultado = $this->configModel->actualizarConfiguracion($datos);
+        
+        if ($resultado) {
+            // Si se está activando el modo mantenimiento, cerrar sesiones de usuarios no admin
+            if ($activandoMantenimiento) {
+                $this->cerrarSesionesNoAdmin();
+            }
+            
+            // Log de la actualización
+            $usuario = $_SESSION['usuario'] ?? 'unknown';
+            error_log("Configuración actualizada por usuario: $usuario");
+            
+            $this->sendSuccessResponse(null, 'Configuración del sistema actualizada exitosamente');
+        } else {
+            $this->sendErrorResponse('No se pudo actualizar la configuración del sistema. Verifique los datos e intente nuevamente', 500);
+        }
+    }
+    
+    /**
+     * Cierra las sesiones de usuarios no administradores cuando se activa el modo mantenimiento
+     */
+    private function cerrarSesionesNoAdmin() 
+    {
+        try {
+            // Obtener el directorio de sesiones de PHP
+            $sessionPath = session_save_path();
+            if (empty($sessionPath)) {
+                $sessionPath = sys_get_temp_dir();
+            }
+            
+            // Si no podemos acceder al directorio de sesiones, registrar el evento
+            if (!is_dir($sessionPath) || !is_readable($sessionPath)) {
+                error_log("No se puede acceder al directorio de sesiones para cerrar sesiones no admin");
+                return;
+            }
+            
+            // Buscar archivos de sesión
+            $sessionFiles = glob($sessionPath . '/sess_*');
+            $sesionesEliminadas = 0;
+            
+            foreach ($sessionFiles as $sessionFile) {
+                if (is_file($sessionFile) && is_readable($sessionFile)) {
+                    $sessionData = file_get_contents($sessionFile);
+                    
+                    // Decodificar datos de sesión de PHP
+                    $sessionArray = $this->unserializeSession($sessionData);
+                    
+                    if ($sessionArray && isset($sessionArray['user_data'])) {
+                        $userData = $sessionArray['user_data'];
+                        
+                        // Verificar si NO es administrador
+                        $isAdmin = ($userData['rol_id'] == 1 || 
+                                   strtolower($userData['nombre_rol']) == 'administrador');
+                        
+                        // Si no es admin, eliminar el archivo de sesión
+                        if (!$isAdmin) {
+                            if (unlink($sessionFile)) {
+                                $sesionesEliminadas++;
+                            }
+                        }
+                    }
                 }
             }
-
-            // Actualizar la configuración
-            $resultado = $config->actualizarConfiguracion($datos);
-            echo json_encode(['success' => $resultado, 'message' => $resultado ? 'Configuración actualizada correctamente' : 'Error al actualizar la configuración']);
-            break;
-
-        default:
-            echo json_encode(['success' => false, 'message' => 'Acción no válida']);
-            break;
+            
+            error_log("Modo mantenimiento activado: $sesionesEliminadas sesiones de usuarios no admin cerradas");
+            
+        } catch (Exception $e) {
+            error_log("Error cerrando sesiones no admin: " . $e->getMessage());
+        }
     }
-} else {
-    echo json_encode(['success' => false, 'message' => 'Método no permitido']);
+    
+    /**
+     * Deserializa datos de sesión de PHP
+     */
+    private function unserializeSession($sessionData) 
+    {
+        $returnData = array();
+        $offset = 0;
+        
+        while ($offset < strlen($sessionData)) {
+            if (!strstr(substr($sessionData, $offset), "|")) {
+                break;
+            }
+            
+            $pos = strpos($sessionData, "|", $offset);
+            $num = $pos - $offset;
+            $varname = substr($sessionData, $offset, $num);
+            $offset += $num + 1;
+            $data = unserialize(substr($sessionData, $offset));
+            $returnData[$varname] = $data;
+            $offset += strlen(serialize($data));
+        }
+        
+        return $returnData;
+    }
+
+    /**
+     * Valida y sanitiza los datos de configuración
+     */
+    private function validateConfigurationData() 
+    {
+        // El nombre del sistema es obligatorio para la configuración
+        if (empty($_POST['nombre_sistema'])) {
+            return [
+                'success' => false,
+                'message' => 'El nombre del sistema es obligatorio',
+                'data' => null
+            ];
+        }
+        
+        if (empty($_POST['version_sistema'])) {
+            return [
+                'success' => false,
+                'message' => 'La versión del sistema es obligatoria',
+                'data' => null
+            ];
+        }
+        
+        // Validar longitud de campos
+        if (strlen($_POST['nombre_sistema']) > 100) {
+            return [
+                'success' => false,
+                'message' => 'El nombre del sistema no puede exceder 100 caracteres',
+                'data' => null
+            ];
+        }
+        
+        if (strlen($_POST['version_sistema']) > 20) {
+            return [
+                'success' => false,
+                'message' => 'La versión del sistema no puede exceder 20 caracteres',
+                'data' => null
+            ];
+        }
+        
+        if (isset($_POST['descripcion_sistema']) && strlen($_POST['descripcion_sistema']) > 500) {
+            return [
+                'success' => false,
+                'message' => 'La descripción del sistema no puede exceder 500 caracteres',
+                'data' => null
+            ];
+        }
+        
+        // Validar timeout de sesión
+        $timeout = intval($_POST['session_timeout_minutos'] ?? 30);
+        if ($timeout < 5 || $timeout > 1440) {
+            return [
+                'success' => false,
+                'message' => 'El tiempo de sesión debe estar entre 5 y 1440 minutos (24 horas)',
+                'data' => null
+            ];
+        }
+        
+        // Validar email del administrador si está presente
+        $emailAdmin = $this->validateInput($_POST['email_administrador'] ?? '', 255);
+        if (!empty($emailAdmin) && !filter_var($emailAdmin, FILTER_VALIDATE_EMAIL)) {
+            return [
+                'success' => false,
+                'message' => 'El email del administrador no es válido',
+                'data' => null
+            ];
+        }
+        
+        // Validar emails de copia si están presentes
+        $emailsCC = $this->validateInput($_POST['email_cc'] ?? '', 1000);
+        if (!empty($emailsCC)) {
+            $emails = array_map('trim', explode(',', $emailsCC));
+            foreach ($emails as $email) {
+                if (!empty($email) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    return [
+                        'success' => false,
+                        'message' => "El email '$email' en la lista de copia no es válido",
+                        'data' => null
+                    ];
+                }
+            }
+        }
+
+        $datos = [
+            'nombre_sistema' => $this->validateInput($_POST['nombre_sistema'], 100),
+            'descripcion_sistema' => $this->validateInput($_POST['descripcion_sistema'] ?? '', 500),
+            'version_sistema' => $this->validateInput($_POST['version_sistema'], 20),
+            'session_timeout_minutos' => $timeout,
+            'modo_mantenimiento' => $this->validateBoolean($_POST['modo_mantenimiento'] ?? 0),
+            'mensaje_mantenimiento' => $this->validateInput($_POST['mensaje_mantenimiento'] ?? '', 1000),
+            'email_administrador' => $emailAdmin,
+            'email_cc' => $emailsCC
+        ];
+        
+        return [
+            'success' => true,
+            'message' => null,
+            'data' => $datos
+        ];
+    }
+    
+    /**
+     * Procesa la subida del logo del sistema
+     */
+    private function processLogoUpload() 
+    {
+        if (!isset($_FILES['logo_sistema']) || $_FILES['logo_sistema']['error'] !== UPLOAD_ERR_OK) {
+            return ['success' => true, 'filename' => null, 'error' => null];
+        }
+        
+        $file = $_FILES['logo_sistema'];
+        
+        // Validar tipo de archivo
+        $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        if (!in_array($file['type'], $allowedTypes)) {
+            return ['success' => false, 'filename' => null, 'error' => 'Solo se permiten archivos de imagen (JPEG, PNG, GIF, WebP)'];
+        }
+        
+        // Validar tamaño (máximo 2MB)
+        if ($file['size'] > 2 * 1024 * 1024) {
+            return ['success' => false, 'filename' => null, 'error' => 'El logo no puede superar los 2MB de tamaño'];
+        }
+        
+        // Generar nombre de archivo seguro
+        $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+        $filename = 'logo_sistema.' . strtolower($extension);
+        $uploadPath = '../assets/img/' . $filename;
+        
+        // Crear directorio si no existe
+        $uploadDir = dirname($uploadPath);
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+        
+        // Mover archivo
+        if (move_uploaded_file($file['tmp_name'], $uploadPath)) {
+            return ['success' => true, 'filename' => $filename, 'error' => null];
+        } else {
+            return ['success' => false, 'filename' => null, 'error' => 'No se pudo guardar el logo en el servidor. Verifique los permisos de escritura'];
+        }
+    }
+    
+    /**
+     * Valida y sanitiza entrada de texto
+     */
+    private function validateInput($input, $maxLength = null) 
+    {
+        $input = sanitizeInput($input);
+        
+        if ($maxLength && strlen($input) > $maxLength) {
+            return substr($input, 0, $maxLength);
+        }
+        
+        return $input;
+    }
+    
+    /**
+     * Valida entrada de entero
+     */
+    private function validateInteger($input, $min = null, $max = null) 
+    {
+        $value = filter_var($input, FILTER_VALIDATE_INT);
+        
+        if ($value === false) {
+            return $min ?? 0;
+        }
+        
+        if ($min !== null && $value < $min) {
+            return $min;
+        }
+        
+        if ($max !== null && $value > $max) {
+            return $max;
+        }
+        
+        return $value;
+    }
+    
+    /**
+     * Valida entrada booleana
+     */
+    private function validateBoolean($input) 
+    {
+        return $input == '1' || $input === true ? 1 : 0;
+    }
+    
+
 }
+
+// Procesar la petición
+$controller = new ConfiguracionSistemaController();
+$controller->procesarPeticion();

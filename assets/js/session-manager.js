@@ -1,0 +1,377 @@
+/**
+ * Gestor de Sesiones - SES Core
+ * Maneja la verificación automática de sesiones, alertas de expiración y keep-alive
+ */
+
+class SessionManager {
+    constructor() {
+        this.sessionTimeout = null;
+        this.warningTimer = null;
+        this.checkTimer = null;
+        this.isWarningShown = false;
+        this.config = {
+            sessionTimeoutMinutes: 30, // Por defecto 30 minutos
+            warningMinutes: 5, // Se calculará dinámicamente
+            checkInterval: 60000, // Se ajustará según duración de sesión
+            keepAliveUrl: '../keep_alive.php',
+            logoutUrl: '../controllers/logout.php',
+            loginUrl: '../views/auth/login.php'
+        };
+        
+        this.init();
+    }
+
+    /**
+     * Inicializa el gestor de sesiones
+     */
+    init() {
+        this.loadConfig();
+        this.createSessionModal();
+        this.setupEventListeners();
+        this.startSessionTimer();
+        this.startPeriodicCheck();
+        
+        console.log('🔐 SessionManager inicializado:');
+        console.log('   📅 Duración de sesión:', this.config.sessionTimeoutMinutes, 'minutos');
+        console.log('   ⚠️ Advertencia en:', this.config.warningMinutes, 'minutos antes');
+        console.log('   🔍 Verificación cada:', this.config.checkInterval / 1000, 'segundos');
+    }
+
+    /**
+     * Carga la configuración desde el DOM o usa valores por defecto
+     */
+    loadConfig() {
+        // Intentar obtener configuración desde el body
+        const bodyTimeout = document.body.getAttribute('data-session-timeout');
+        if (bodyTimeout) {
+            this.config.sessionTimeoutMinutes = parseInt(bodyTimeout) / 60;
+        }
+
+        // Intentar obtener desde meta tags
+        const metaTimeout = document.querySelector('meta[name="session-timeout"]');
+        if (metaTimeout) {
+            this.config.sessionTimeoutMinutes = parseInt(metaTimeout.content);
+        }
+
+        // Calcular tiempo de advertencia dinámicamente
+        this.calculateDynamicWarningTime();
+        
+        // Ajustar frecuencia de verificación según duración de sesión
+        this.adjustCheckInterval();
+
+        // Calcular tiempos en milisegundos
+        this.config.sessionTimeoutMs = this.config.sessionTimeoutMinutes * 60 * 1000;
+        this.config.warningTimeMs = this.config.sessionTimeoutMs - (this.config.warningMinutes * 60 * 1000);
+    }
+
+    /**
+     * Calcula el tiempo de advertencia dinámicamente basado en la duración de la sesión
+     */
+    calculateDynamicWarningTime() {
+        const sessionMinutes = this.config.sessionTimeoutMinutes;
+        
+        if (sessionMinutes <= 5) {
+            // Para sesiones de 5 minutos o menos: advertir 1 minuto antes
+            this.config.warningMinutes = 1;
+        } else if (sessionMinutes <= 10) {
+            // Para sesiones de 6-10 minutos: advertir 2 minutos antes
+            this.config.warningMinutes = 2;
+        } else if (sessionMinutes <= 20) {
+            // Para sesiones de 11-20 minutos: advertir 3 minutos antes
+            this.config.warningMinutes = 3;
+        } else if (sessionMinutes <= 30) {
+            // Para sesiones de 21-30 minutos: advertir 5 minutos antes
+            this.config.warningMinutes = 5;
+        } else {
+            // Para sesiones más largas: advertir 10 minutos antes
+            this.config.warningMinutes = 10;
+        }
+    }
+
+    /**
+     * Ajusta la frecuencia de verificación según la duración de la sesión
+     */
+    adjustCheckInterval() {
+        const sessionMinutes = this.config.sessionTimeoutMinutes;
+        
+        if (sessionMinutes <= 5) {
+            // Para sesiones muy cortas: verificar cada 30 segundos
+            this.config.checkInterval = 30000;
+        } else if (sessionMinutes <= 10) {
+            // Para sesiones cortas: verificar cada 45 segundos
+            this.config.checkInterval = 45000;
+        } else {
+            // Para sesiones normales: verificar cada minuto
+            this.config.checkInterval = 60000;
+        }
+    }
+
+    /**
+     * Crea el modal de advertencia de sesión si no existe
+     */
+    createSessionModal() {
+        if (document.getElementById('sessionModal')) {
+            return; // Ya existe
+        }
+
+        const modalHtml = `
+            <div class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" id="sessionModal" tabindex="-1" aria-labelledby="sessionModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header bg-warning text-dark">
+                            <h5 class="modal-title" id="sessionModalLabel">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                Sesión a punto de expirar
+                            </h5>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-3">Tu sesión expirará en <strong id="sessionCountdown">5:00</strong> minutos.</p>
+                            <p class="mb-0 text-muted">¿Deseas mantener tu sesión activa?</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" id="logoutNow" class="btn btn-outline-danger">Cerrar sesión</button>
+                            <button type="button" id="keepSessionAlive" class="btn btn-success">
+                                <i class="bi bi-arrow-clockwise me-1"></i>
+                                Seguir conectado
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+    }
+
+    /**
+     * Configura los event listeners
+     */
+    setupEventListeners() {
+        // Eventos que resetean el timer de sesión
+        const resetEvents = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click', 'keydown'];
+        resetEvents.forEach(event => {
+            document.addEventListener(event, () => this.resetSessionTimer(), true);
+        });
+
+        // Botón para mantener sesión activa
+        document.addEventListener('click', (e) => {
+            if (e.target.id === 'keepSessionAlive' || e.target.closest('#keepSessionAlive')) {
+                this.keepSessionAlive();
+            }
+            
+            if (e.target.id === 'logoutNow' || e.target.closest('#logoutNow')) {
+                this.logout();
+            }
+        });
+
+        // Detectar cuando la ventana pierde/gana foco
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                this.checkSessionStatus();
+            }
+        });
+
+        window.addEventListener('focus', () => {
+            this.checkSessionStatus();
+        });
+    }
+
+    /**
+     * Inicia el timer de sesión
+     */
+    startSessionTimer() {
+        this.resetSessionTimer();
+    }
+
+    /**
+     * Resetea el timer de sesión
+     */
+    resetSessionTimer() {
+        // Limpiar timers existentes
+        this.clearTimers();
+        this.isWarningShown = false;
+
+        // Ocultar modal si está visible
+        const modal = bootstrap.Modal.getInstance(document.getElementById('sessionModal'));
+        if (modal) {
+            modal.hide();
+        }
+
+        // Configurar timer de advertencia
+        this.warningTimer = setTimeout(() => {
+            this.showWarning();
+        }, this.config.warningTimeMs);
+
+        // Configurar timer de logout automático
+        this.sessionTimeout = setTimeout(() => {
+            this.logout();
+        }, this.config.sessionTimeoutMs);
+
+        console.log('⏱️ Timer de sesión reseteado - Advertencia en:', this.config.warningMinutes, 'min, Logout en:', this.config.sessionTimeoutMinutes, 'min');
+    }
+
+    /**
+     * Muestra la advertencia de expiración de sesión
+     */
+    showWarning() {
+        if (this.isWarningShown) return;
+        
+        this.isWarningShown = true;
+        const modal = new bootstrap.Modal(document.getElementById('sessionModal'));
+        modal.show();
+        
+        // Iniciar countdown
+        this.startCountdown();
+        
+        console.log('⚠️ Mostrando advertencia de expiración de sesión');
+    }
+
+    /**
+     * Inicia el countdown en el modal
+     */
+    startCountdown() {
+        const countdownElement = document.getElementById('sessionCountdown');
+        let timeLeft = this.config.warningMinutes * 60; // en segundos
+
+        const updateCountdown = () => {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            countdownElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft <= 0) {
+                this.logout();
+                return;
+            }
+            
+            timeLeft--;
+            setTimeout(updateCountdown, 1000);
+        };
+
+        updateCountdown();
+    }
+
+    /**
+     * Mantiene la sesión activa
+     */
+    async keepSessionAlive() {
+        try {
+            const response = await fetch(this.config.keepAliveUrl, {
+                method: 'GET',
+                credentials: 'same-origin'
+            });
+
+            if (response.ok) {
+                this.resetSessionTimer();
+                console.log('✅ Sesión mantenida activa');
+                
+                // Ocultar modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('sessionModal'));
+                if (modal) {
+                    modal.hide();
+                }
+            } else {
+                throw new Error('Error en keep-alive: ' + response.status);
+            }
+        } catch (error) {
+            console.error('❌ Error al mantener sesión activa:', error);
+            this.logout();
+        }
+    }
+
+    /**
+     * Verifica el estado de la sesión en el servidor
+     */
+    async checkSessionStatus() {
+        try {
+            const response = await fetch(this.config.keepAliveUrl, {
+                method: 'GET',
+                credentials: 'same-origin'
+            });
+
+            if (!response.ok) {
+                console.log('🔒 Sesión inválida detectada, redirigiendo...');
+                this.logout();
+            }
+        } catch (error) {
+            console.error('❌ Error al verificar estado de sesión:', error);
+        }
+    }
+
+    /**
+     * Inicia verificación periódica de sesión
+     */
+    startPeriodicCheck() {
+        this.checkTimer = setInterval(() => {
+            this.checkSessionStatus();
+        }, this.config.checkInterval);
+    }
+
+    /**
+     * Cierra la sesión y redirige
+     */
+    logout() {
+        this.clearTimers();
+        console.log('🚪 Cerrando sesión...');
+        
+        // Mostrar mensaje de carga
+        document.body.innerHTML = `
+            <div class="d-flex justify-content-center align-items-center vh-100">
+                <div class="text-center">
+                    <div class="spinner-border text-primary mb-3" role="status">
+                        <span class="visually-hidden">Cerrando sesión...</span>
+                    </div>
+                    <p>Cerrando sesión...</p>
+                </div>
+            </div>
+        `;
+        
+        // Redirigir después de un breve delay
+        setTimeout(() => {
+            window.location.href = this.config.logoutUrl;
+        }, 1000);
+    }
+
+    /**
+     * Limpia todos los timers
+     */
+    clearTimers() {
+        if (this.sessionTimeout) {
+            clearTimeout(this.sessionTimeout);
+            this.sessionTimeout = null;
+        }
+        
+        if (this.warningTimer) {
+            clearTimeout(this.warningTimer);
+            this.warningTimer = null;
+        }
+        
+        if (this.checkTimer) {
+            clearInterval(this.checkTimer);
+            this.checkTimer = null;
+        }
+    }
+
+    /**
+     * Destruye el gestor de sesiones
+     */
+    destroy() {
+        this.clearTimers();
+        console.log('🔐 SessionManager destruido');
+    }
+}
+
+// Inicializar automáticamente cuando el DOM esté listo
+document.addEventListener('DOMContentLoaded', function() {
+    // Solo inicializar si no estamos en la página de login
+    if (!window.location.pathname.includes('login.php') && 
+        !window.location.pathname.includes('password-recovery.php')) {
+        window.sessionManager = new SessionManager();
+    }
+});
+
+// Limpiar al salir de la página
+window.addEventListener('beforeunload', function() {
+    if (window.sessionManager) {
+        window.sessionManager.destroy();
+    }
+});

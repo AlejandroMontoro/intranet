@@ -1,0 +1,39 @@
+# <tipo>(<ámbito>): <descripción>
+#
+# Tipos disponibles:
+# feat     - Nueva funcionalidad
+# fix      - Corrección de errores
+# docs     - Cambios en documentación
+# style    - Cambios de formato
+# refactor - Refactorización sin cambios funcionales
+# perf     - Mejoras de rendimiento
+# test     - Agregar o modificar tests
+# chore    - Tareas de mantenimiento
+# security - Mejoras de seguridad
+# db       - Cambios en base de datos
+# ui       - Cambios en interfaz
+# api      - Cambios en endpoints
+# config   - Cambios en configuración
+#
+# Ámbitos comunes:
+# auth, users, menus, config, nomina, empleados, reportes
+# models, controllers, views, assets, database, security
+#
+# Reglas:
+# - Usar imperativo: "agregar" no "agregado"
+# - Máximo 50 caracteres en descripción
+# - Comenzar con minúscula
+# - Sin punto final
+# - Línea en blanco antes del cuerpo
+# - Máximo 72 caracteres por línea en cuerpo
+#
+# Ejemplos:
+# feat(auth): implementar autenticación con Argon2ID
+# fix(menus): corregir permisos en submenús
+# perf(database): optimizar consultas con índices
+# docs: actualizar guía de instalación
+#
+# Cuerpo (opcional):
+# Explicar el POR QUÉ del cambio, no el QUÉ
+# Incluir contexto relevante
+# Referencias a issues: Closes #123, Fixes #456

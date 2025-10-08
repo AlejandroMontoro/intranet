@@ -1,0 +1,71 @@
+/* Avatar Fallback Styles - Alternativa local para avatares */
+
+.user-avatar-fallback {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #2e69f8;
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+    text-transform: uppercase;
+    border: 2px solid #2e69f8;
+    margin-right: 10px;
+    font-family: Arial, sans-serif;
+}
+
+.user-avatar-fallback.admin {
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+
+.user-avatar-fallback.supervisor {
+    background-color: #fd7e14;
+    border-color: #fd7e14;
+}
+
+.user-avatar-fallback.empleado {
+    background-color: #198754;
+    border-color: #198754;
+}
+
+.user-avatar-fallback.usuario {
+    background-color: #6c757d;
+    border-color: #6c757d;
+}
+
+/* Variantes de tamaño */
+.user-avatar-fallback.small {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+}
+
+.user-avatar-fallback.large {
+    width: 48px;
+    height: 48px;
+    font-size: 16px;
+}
+
+/* Animación hover */
+.user-avatar-fallback:hover {
+    transform: scale(1.05);
+    transition: transform 0.2s ease;
+}
+
+/* Para avatares en el dropdown */
+.dropdown-toggle .user-avatar-fallback {
+    margin-right: 8px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .user-avatar-fallback {
+        width: 36px;
+        height: 36px;
+        font-size: 13px;
+    }
+}

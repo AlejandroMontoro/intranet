@@ -17,5 +17,5 @@ if (ini_get("session.use_cookies")) {
 session_destroy();
 
 // Redireccionar al login
-header("Location: ../views/auth/login.php");
+header("Location: /ses-nomina/views/auth/login.php");
 exit();
