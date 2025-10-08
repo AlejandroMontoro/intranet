@@ -1,6 +1,16 @@
 /**
  * Modal Handler - Sistema de modales para SES-Nomina
  * Este script maneja la creación y gestión de modales dinámicos
+ * 
+ * ⚠️ DEPRECATED: Para nuevos desarrollos, usar modales estáticos según UI_STANDARDS.md
+ * Las funciones de este archivo están marcadas como deprecated y solo deben usarse
+ * para mantener compatibilidad con código existente.
+ * 
+ * Usar en su lugar:
+ * - Modales estáticos en HTML
+ * - new bootstrap.Modal(element).show()
+ * 
+ * Ver: UI_STANDARDS.md > Estándares de Modales
  */
 
 const ModalHandler = {
@@ -12,6 +22,15 @@ const ModalHandler = {
      * @param {Function} callback - Función a ejecutar al cerrar el modal (opcional)
      */
     show: function(title, message, type = 'info', callback = null) {
+        // Cerrar todos los modales abiertos antes de mostrar el nuevo
+        const openModals = document.querySelectorAll('.modal.show');
+        openModals.forEach(modal => {
+            const modalInstance = bootstrap.Modal.getInstance(modal);
+            if (modalInstance) {
+                modalInstance.hide();
+            }
+        });
+        
         // Eliminar modal anterior si existe
         const existingModal = document.getElementById('dynamicModal');
         if (existingModal) {
@@ -38,7 +57,9 @@ const ModalHandler = {
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                        <button type="button" class="btn btn-sm btn-secondary px-4" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle me-1"></i>Cerrar
+                        </button>
                     </div>
                 </div>
             </div>
@@ -59,6 +80,29 @@ const ModalHandler = {
         if (callback && typeof callback === 'function') {
             modalElement.addEventListener('hidden.bs.modal', callback);
         }
+
+        // Manejar foco para evitar warnings de aria-hidden - MEJORADO
+        modalElement.addEventListener('hide.bs.modal', function() {
+            console.log('🔒 Modal dinámico cerrándose, manejando foco...');
+            // Remover foco de cualquier elemento dentro del modal antes de cerrarlo
+            const focusedElement = modalElement.querySelector(':focus');
+            if (focusedElement) {
+                focusedElement.blur();
+                console.log('🎯 Foco removido del elemento dentro del modal dinámico');
+            }
+        });
+
+        // Manejar foco al cerrar completamente el modal
+        modalElement.addEventListener('hidden.bs.modal', function() {
+            console.log('🔒 Modal dinámico cerrado completamente, limpiando foco...');
+            // Asegurar que no hay elementos con foco problemático
+            if (document.activeElement && document.activeElement !== document.body) {
+                document.activeElement.blur();
+                console.log('🎯 Foco removido del elemento activo después de cerrar modal dinámico');
+            }
+            // Enfocar el body para evitar conflictos
+            document.body.focus();
+        });
 
         // Mostrar el modal
         modal.show();
@@ -103,6 +147,356 @@ const ModalHandler = {
     },
 
     /**
+     * Muestra un modal de confirmación con botones Cancelar y Aceptar
+     * @param {string} title - Título del modal
+     * @param {string} message - Mensaje a mostrar
+     * @param {string} type - Tipo de modal (success, error, warning, info)
+     * @param {Function} onConfirm - Función a ejecutar al confirmar (opcional)
+     * @param {Function} onCancel - Función a ejecutar al cancelar (opcional)
+     */
+    confirm: function(title, message, type = 'warning', onConfirm = null, onCancel = null, confirmButtonText = 'Eliminar') {
+        // Cerrar todos los modales abiertos antes de mostrar el nuevo
+        const openModals = document.querySelectorAll('.modal.show');
+        openModals.forEach(modal => {
+            const modalInstance = bootstrap.Modal.getInstance(modal);
+            if (modalInstance) {
+                modalInstance.hide();
+            }
+        });
+        
+        // Eliminar modal anterior si existe
+        const existingModal = document.getElementById('dynamicModal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+
+        // Crear el modal dinámicamente
+        const modalHTML = `
+        <div class="modal fade" id="dynamicModal" tabindex="-1" aria-labelledby="dynamicModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header bg-danger text-white border-0">
+                        <h5 class="modal-title fw-bold" id="dynamicModalLabel">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            ${title}
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center py-4">
+                        <p class="mb-3 fs-6">${message}</p>
+                        <div class="alert alert-warning d-flex align-items-center mb-0">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <span>Esta acción no se puede deshacer.</span>
+                        </div>
+                    </div>
+                    <div class="modal-footer justify-content-center border-0 pt-0 pb-4">
+                        <button type="button" class="btn btn-secondary btn-sm px-4 me-3" data-bs-dismiss="modal" id="btnCancelar">
+                            <i class="bi bi-x-circle me-1"></i>Cancelar
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm px-4" id="btnAceptar">
+                            <i class="bi bi-check-circle me-1"></i>${confirmButtonText}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        `;
+
+        // Añadir el modal al body
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+        // Obtener referencia al modal
+        var modalElement = document.getElementById('dynamicModal');
+        var modal = new bootstrap.Modal(modalElement, {backdrop: 'static', keyboard: false});
+
+        // Eventos para los botones
+        const btnAceptar = document.getElementById('btnAceptar');
+        const btnCancelar = document.getElementById('btnCancelar');
+
+        if (btnAceptar && onConfirm && typeof onConfirm === 'function') {
+            btnAceptar.addEventListener('click', () => {
+                modal.hide();
+                onConfirm();
+            });
+        }
+
+        if (btnCancelar && onCancel && typeof onCancel === 'function') {
+            btnCancelar.addEventListener('click', () => {
+                modal.hide();
+                onCancel();
+            });
+        }
+
+        // Limpiar el modal cuando se cierre
+        modalElement.addEventListener('hidden.bs.modal', () => {
+            modalElement.remove();
+        });
+
+        // Manejar foco para evitar warnings de aria-hidden - MEJORADO
+        modalElement.addEventListener('hide.bs.modal', function() {
+            console.log('🔒 Modal de confirmación cerrándose, manejando foco...');
+            const focusedElement = modalElement.querySelector(':focus');
+            if (focusedElement) {
+                focusedElement.blur();
+                console.log('🎯 Foco removido del elemento dentro del modal de confirmación');
+            }
+        });
+
+        // Manejar foco al cerrar completamente el modal
+        modalElement.addEventListener('hidden.bs.modal', function() {
+            console.log('🔒 Modal de confirmación cerrado completamente, limpiando foco...');
+            // Asegurar que no hay elementos con foco problemático
+            if (document.activeElement && document.activeElement !== document.body) {
+                document.activeElement.blur();
+                console.log('🎯 Foco removido del elemento activo después de cerrar modal de confirmación');
+            }
+            // Enfocar el body para evitar conflictos
+            document.body.focus();
+        });
+
+        // Mostrar el modal
+        modal.show();
+
+        return modal;
+    },
+
+    /**
+     * Muestra un modal de confirmación específico para eliminaciones
+     * @param {string} title - Título del modal
+     * @param {string} message - Mensaje principal
+     * @param {string} warningMessage - Mensaje de advertencia (opcional)
+     * @param {string} confirmText - Texto del botón de confirmación (por defecto "Eliminar")
+     * @param {Function} onConfirm - Función a ejecutar al confirmar
+     * @param {Function} onCancel - Función a ejecutar al cancelar (opcional)
+     */
+    confirmDelete: function(title, message, warningMessage = null, confirmText = 'Eliminar', onConfirm = null, onCancel = null) {
+        // Cerrar todos los modales abiertos antes de mostrar el nuevo
+        const openModals = document.querySelectorAll('.modal.show');
+        openModals.forEach(modal => {
+            const modalInstance = bootstrap.Modal.getInstance(modal);
+            if (modalInstance) {
+                modalInstance.hide();
+            }
+        });
+        
+        // Eliminar modal anterior si existe
+        const existingModal = document.getElementById('dynamicModal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+
+        // Mensaje de advertencia por defecto
+        const defaultWarning = 'Esta acción no se puede deshacer. Los usuarios asignados a este rol perderán sus permisos.';
+        const finalWarningMessage = warningMessage || defaultWarning;
+
+        // Crear el modal dinámicamente
+        const modalHTML = `
+        <div class="modal fade" id="dynamicModal" tabindex="-1" aria-labelledby="dynamicModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header bg-danger text-white border-0">
+                        <h5 class="modal-title fw-bold" id="dynamicModalLabel">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            ${title}
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center py-4">
+                        <p class="mb-3 fs-6">${message}</p>
+                        <div class="alert alert-warning border-0 py-2 px-3 d-inline-flex align-items-center">
+                            <i class="bi bi-exclamation-triangle-fill me-2 text-warning"></i>
+                            <small>${finalWarningMessage}</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer justify-content-center border-0 pt-0 pb-4">
+                        <button type="button" class="btn btn-secondary btn-sm px-4 me-3" data-bs-dismiss="modal" id="btnCancelar">
+                            <i class="bi bi-x-circle me-1"></i>Cancelar
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm px-4" id="btnAceptar">
+                            <i class="bi bi-trash me-1"></i>${confirmText}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        `;
+
+        // Añadir el modal al body
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+        // Obtener referencia al modal
+        var modalElement = document.getElementById('dynamicModal');
+        var modal = new bootstrap.Modal(modalElement, {backdrop: 'static', keyboard: false});
+
+        // Eventos para los botones
+        const btnAceptar = document.getElementById('btnAceptar');
+        const btnCancelar = document.getElementById('btnCancelar');
+
+        if (btnAceptar && onConfirm && typeof onConfirm === 'function') {
+            btnAceptar.addEventListener('click', () => {
+                modal.hide();
+                onConfirm();
+            });
+        }
+
+        if (btnCancelar && onCancel && typeof onCancel === 'function') {
+            btnCancelar.addEventListener('click', () => {
+                modal.hide();
+                onCancel();
+            });
+        }
+
+        // Limpiar el modal cuando se cierre
+        modalElement.addEventListener('hidden.bs.modal', () => {
+            modalElement.remove();
+        });
+
+        // Manejar foco para evitar warnings de aria-hidden - MEJORADO
+        modalElement.addEventListener('hide.bs.modal', function() {
+            console.log('🔒 Modal de eliminación cerrándose, manejando foco...');
+            const focusedElement = modalElement.querySelector(':focus');
+            if (focusedElement) {
+                focusedElement.blur();
+                console.log('🎯 Foco removido del elemento dentro del modal de eliminación');
+            }
+        });
+
+        // Manejar foco al cerrar completamente el modal
+        modalElement.addEventListener('hidden.bs.modal', function() {
+            console.log('🔒 Modal de eliminación cerrado completamente, limpiando foco...');
+            // Asegurar que no hay elementos con foco problemático
+            if (document.activeElement && document.activeElement !== document.body) {
+                document.activeElement.blur();
+                console.log('🎯 Foco removido del elemento activo después de cerrar modal de eliminación');
+            }
+            // Enfocar el body para evitar conflictos
+            document.body.focus();
+        });
+
+        // Mostrar el modal
+        modal.show();
+
+        return modal;
+    },
+
+    /**
+     * Muestra un modal de confirmación personalizable
+     * @param {string} title - Título del modal
+     * @param {string} message - Mensaje principal
+     * @param {string} confirmText - Texto del botón de confirmación
+     * @param {string} cancelText - Texto del botón de cancelar (por defecto "Cancelar")
+     * @param {string} type - Tipo de modal (warning, info, etc.)
+     * @param {Function} onConfirm - Función a ejecutar al confirmar
+     * @param {Function} onCancel - Función a ejecutar al cancelar (opcional)
+     */
+    customConfirm: function(title, message, confirmText = 'Aceptar', cancelText = 'Cancelar', type = 'warning', onConfirm = null, onCancel = null) {
+        // Cerrar todos los modales abiertos antes de mostrar el nuevo
+        const openModals = document.querySelectorAll('.modal.show');
+        openModals.forEach(modal => {
+            const modalInstance = bootstrap.Modal.getInstance(modal);
+            if (modalInstance) {
+                modalInstance.hide();
+            }
+        });
+        
+        // Eliminar modal anterior si existe
+        const existingModal = document.getElementById('dynamicModal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+
+        // Determinar colores según el tipo
+        const headerClass = this._getHeaderClass(type);
+        const buttonClass = type === 'warning' ? 'btn-warning' : `btn-${headerClass}`;
+        const icon = type === 'warning' ? 'bi-exclamation-triangle-fill' : 'bi-question-circle-fill';
+
+        // Crear el modal dinámicamente
+        const modalHTML = `
+        <div class="modal fade" id="dynamicModal" tabindex="-1" aria-labelledby="dynamicModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header bg-${headerClass} text-white border-0">
+                        <h5 class="modal-title fw-bold" id="dynamicModalLabel">
+                            <i class="${icon} me-2"></i>
+                            ${title}
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center py-4">
+                        <p class="mb-3 fs-6">${message}</p>
+                    </div>
+                    <div class="modal-footer justify-content-center border-0 pt-0 pb-4">
+                        <button type="button" class="btn btn-secondary px-4 me-3" data-bs-dismiss="modal" id="btnCancelar">
+                            ${cancelText}
+                        </button>
+                        <button type="button" class="btn ${buttonClass} px-4" id="btnAceptar">
+                            ${confirmText}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        `;
+
+        // Añadir el modal al body
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+        // Obtener referencia al modal
+        var modalElement = document.getElementById('dynamicModal');
+        var modal = new bootstrap.Modal(modalElement, {backdrop: 'static', keyboard: false});
+
+        // Eventos para los botones
+        const btnAceptar = document.getElementById('btnAceptar');
+        const btnCancelar = document.getElementById('btnCancelar');
+
+        if (btnAceptar && onConfirm && typeof onConfirm === 'function') {
+            btnAceptar.addEventListener('click', () => {
+                modal.hide();
+                onConfirm();
+            });
+        }
+
+        if (btnCancelar && onCancel && typeof onCancel === 'function') {
+            btnCancelar.addEventListener('click', () => {
+                modal.hide();
+                onCancel();
+            });
+        }
+
+        // Limpiar el modal cuando se cierre
+        modalElement.addEventListener('hidden.bs.modal', () => {
+            modalElement.remove();
+        });
+
+        // Manejar foco para evitar warnings de aria-hidden - MEJORADO
+        modalElement.addEventListener('hide.bs.modal', function() {
+            console.log('🔒 Modal de confirmación avanzado cerrándose, manejando foco...');
+            const focusedElement = modalElement.querySelector(':focus');
+            if (focusedElement) {
+                focusedElement.blur();
+                console.log('🎯 Foco removido del elemento dentro del modal de confirmación avanzado');
+            }
+        });
+
+        // Manejar foco al cerrar completamente el modal
+        modalElement.addEventListener('hidden.bs.modal', function() {
+            console.log('🔒 Modal de confirmación avanzado cerrado completamente, limpiando foco...');
+            // Asegurar que no hay elementos con foco problemático
+            if (document.activeElement && document.activeElement !== document.body) {
+                document.activeElement.blur();
+                console.log('🎯 Foco removido del elemento activo después de cerrar modal de confirmación avanzado');
+            }
+            // Enfocar el body para evitar conflictos
+            document.body.focus();
+        });
+
+        // Mostrar el modal
+        modal.show();
+
+        return modal;
+    },
+
+    /**
      * Obtiene la clase CSS para el encabezado según el tipo de modal
      * @private
      * @param {string} type - Tipo de modal
@@ -139,3 +533,104 @@ const ModalHandler = {
         }
     }
 };
+
+/**
+ * Helper para realizar fetch calls con manejo de errores estandarizado
+ * @param {string} url - URL del endpoint
+ * @param {object} options - Opciones del fetch (method, body, headers, etc.)
+ * @returns {Promise} - Promise que resuelve con la respuesta JSON
+ */
+window.standardFetch = function(url, options = {}) {
+    // Configuración por defecto
+    const defaultOptions = {
+        credentials: 'include',
+        ...options
+    };
+
+    return fetch(url, defaultOptions)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .catch(error => {
+            console.error('Fetch error:', error);
+            
+            // Re-lanzar el error con información adicional
+            if (error.message.includes('JSON')) {
+                throw new Error('Error en la respuesta del servidor');
+            } else if (error.message.includes('HTTP error')) {
+                throw new Error('Error de conexión: ' + error.message);
+            } else {
+                throw error;
+            }
+        });
+};
+
+/**
+     * Función global para formatear fechas
+     * @param {string} fecha - Fecha en formato string
+     * @returns {string} Fecha formateada en DD/MM/YYYY HH:MM
+     */
+    window.formatearFecha = function(fecha) {
+        if (!fecha) return 'No disponible';
+        
+        const fechaObj = new Date(fecha);
+        if (isNaN(fechaObj.getTime())) return 'Fecha inválida';
+        
+        const dia = fechaObj.getDate().toString().padStart(2, '0');
+        const mes = (fechaObj.getMonth() + 1).toString().padStart(2, '0');
+        const año = fechaObj.getFullYear();
+        const horas = fechaObj.getHours().toString().padStart(2, '0');
+        const minutos = fechaObj.getMinutes().toString().padStart(2, '0');
+        
+        return `${dia}/${mes}/${año} ${horas}:${minutos}`;
+    };
+
+    /**
+     * Función global para limpiar errores de validación en formularios
+     * Elimina las clases 'is-invalid' y limpia los mensajes de error
+     */
+    window.limpiarErrores = function() {
+        const invalidFields = document.querySelectorAll('.is-invalid');
+        invalidFields.forEach(field => {
+            field.classList.remove('is-invalid');
+        });
+        
+        const errorDivs = document.querySelectorAll('.invalid-feedback');
+        errorDivs.forEach(div => {
+            div.textContent = '';
+        });
+    };
+
+    /**
+     * Función global para validar formato de email
+     * @param {string} email - Email a validar
+     * @returns {boolean} True si el email es válido, false en caso contrario
+     */
+    window.validarEmail = function(email) {
+        const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return regex.test(email);
+    };
+
+    /**
+     * Función global para mostrar errores en campos específicos
+     * @param {string} campoId - ID del campo donde mostrar el error
+     * @param {string} mensaje - Mensaje de error a mostrar
+     */
+    window.mostrarErrorCampo = function(campoId, mensaje) {
+        const campo = document.getElementById(campoId);
+        if (campo) {
+            campo.classList.add('is-invalid');
+            
+            // Buscar o crear div de error
+            let errorDiv = campo.parentNode.querySelector('.invalid-feedback');
+            if (!errorDiv) {
+                errorDiv = document.createElement('div');
+                errorDiv.className = 'invalid-feedback';
+                campo.parentNode.appendChild(errorDiv);
+            }
+            errorDiv.textContent = mensaje;
+        }
+    };
