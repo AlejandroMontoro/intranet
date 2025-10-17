@@ -126,7 +126,7 @@ define('BASE_URL', $base_url);
 // =====================
 define('DB_HOST', env('DB_HOST', 'localhost'));
 define('DB_USER', env('DB_USER', 'root'));
-define('DB_PASS', env('DB_PASS', ''));
+define('DB_PASS', env('DB_PASS', 'root'));
 define('DB_NAME', env('DB_NAME', 'core_db'));
 define('DB_CHARSET', env('DB_CHARSET', 'utf8mb4'));
 

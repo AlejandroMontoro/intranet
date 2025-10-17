@@ -176,4 +176,3 @@ $systemConfig = getSystemConfig();
 window.BASE_URL = '<?php echo BASE_URL; ?>';
 </script>
 <script src="<?php echo BASE_URL; ?>assets/js/configuracionSistema.js"></script>
-<!-- Script para modales de información -->

@@ -113,6 +113,28 @@ class MenuModel
                 ];
             }
             
+            // Validar que el menú padre existe si se especifica
+            if (!empty($data['menu_padre_id'])) {
+                $menuPadre = $this->getMenuById($data['menu_padre_id']);
+                if (!$menuPadre) {
+                    return [
+                        'success' => false,
+                        'message' => 'El menú padre especificado no existe',
+                        'code' => 'PARENT_NOT_FOUND'
+                    ];
+                }
+            }
+            
+            // Validar que el orden no esté duplicado en el mismo nivel
+            if (!$this->validarOrdenUnico($data['orden'], $data['menu_padre_id'] ?? null)) {
+                $nivelTexto = empty($data['menu_padre_id']) ? 'menús principales' : 'submenús del mismo menú padre';
+                return [
+                    'success' => false,
+                    'message' => "Ya existe un menú con el orden {$data['orden']} en el nivel de {$nivelTexto}",
+                    'code' => 'DUPLICATE_ORDER'
+                ];
+            }
+            
             $sql = "INSERT INTO menus (nombre_menu, icono, orden, menu_padre_id, es_submenu, data_url, estatus) VALUES (?, ?, ?, ?, ?, ?, 'A')";
             $stmt = mysqli_prepare($this->conn, $sql);
             
@@ -219,6 +241,27 @@ class MenuModel
                 }
             }
             
+            // Validar anti-ciclos si se está cambiando el menú padre
+            if (!empty($data['menu_padre_id'])) {
+                if (!$this->validarAntiCiclos($id, $data['menu_padre_id'])) {
+                    return [
+                        'success' => false,
+                        'message' => 'No se puede asignar este menú padre porque crearía una referencia circular en la jerarquía',
+                        'code' => 'CIRCULAR_REFERENCE'
+                    ];
+                }
+            }
+            
+            // Validar que el orden no esté duplicado en el mismo nivel (excluyendo el menú actual)
+            if (!$this->validarOrdenUnico($data['orden'], $data['menu_padre_id'] ?? null, $id)) {
+                $nivelTexto = empty($data['menu_padre_id']) ? 'menús principales' : 'submenús del mismo menú padre';
+                return [
+                    'success' => false,
+                    'message' => "Ya existe un menú con el orden {$data['orden']} en el nivel de {$nivelTexto}",
+                    'code' => 'DUPLICATE_ORDER'
+                ];
+            }
+            
             $sql = "UPDATE menus SET nombre_menu = ?, icono = ?, orden = ?, menu_padre_id = ?, es_submenu = ?, data_url = ? WHERE id = ? AND estatus = 'A'";
             $stmt = mysqli_prepare($this->conn, $sql);
             
@@ -286,43 +329,85 @@ class MenuModel
     /**
      * Elimina un menú (soft delete)
      * @param int $id ID del menú
-     * @return bool True si la eliminación fue exitosa
-     * @throws Exception Si hay error en la eliminación
+     * @return array Resultado con success, message y code
      */
     public function deleteMenu($id) 
     {
-        if (!is_numeric($id) || $id <= 0) {
-            throw new Exception('ID de menú inválido');
-        }
-        
-        // Verificar que el menú existe
-        if (!$this->getMenuById($id)) {
-            throw new Exception('El menú no existe');
-        }
-        
-        // Verificar si tiene submenús
-        if ($this->hasSubmenus($id)) {
-            throw new Exception('No se puede eliminar un menú que tiene submenús');
-        }
-        
-        $stmt = mysqli_prepare($this->conn, "UPDATE menus SET estatus = 'B' WHERE id = ?");
-        
-        if (!$stmt) {
-            throw new Exception("Error en preparación: " . $this->conn->error);
-        }
+        try {
+            if (!is_numeric($id) || $id <= 0) {
+                return [
+                    'success' => false,
+                    'message' => 'ID de menú inválido',
+                    'code' => 'INVALID_ID'
+                ];
+            }
+            
+            // Verificar que el menú existe
+            $menu = $this->getMenuById($id);
+            if (!$menu) {
+                return [
+                    'success' => false,
+                    'message' => 'El menú no existe',
+                    'code' => 'NOT_FOUND'
+                ];
+            }
+            
+            // Verificar si tiene submenús
+            if ($this->hasSubmenus($id)) {
+                return [
+                    'success' => false,
+                    'message' => "No se puede eliminar el menú '{$menu['nombre_menu']}' porque tiene submenús asociados. Elimine primero los submenús.",
+                    'code' => 'HAS_CHILDREN'
+                ];
+            }
+            
+            $stmt = mysqli_prepare($this->conn, "UPDATE menus SET estatus = 'B' WHERE id = ?");
+            
+            if (!$stmt) {
+                return [
+                    'success' => false,
+                    'message' => 'Error en la preparación de la consulta',
+                    'code' => 'DB_ERROR'
+                ];
+            }
 
-        mysqli_stmt_bind_param($stmt, "i", $id);
+            mysqli_stmt_bind_param($stmt, "i", $id);
 
-        if (!mysqli_stmt_execute($stmt)) {
-            $error = mysqli_stmt_error($stmt);
+            if (!mysqli_stmt_execute($stmt)) {
+                $error = mysqli_stmt_error($stmt);
+                mysqli_stmt_close($stmt);
+                return [
+                    'success' => false,
+                    'message' => 'Error al eliminar el menú: ' . $error,
+                    'code' => 'DB_ERROR'
+                ];
+            }
+            
+            $affected = mysqli_stmt_affected_rows($stmt);
             mysqli_stmt_close($stmt);
-            throw new Exception("Error al eliminar menú: " . $error);
+            
+            if ($affected > 0) {
+                return [
+                    'success' => true,
+                    'message' => "Menú '{$menu['nombre_menu']}' eliminado correctamente",
+                    'code' => 'SUCCESS'
+                ];
+            } else {
+                return [
+                    'success' => false,
+                    'message' => 'No se pudo eliminar el menú',
+                    'code' => 'NO_CHANGES'
+                ];
+            }
+            
+        } catch (Exception $e) {
+            error_log("Error al eliminar menú: " . $e->getMessage());
+            return [
+                'success' => false,
+                'message' => 'Error interno del servidor',
+                'code' => 'EXCEPTION'
+            ];
         }
-        
-        $affected = mysqli_stmt_affected_rows($stmt);
-        mysqli_stmt_close($stmt);
-        
-        return $affected > 0;
     }
     
     /**
@@ -394,7 +479,7 @@ class MenuModel
      * @param int $excluirId ID del menú a excluir (para actualizaciones)
      * @return bool True si existe, false si no
      */
-    private function existeNombreMenu($nombre, $excluirId = null) 
+    public function existeNombreMenu($nombre, $excluirId = null) 
     {
         try {
             $sql = "SELECT COUNT(*) as count FROM menus WHERE nombre_menu = ? AND estatus = 'A'";
@@ -427,6 +512,129 @@ class MenuModel
         } catch (Exception $e) {
             error_log("Error al verificar nombre de menú: " . $e->getMessage());
             return false;
+        }
+    }
+    
+    /**
+     * Valida que no se cree un ciclo en la jerarquía de menús
+     * @param int $menuId ID del menú que se está editando
+     * @param int $menuPadreId ID del menú padre propuesto
+     * @return bool true si es válido (no hay ciclo), false si hay ciclo
+     */
+    private function validarAntiCiclos($menuId, $menuPadreId) 
+    {
+        try {
+            // Si no hay menú padre, no puede haber ciclo
+            if (empty($menuPadreId)) {
+                return true;
+            }
+            
+            // Si el menú padre es el mismo menú, es un ciclo directo
+            if ($menuId == $menuPadreId) {
+                return false;
+            }
+            
+            // Verificar si el menú padre propuesto es descendiente del menú actual
+            return !$this->esDescendiente($menuId, $menuPadreId);
+            
+        } catch (Exception $e) {
+            error_log("Error al validar anti-ciclos: " . $e->getMessage());
+            return false;
+        }
+    }
+    
+    /**
+     * Verifica si un menú es descendiente de otro (recursivamente)
+     * @param int $menuAncestro ID del menú ancestro
+     * @param int $menuDescendiente ID del menú que se verifica si es descendiente
+     * @return bool true si es descendiente, false si no
+     */
+    private function esDescendiente($menuAncestro, $menuDescendiente) 
+    {
+        try {
+            // Obtener el menú padre del posible descendiente
+            $sql = "SELECT menu_padre_id FROM menus WHERE id = ? AND estatus = 'A'";
+            $stmt = mysqli_prepare($this->conn, $sql);
+            
+            if (!$stmt) {
+                error_log("Error al preparar consulta esDescendiente: " . $this->conn->error);
+                return false;
+            }
+            
+            mysqli_stmt_bind_param($stmt, "i", $menuDescendiente);
+            mysqli_stmt_execute($stmt);
+            $result = mysqli_stmt_get_result($stmt);
+            $row = mysqli_fetch_assoc($result);
+            mysqli_stmt_close($stmt);
+            
+            // Si no tiene padre, no es descendiente
+            if (!$row || empty($row['menu_padre_id'])) {
+                return false;
+            }
+            
+            $padreActual = $row['menu_padre_id'];
+            
+            // Si el padre actual es el ancestro buscado, es descendiente
+            if ($padreActual == $menuAncestro) {
+                return true;
+            }
+            
+            // Verificar recursivamente hacia arriba en la jerarquía
+            return $this->esDescendiente($menuAncestro, $padreActual);
+            
+        } catch (Exception $e) {
+            error_log("Error al verificar descendiente: " . $e->getMessage());
+            return false;
+        }
+    }
+    
+    /**
+     * Valida que el orden sea único en el mismo nivel jerárquico
+     * @param int $orden Orden a validar
+     * @param int $menuPadreId ID del menú padre (null para menús principales)
+     * @param int $excluirId ID del menú a excluir (para actualizaciones)
+     * @return bool true si el orden es válido, false si está duplicado
+     */
+    public function validarOrdenUnico($orden, $menuPadreId = null, $excluirId = null) 
+    {
+        try {
+            $sql = "SELECT COUNT(*) as count FROM menus WHERE orden = ? AND estatus = 'A'";
+            $params = [$orden];
+            $types = "i";
+            
+            // Agregar condición para el mismo nivel jerárquico
+            if ($menuPadreId === null) {
+                $sql .= " AND (menu_padre_id IS NULL OR menu_padre_id = 0)";
+            } else {
+                $sql .= " AND menu_padre_id = ?";
+                $params[] = $menuPadreId;
+                $types .= "i";
+            }
+            
+            // Excluir el menú actual en caso de actualización
+            if ($excluirId !== null) {
+                $sql .= " AND id != ?";
+                $params[] = $excluirId;
+                $types .= "i";
+            }
+            
+            $stmt = mysqli_prepare($this->conn, $sql);
+            if (!$stmt) {
+                error_log("Error preparando consulta de orden único: " . $this->conn->error);
+                return true; // En caso de error, permitir la operación
+            }
+            
+            mysqli_stmt_bind_param($stmt, $types, ...$params);
+            mysqli_stmt_execute($stmt);
+            $result = mysqli_stmt_get_result($stmt);
+            $row = mysqli_fetch_assoc($result);
+            mysqli_stmt_close($stmt);
+            
+            return $row['count'] == 0;
+            
+        } catch (Exception $e) {
+            error_log("Error al validar orden único: " . $e->getMessage());
+            return true; // En caso de error, permitir la operación
         }
     }
     

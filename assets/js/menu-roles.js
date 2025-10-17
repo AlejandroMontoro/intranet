@@ -29,17 +29,19 @@ if (document.readyState === 'loading') {
 }
 
 function cargarDatos() {
-    cargarEstadisticas();
-    cargarAsignaciones();
-    cargarRoles();
-    cargarMenus();
+    return Promise.all([
+        cargarEstadisticas(),
+        cargarAsignaciones(),
+        cargarRoles(),
+        cargarMenus()
+    ]);
 }
 
 function cargarEstadisticas() {
     const formData = new FormData();
     formData.append('accion', 'stats');
 
-    fetch(getControllerPath(), {
+    return fetch(getControllerPath(), {
         method: 'POST',
         body: formData,
         credentials: 'include'
@@ -70,7 +72,7 @@ function cargarAsignaciones() {
     const formData = new FormData();
     formData.append('accion', 'list');
 
-    fetch(getControllerPath(), {
+    return fetch(getControllerPath(), {
         method: 'POST',
         body: formData,
         credentials: 'include'
@@ -86,6 +88,7 @@ function cargarAsignaciones() {
                     <tr>
                         <th class="text-center">Rol</th>
                         <th class="text-center">Menú</th>
+                        <th class="text-center">Tipo</th>
                         <th class="text-center">Fecha Asignación</th>
                         <th class="text-center">Acciones</th>
                     </tr>
@@ -95,6 +98,11 @@ function cargarAsignaciones() {
                         <tr>
                             <td>${assignment.rol_nombre}</td>
                             <td>${assignment.menu_nombre}</td>
+                            <td class="text-center">
+                                <span class="badge ${assignment.nivel === 'Principal' ? 'bg-primary' : 'bg-secondary'} rounded-pill">
+                                    ${assignment.nivel === 'Principal' ? 'Principal' : 'Submenú'}
+                                </span>
+                            </td>
                             <td class="text-center">${formatearFecha(assignment.fecha_registro)}</td>
                             <td class="text-center no-sort">
                                 <i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" onclick="eliminarAsignacion(${assignment.rol_id}, ${assignment.menu_id})" title="Eliminar"></i>
@@ -121,7 +129,7 @@ function cargarRoles() {
     const formData = new FormData();
     formData.append('accion', 'roles');
 
-    fetch(getControllerPath(), {
+    return fetch(getControllerPath(), {
         method: 'POST',
         body: formData,
         credentials: 'include'
@@ -161,7 +169,7 @@ function cargarMenus() {
     const formData = new FormData();
     formData.append('accion', 'menus');
 
-    fetch(getControllerPath(), {
+    return fetch(getControllerPath(), {
         method: 'POST',
         body: formData,
         credentials: 'include'
@@ -184,73 +192,115 @@ function llenarSelectMenus() {
     if (selectMenu) {
         selectMenu.innerHTML = '<option value="">Seleccionar menú...</option>';
         allMenus.forEach(menu => {
-            selectMenu.innerHTML += `<option value="${menu.id}">${menu.nombre_menu}</option>`;
+            const option = document.createElement('option');
+            option.value = menu.id;
+            option.textContent = menu.nombre_display || menu.nombre_menu;
+            option.setAttribute('data-tipo', menu.tipo_menu);
+            option.setAttribute('data-nombre-original', menu.nombre_menu);
+            
+            // Aplicar estilos específicos según el tipo
+            if (menu.tipo_menu === 'submenu') {
+                option.style.paddingLeft = '25px';
+                option.style.fontStyle = 'italic';
+                option.style.color = '#6c757d';
+            } else {
+                option.style.fontWeight = '500';
+                option.style.color = '#212529';
+            }
+            
+            selectMenu.appendChild(option);
         });
     }
     if (filtroMenu) {
         const currentValue = filtroMenu.value;
         filtroMenu.innerHTML = '<option value="">Todos los menús</option>';
         allMenus.forEach(menu => {
-            filtroMenu.innerHTML += `<option value="${menu.id}">${menu.nombre_menu}</option>`;
+            // Usar nombre_display que incluye la jerarquía visual
+            const nombreDisplay = menu.nombre_display || menu.nombre_menu;
+            filtroMenu.innerHTML += `<option value="${menu.id}">${nombreDisplay}</option>`;
         });
         filtroMenu.value = currentValue;
     }
 }
 
 function abrirModalAsignacion() {
+    // Limpiar formulario inmediatamente
     const modal = document.getElementById('modalAsignacion');
-    if (modal) {
-        // Restablecer completamente el formulario
-        const form = document.getElementById('formAsignacion');
-        if (form) {
-            form.reset();
-        }
-        
-        // Ocultar vista previa
-        const vistaPrevia = document.getElementById('vistaPrevia');
-        if (vistaPrevia) {
-            vistaPrevia.classList.add('d-none');
-        }
-        
-        // Limpiar cualquier mensaje de error previo
-        const alertas = modal.querySelectorAll('.alert');
-        alertas.forEach(alerta => alerta.remove());
-        
-        // Crear instancia del modal con backdrop estático
-        const bsModal = new bootstrap.Modal(modal, {
-            backdrop: 'static',
-            keyboard: false
-        });
-        
-        // Gestión de foco para modales estáticos
-        modal.addEventListener('hide.bs.modal', function(e) {
-            const activeElement = document.activeElement;
-            if (activeElement && modal.contains(activeElement)) {
-                activeElement.blur();
-            }
-        });
-        
-        modal.addEventListener('hidden.bs.modal', function() {
-            const activeElement = document.activeElement;
-            if (activeElement && modal.contains(activeElement)) {
-                activeElement.blur();
-            }
-        });
-        
-        bsModal.show();
+    if (!modal) return;
+    
+    // Limpiar formulario
+    document.getElementById('selectRol').value = '';
+    document.getElementById('selectMenu').value = '';
+    
+    // Ocultar vista previa
+    const vistaPrevia = document.getElementById('vistaPrevia');
+    if (vistaPrevia) {
+        vistaPrevia.classList.add('d-none');
+        vistaPrevia.classList.remove('show');
     }
+    
+    // Resetear botón de envío
+    const submitBtn = document.querySelector('#formAsignacion button[type="submit"]');
+    if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="bi bi-save me-1"></i>Guardar Asignación';
+    }
+    
+    // Limpiar cualquier mensaje de error previo
+    const alertas = modal.querySelectorAll('.alert');
+    alertas.forEach(alerta => alerta.remove());
+    
+    // Crear instancia del modal
+    const bsModal = new bootstrap.Modal(modal, {
+        backdrop: 'static',
+        keyboard: false
+    });
+    
+    // Mostrar modal
+    bsModal.show();
+    
+    // Cargar datos después de mostrar el modal
+    cargarDatos().catch(error => {
+        console.error('Error al cargar datos:', error);
+    });
+    
+    // Enfocar el primer select después de que se muestre el modal
+    modal.addEventListener('shown.bs.modal', function() {
+        document.getElementById('selectRol').focus();
+    }, { once: true });
 }
 
-function actualizarVistaPrevia(select) {
-    const rolSelect = document.getElementById('selectRol');
-    const menuSelect = document.getElementById('selectMenu');
+function actualizarVistaPrevia() {
+    const selectRol = document.getElementById('selectRol');
+    const selectMenu = document.getElementById('selectMenu');
     const vistaPrevia = document.getElementById('vistaPrevia');
     const previewText = document.getElementById('previewText');
-    if (rolSelect.value && menuSelect.value) {
-        const rolNombre = rolSelect.options[rolSelect.selectedIndex].text;
-        const menuNombre = menuSelect.options[menuSelect.selectedIndex].text;
-        previewText.textContent = `Se asignará el menú "${menuNombre}" al rol "${rolNombre}"`;
-        vistaPrevia.classList.remove('d-none');
+    
+    // Verificar que los elementos existan
+    if (!selectRol || !selectMenu || !vistaPrevia || !previewText) {
+        return;
+    }
+    
+    if (selectRol.value && selectMenu.value) {
+        const rolNombre = selectRol.options[selectRol.selectedIndex].text;
+        const menuId = selectMenu.value;
+        
+        // Buscar el menú en el array allMenus
+        const menuSeleccionado = allMenus.find(menu => menu.menu_id == menuId);
+        
+        if (menuSeleccionado) {
+            const tipoMenu = menuSeleccionado.tipo_menu;
+            const nombreMenu = menuSeleccionado.nombre_menu;
+            
+            let textoTipo = tipoMenu === 'submenu' ? 'submenú' : 'menú principal';
+            
+            previewText.innerHTML = `
+                <strong>Rol:</strong> ${rolNombre}<br>
+                <strong>Asignar ${textoTipo}:</strong> ${nombreMenu}
+            `;
+            
+            vistaPrevia.classList.remove('d-none');
+        }
     } else {
         vistaPrevia.classList.add('d-none');
     }
@@ -284,11 +334,37 @@ function actualizarVistaPrevia(select) {
 
 function guardarAsignacion(e) {
     e.preventDefault();
+    
+    const rolSelect = document.getElementById('selectRol');
+    const menuSelect = document.getElementById('selectMenu');
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    
+    // Validación adicional
+    if (!rolSelect.value || !menuSelect.value) {
+        if (typeof ModalHandler !== 'undefined') {
+            ModalHandler.warning('Por favor, selecciona tanto un rol como un menú');
+        }
+        return;
+    }
+    
+    // Obtener información para el mensaje de confirmación
+    const rolNombre = rolSelect.options[rolSelect.selectedIndex].text;
+    const menuSeleccionado = allMenus.find(menu => menu.id == menuSelect.value);
+    const menuNombre = menuSeleccionado ? menuSeleccionado.nombre_menu : menuSelect.options[menuSelect.selectedIndex].text;
+    const tipoMenu = menuSeleccionado ? (menuSeleccionado.tipo_menu === 'submenu' ? 'submenú' : 'menú principal') : 'menú';
+    
+    // Deshabilitar botón durante el proceso
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Guardando...';
+    }
+    
     const data = {
         accion: 'assign',
-        rol_id: document.getElementById('selectRol').value,
-        menu_id: document.getElementById('selectMenu').value
+        rol_id: rolSelect.value,
+        menu_id: menuSelect.value
     };
+    
     fetch(getControllerPath(), {
         method: 'POST',
         body: JSON.stringify(data),
@@ -299,6 +375,12 @@ function guardarAsignacion(e) {
     })
     .then(res => res.json())
     .then(response => {
+        // Restaurar botón
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-save me-1"></i>Guardar Asignación';
+        }
+        
         // Siempre cerrar el modal primero
         const modal = bootstrap.Modal.getInstance(document.getElementById('modalAsignacion'));
         if (modal) {
@@ -307,12 +389,12 @@ function guardarAsignacion(e) {
         
         if (response.success) {
             cargarDatos();
-            // Mostrar mensaje de éxito usando ModalHandler
+            // Mostrar mensaje de éxito detallado
             if (typeof ModalHandler !== 'undefined') {
-                ModalHandler.success('Asignación guardada correctamente');
+                ModalHandler.success(`Se asignó correctamente el ${tipoMenu} "${menuNombre}" al rol "${rolNombre}"`);
             }
         } else {
-            // Mostrar mensaje de error usando ModalHandler de forma independiente
+            // Mostrar mensaje de error específico
             if (typeof ModalHandler !== 'undefined') {
                 ModalHandler.error(response.message || 'Error al guardar la asignación');
             }
@@ -320,14 +402,22 @@ function guardarAsignacion(e) {
     })
     .catch(error => {
         console.error('Error al guardar asignación:', error);
+        
+        // Restaurar botón
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-save me-1"></i>Guardar Asignación';
+        }
+        
         // Cerrar el modal en caso de error
         const modal = bootstrap.Modal.getInstance(document.getElementById('modalAsignacion'));
         if (modal) {
             modal.hide();
         }
+        
         // Mostrar mensaje de error usando ModalHandler
         if (typeof ModalHandler !== 'undefined') {
-            ModalHandler.error('Error al guardar la asignación');
+            ModalHandler.error('Error de conexión al guardar la asignación');
         }
     });
 }

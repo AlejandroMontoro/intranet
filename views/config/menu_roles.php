@@ -3,6 +3,28 @@ require_once '../../config/config.php';
 checkMaintenanceMode();
 ?>
 
+<style>
+    .menu-select option[data-tipo="submenu"] {
+        padding-left: 20px;
+        font-style: italic;
+        color: #6c757d;
+    }
+    
+    .menu-select option[data-tipo="menu"] {
+        font-weight: bold;
+        color: #212529;
+    }
+    
+    #vistaPrevia {
+        animation: fadeIn 0.3s ease-in;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
 <!-- menu_roles.php -->
 <div class="container-fluid mt-4">
     <div class="page-header">
@@ -51,30 +73,35 @@ checkMaintenanceMode();
 </div>
 
 <!-- Modal para nueva asignación -->
-<div class="modal fade" id="modalAsignacion" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modalAsignacion" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalAsignacionTitle" aria-hidden="true">
     <div class="modal-dialog">
-        <div class="modal-content">
+        <div class="modal-content" id="modalContent">
             <div class="modal-header">
-                <h5 class="modal-title">Nueva Asignación de Menú</h5>
+                <h5 class="modal-title">Nueva Asignación</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form id="formAsignacion" onsubmit="guardarAsignacion(event)">
                 <div class="modal-body">
+                    <div id="alertAsignacion" class="alert d-none" role="alert"></div>
+                    
                     <div class="mb-3">
                         <label for="selectRol" class="form-label">Rol</label>
                         <select class="form-select" id="selectRol" name="rol_id" required onchange="actualizarVistaPrevia(this)">
                             <option value="">Seleccionar rol...</option>
                         </select>
                     </div>
+                    
                     <div class="mb-3">
                         <label for="selectMenu" class="form-label">Menú</label>
-                        <select class="form-select" id="selectMenu" name="menu_id" required onchange="actualizarVistaPrevia(this)">
+                        <select class="form-select menu-select" id="selectMenu" name="menu_id" required onchange="actualizarVistaPrevia(this)">
                             <option value="">Seleccionar menú...</option>
                         </select>
+                        <div class="form-text">Los submenús se muestran con "└─" precedidos del menú padre</div>
                     </div>
+                    
                     <div id="vistaPrevia" class="alert alert-info d-none">
                         <h6>Vista previa de la asignación:</h6>
-                        <p id="previewText"></p>
+                        <p id="previewText" class="mb-0"></p>
                     </div>
                 </div>
                 <div class="modal-footer">

@@ -1,0 +1,489 @@
+/* Dashboard Nuevo Diseño - Basado en imagen */
+
+/* Contenedor principal del dashboard */
+.dashboard-new {
+    padding: 10px;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    background: #f8f9fa;
+    max-height: 100vh;
+    overflow: hidden;
+}
+
+/* Override para el contenedor principal */
+body .main-content {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+}
+
+body .main-content .container-fluid {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+}
+
+/* Tarjetas de comunicados en la parte superior */
+.comunicados-header {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 8px;
+    margin-bottom: 15px;
+    background: #f8f9fa;
+}
+
+.comunicado-card {
+    background: white;
+    color: #333;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease;
+}
+
+.comunicado-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+.comunicado-card:last-child {
+    border-right: none;
+}
+
+/* Colores específicos para cada tipo de comunicado */
+.comunicado-card:nth-child(1) .comunicado-icon { background: #2e69f8; }
+.comunicado-card:nth-child(2) .comunicado-icon { background: #1e88e5; }
+.comunicado-card:nth-child(3) .comunicado-icon { background: #26a69a; }
+.comunicado-card:nth-child(4) .comunicado-icon { background: #ab47bc; }
+.comunicado-card:nth-child(5) .comunicado-icon { background: #66bb6a; }
+.comunicado-card:nth-child(6) .comunicado-icon { background: #29b6f6; }
+
+.comunicado-icon {
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: bold;
+    color: white;
+    flex-shrink: 0;
+}
+
+.comunicado-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.comunicado-title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #333;
+}
+
+.comunicado-subtitle {
+    margin: 2px 0 0 0;
+    font-size: 11px;
+    opacity: 0.7;
+    line-height: 1.2;
+    color: #666;
+}
+
+/* Layout Principal */
+.dashboard-main-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 15px;
+    margin-top: 10px;
+    max-height: calc(100vh - 180px);
+    overflow: hidden;
+}
+
+.left-column {
+    background: white;
+    padding: 12px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow-y: auto;
+    max-height: 100%;
+}
+
+.right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    max-height: 100%;
+}
+
+/* Sección de Actualización */
+.actualizacion-section {
+    background: white;
+    border-radius: 10px;
+    padding: 0;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.actualizacion-header {
+    background: #e74c3c;
+    color: white;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: bold;
+    margin: 0;
+    border-radius: 10px 10px 0 0;
+}
+
+.programa-referidos {
+    padding: 15px;
+}
+
+.referidos-title {
+    color: #2e69f8;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.referidos-content {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.referidos-bases {
+    background: #fff5f5;
+    border: 2px solid #fed7d7;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.referidos-bases h3 {
+    color: #e53e3e;
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+
+.base-item {
+    background: white;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    border-left: 4px solid #e53e3e;
+    font-size: 13px;
+}
+
+.no-limite {
+    background: #e8f5e8;
+    color: #2d5a2d;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+    border: 2px solid #c6f6c6;
+    font-size: 14px;
+}
+
+/* Calendario Laboral */
+.calendario-section {
+    background: #f8f9fa;
+    color: #333;
+    padding: 12px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    border: 1px solid #e9ecef;
+    max-width: 100%;
+    width: 100%;
+}
+
+.calendario-header {
+    margin-bottom: 8px;
+}
+
+.calendario-title {
+    color: #2c3e50;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 0 2px 0;
+    text-align: center;
+}
+
+.calendario-fecha {
+    color: #666;
+    font-size: 11px;
+    margin: 0;
+    opacity: 0.7;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.calendario-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    margin-bottom: 8px;
+    width: 100%;
+}
+
+.calendario-dia {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 3px;
+    padding: 3px;
+    text-align: center;
+    font-size: 10px;
+    color: #495057;
+    min-height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+}
+
+/* Leyenda del calendario */
+.calendario-leyenda {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.leyenda-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9px;
+    color: #6c757d;
+}
+
+.leyenda-color {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+/* Accesos Rápidos */
+.accesos-section {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    margin-bottom: 15px;
+    width: 100%;
+}
+
+.accesos-title {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    color: #2c3e50;
+}
+
+.accesos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+}
+
+.acceso-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    border-radius: 6px;
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    text-decoration: none;
+    color: #495057;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    min-height: 60px;
+    width: 100%;
+}
+
+.acceso-item:hover {
+    background: #e3f2fd;
+    border-color: #2196f3;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(33, 150, 243, 0.15);
+    text-decoration: none;
+    color: #1976d2;
+}
+
+.acceso-icon {
+    width: 22px;
+    height: 22px;
+    margin-bottom: 6px;
+    color: #e74c3c;
+}
+
+.acceso-text {
+    font-size: 11px;
+    text-align: center;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+/* Guía de Navegación */
+.navegacion-section {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    width: 100%;
+}
+
+.navegacion-title {
+    color: #2c3e50;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.navegacion-content {
+    text-align: center;
+}
+
+.navegacion-content img {
+    max-width: 200px;
+    margin-bottom: 20px;
+}
+
+.contacto-info {
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+.contacto-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    color: #495057;
+    line-height: 1.3;
+}
+
+.contacto-item i {
+    color: #e74c3c;
+    font-size: 14px;
+    width: 16px;
+    height: 16px;
+    text-align: center;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .dashboard-new {
+        padding: 8px;
+        max-height: 100vh;
+    }
+    
+    .comunicados-header {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+    
+    .comunicado-card {
+        padding: 6px;
+    }
+    
+    .comunicado-numero {
+        font-size: 16px;
+    }
+    
+    .comunicado-title {
+        font-size: 10px;
+    }
+    
+    .comunicado-subtitle {
+        font-size: 8px;
+    }
+    
+    .dashboard-main-layout {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-top: 8px;
+        max-height: calc(100vh - 160px);
+    }
+    
+    .left-column, .right-column {
+        padding: 10px;
+        max-height: none;
+        overflow: visible;
+    }
+    
+    .actualizacion-header {
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+    
+    .programa-referidos {
+        padding: 10px;
+    }
+    
+    .referidos-title {
+        font-size: 14px;
+    }
+    
+    .accesos-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+    }
+    
+    .acceso-item {
+        padding: 6px;
+    }
+    
+    .acceso-icon {
+        width: 18px;
+        height: 18px;
+    }
+    
+    .acceso-text {
+        font-size: 9px;
+    }
+    
+    .calendario-section {
+        padding: 10px;
+    }
+    
+    .calendario-grid {
+        gap: 1px;
+    }
+    
+    .calendario-dia {
+        font-size: 9px;
+        min-height: 22px;
+    }
+    
+    .leyenda-item {
+        font-size: 9px;
+    }
+}
+
+@media (max-width: 480px) {
+    .comunicados-header {
+        grid-template-columns: 1fr;
+    }
+    
+    .accesos-grid {
+        grid-template-columns: 1fr;
+    }
+}

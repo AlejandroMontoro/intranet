@@ -44,18 +44,36 @@ class RolMenuModel
     public function getAllMenus()
     {
         try {
-            $sql = "SELECT id, nombre_menu, url, icono, menu_padre_id, orden, estatus 
-                    FROM menus 
-                    WHERE estatus = 'A' 
-                    ORDER BY menu_padre_id, orden, nombre_menu";
+            $sql = "SELECT 
+                        m.id, 
+                        m.nombre_menu, 
+                        m.url, 
+                        m.icono, 
+                        m.menu_padre_id, 
+                        m.orden, 
+                        m.estatus,
+                        CASE 
+                            WHEN m.menu_padre_id IS NULL THEN m.nombre_menu
+                            ELSE CONCAT('└─ ', m.nombre_menu, ' (', p.nombre_menu, ')')
+                        END as nombre_display,
+                        CASE 
+                            WHEN m.menu_padre_id IS NULL THEN 'Principal'
+                            ELSE 'Submenú'
+                        END as tipo_menu
+                    FROM menus m
+                    LEFT JOIN menus p ON m.menu_padre_id = p.id
+                    WHERE m.estatus = 'A' 
+                    ORDER BY 
+                        COALESCE(m.menu_padre_id, m.id), 
+                        CASE WHEN m.menu_padre_id IS NULL THEN 0 ELSE 1 END,
+                        m.orden, 
+                        m.nombre_menu";
             
             $stmt = $this->conn->prepare($sql);
             $stmt->execute();
             $result = $stmt->get_result();
-            $menus = $result->fetch_all(MYSQLI_ASSOC);
             
-            // Organizar menús jerárquicamente
-            return $this->buildMenuHierarchy($menus);
+            return $result->fetch_all(MYSQLI_ASSOC);
         } catch (Exception $e) {
             error_log("Error al obtener menús: " . $e->getMessage());
             return [];

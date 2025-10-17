@@ -64,6 +64,7 @@ foreach ($menus as $menu) {
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/libs/bootstrap-icons/bootstrap-icons.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/variables.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/dashboard.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/dashboard-temp.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/modals.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/avatar-fallback.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/form-switches.css">

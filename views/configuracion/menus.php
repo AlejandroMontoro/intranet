@@ -49,11 +49,11 @@ checkMaintenanceMode();
                     <div id="alertMenu" class="alert d-none" role="alert"></div>
                     <div class="mb-3">
                         <label for="nombreMenu" class="form-label">Nombre del Menú</label>
-                        <input type="text" class="form-control" id="nombreMenu" name="nombre" required maxlength="50">
+                        <input type="text" class="form-control" id="nombreMenu" name="nombre" required maxlength="50" oninput="actualizarVistaPreviaMenu()">
                     </div>
                     <div class="mb-3">
                         <label for="tipoMenu" class="form-label">Tipo</label>
-                        <select class="form-select" id="tipoMenu" name="tipo" required>
+                        <select class="form-select" id="tipoMenu" name="tipo" required onchange="actualizarVistaPreviaMenu()">
                             <option value="">Seleccionar tipo...</option>
                             <option value="principal">Principal</option>
                             <option value="submenu">Submenú</option>
@@ -61,24 +61,24 @@ checkMaintenanceMode();
                     </div>
                     <div class="mb-3" id="grupoPadreMenu">
                         <label for="menuPadre" class="form-label">Menú Padre</label>
-                        <select class="form-select" id="menuPadre" name="menu_padre_id">
+                        <select class="form-select" id="menuPadre" name="menu_padre_id" onchange="actualizarVistaPreviaMenu()">
                             <option value="">Sin menú padre</option>
                         </select>
                     </div>
                     <div class="mb-3">
                         <label for="ordenMenu" class="form-label">Orden <span class="text-danger">*</span></label>
-                        <input type="number" class="form-control" id="ordenMenu" name="orden" min="1" max="999" value="1" required>
+                        <input type="number" class="form-control" id="ordenMenu" name="orden" min="1" max="999" value="1" required oninput="actualizarVistaPreviaMenu()">
                         <div class="invalid-feedback">El orden es obligatorio (entre 1 y 999)</div>
                     </div>
                     <div class="mb-3">
                         <label for="urlMenu" class="form-label">URL</label>
-                        <input type="text" class="form-control" id="urlMenu" name="url" placeholder="Ej: views/usuarios/index.php" maxlength="255">
+                        <input type="text" class="form-control" id="urlMenu" name="url" placeholder="Ej: views/usuarios/index.php" maxlength="255" oninput="actualizarVistaPreviaMenu()">
                         <div class="invalid-feedback">La URL no puede exceder 255 caracteres</div>
                     </div>
                     <div class="mb-3">
                         <label for="iconoMenu" class="form-label">Icono</label>
                         <div class="input-group">
-                            <input type="text" class="form-control" id="iconoMenu" name="icono" placeholder="Ej: bi bi-house" maxlength="50">
+                            <input type="text" class="form-control" id="iconoMenu" name="icono" placeholder="Ej: bi bi-house" maxlength="50" oninput="actualizarVistaPreviaMenu()">
                             <button type="button" class="btn btn-outline-secondary" onclick="mostrarSelectorIconos()">
                                 <i class="bi bi-grid-3x3-gap"></i> Seleccionar
                             </button>
@@ -98,9 +98,32 @@ checkMaintenanceMode();
                             </div>
                         </div>
                     </div>
-                    <div id="vistaPreviaMenu" class="alert alert-info d-none">
-                        <h6>Vista previa:</h6>
-                        <p id="previewMenuText"></p>
+                    <div id="vistaPreviaMenu" class="d-none">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white py-2">
+                                <h6 class="mb-0"><i class="bi bi-eye me-2"></i>Vista previa</h6>
+                            </div>
+                            <div class="card-body p-3">
+                                <div class="bg-light border rounded p-3" style="background-color: #f8f9fa !important;">
+                                    <small class="text-muted d-block mb-2">Cómo se verá en el menú lateral:</small>
+                                    <div id="menuPreviewContainer" style="background: #343a40; border-radius: 8px; padding: 12px;">
+                                        <div id="menuPreviewItem" class="nav-link text-white d-flex align-items-center" style="padding: 8px 12px; border-radius: 6px; background: rgba(255,255,255,0.1);">
+                                            <i id="previewIcon" class="bi bi-circle me-2" style="font-size: 16px;"></i>
+                                            <span id="previewText" style="font-size: 14px;">Nombre del menú</span>
+                                            <span id="previewSubmenuIndicator" class="ms-auto d-none">
+                                                <i class="bi bi-chevron-down" style="font-size: 12px;"></i>
+                                            </span>
+                                        </div>
+                                        <div id="previewSubmenuContainer" class="d-none mt-2 ms-3">
+                                            <div class="text-white-50" style="font-size: 12px; padding: 4px 12px;">
+                                                <i class="bi bi-arrow-return-right me-2"></i>
+                                                <span>Submenú de: <span id="previewParentName">Menú padre</span></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
