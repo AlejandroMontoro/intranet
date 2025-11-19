@@ -49,7 +49,7 @@ class EmailService {
      * Configura PHP para usar SMTP a través de sendmail
      */
     private function configurarSMTP() {
-        // Debug: mostrar configuración actual
+
         error_log("[SMTP DEBUG] Configurando SMTP...");
         error_log("[SMTP DEBUG] Host: " . $this->config['host']);
         error_log("[SMTP DEBUG] Username: " . $this->config['username']);

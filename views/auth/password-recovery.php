@@ -1,5 +1,6 @@
 <?php
-require_once '../../config/config.php';
+// Carga de configuración con ruta estable basada en __DIR__
+require_once __DIR__ . '/../../config/config.php';
 $systemConfig = getSystemConfig();
 
 // Verificar modo mantenimiento
@@ -25,12 +26,13 @@ checkMaintenanceMode();
     <link rel="stylesheet" href="../../assets/css/variables.css">
     <link rel="stylesheet" href="../../assets/css/auth.css">
     <link rel="stylesheet" href="../../assets/css/modals.css">
+    <link rel="stylesheet" href="../../assets/css/ui-utilities.css">
 </head>
 
 <body>
     <div class="recovery-container">
         <div class="recovery-header">
-            <img src="../../assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_sistema.png'; ?>" alt="<?php echo $systemConfig['nombre_sistema'] ?? 'Sistema'; ?> Logo" style="max-width: 120px; height: auto;">
+            <img class="max-w-120 h-auto" src="../../assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_sistema.png'; ?>" alt="<?php echo $systemConfig['nombre_sistema'] ?? 'Sistema'; ?> Logo">
             <h2>Recuperar Contraseña</h2>
             <p>Ingresa tu número de usuario registrado</p>
         </div>

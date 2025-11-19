@@ -1,12 +1,6 @@
 <?php 
-// Usar ruta absoluta para evitar problemas de contexto
-$config_path = dirname(dirname(__DIR__)) . '/config/config.php';
-if (file_exists($config_path)) {
-    require_once $config_path;
-} else {
-    // Fallback para diferentes contextos
-    require_once __DIR__ . '/../../config/config.php';
-}
+// Carga de configuración con ruta estable basada en __DIR__
+require_once __DIR__ . '/../../config/config.php';
 $systemConfig = getSystemConfig();
 ?>
 

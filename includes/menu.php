@@ -6,7 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/../config/config.php';
 $systemConfig = getSystemConfig();
 require_once __DIR__ . '/../models/MenuModel.php';
-require_once 'avatar-helper.php';
+require_once __DIR__ . '/avatar-render.php';
 
 // Verificar modo mantenimiento
 checkMaintenanceMode();
@@ -64,10 +64,11 @@ foreach ($menus as $menu) {
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/libs/bootstrap-icons/bootstrap-icons.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/variables.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/dashboard.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/dashboard-temp.css">
+
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/modals.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/avatar-fallback.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/form-switches.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/ui-utilities.css">
 
 </head>
 
@@ -131,7 +132,7 @@ foreach ($menus as $menu) {
                 <div class="d-flex justify-content-center align-items-center flex-grow-1">
                     <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? APP_LOGO); ?>" 
                          alt="<?php echo $systemConfig['nombre_sistema'] ?? 'SES Nómina'; ?>" 
-                         style="max-height: 50px; max-width: 200px; width: auto; height: auto; object-fit: contain;">
+                         class="max-h-50 max-w-200 h-auto obj-contain">
                 </div>
 
                 <div class="ms-auto d-flex align-items-center">

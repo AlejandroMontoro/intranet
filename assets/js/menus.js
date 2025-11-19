@@ -1017,9 +1017,7 @@ function generarFilasJerarquicas(menusJerarquicos) {
                 </td>
                 <td class="text-center">
                     <span class="d-inline-flex align-items-center">
-                        <span class="rounded-circle me-2" 
-                              style="width: 10px; height: 10px; background-color: ${menu.estatus === 'A' ? '#28a745' : '#dc3545'};" 
-                              title="${menu.estatus === 'A' ? 'Activo' : 'Inactivo'}"></span>
+                        <span class="status-dot ${menu.estatus === 'A' ? 'status-dot--active' : 'status-dot--inactive'} me-2" title="${menu.estatus === 'A' ? 'Activo' : 'Inactivo'}"></span>
                         <small class="text-muted">${menu.estatus === 'A' ? 'Activo' : 'Inactivo'}</small>
                     </span>
                 </td>

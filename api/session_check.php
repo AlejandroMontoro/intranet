@@ -18,6 +18,9 @@ header('Pragma: no-cache');
 header('Expires: 0');
 
 try {
+    // Cargar configuración del sistema (timeout, modo mantenimiento, etc.)
+    $systemConfig = getSystemConfig();
+
     // Verificar que el usuario esté autenticado
     if (!isAuthenticated()) {
         http_response_code(401);
@@ -26,18 +29,18 @@ try {
             'authenticated' => false,
             'message' => 'Usuario no autenticado',
             'code' => 'NOT_AUTHENTICATED',
-            'redirect' => 'views/auth/login.php'
+            'redirect' => BASE_URL . 'views/auth/login.php'
         ]);
         exit();
     }
 
-    // Verificar timeout de sesión
+    // Verificar timeout de sesión de forma consistente
     if (isset($_SESSION['last_activity'])) {
-        $systemConfig = getSystemConfig();
-        $sessionTimeout = ($systemConfig['session_timeout_minutos'] ?? 30) * 60;
-        $inactive_time = time() - $_SESSION['last_activity'];
+        $sessionTimeoutMinutes = $systemConfig['session_timeout_minutos'] ?? SESSION_TIMEOUT_DEFAULT; // minutos
+        $sessionTimeoutSeconds = intval($sessionTimeoutMinutes) * 60; // a segundos
+        $inactiveTime = time() - $_SESSION['last_activity'];
         
-        if ($inactive_time >= $sessionTimeout) {
+        if ($inactiveTime >= $sessionTimeoutSeconds) {
             // Sesión expirada
             session_unset();
             session_destroy();
@@ -49,21 +52,21 @@ try {
                 'expired' => true,
                 'message' => 'Sesión expirada',
                 'code' => 'SESSION_EXPIRED',
-                'redirect' => 'views/auth/login.php?expired=1'
+                'redirect' => BASE_URL . 'views/auth/login.php?expired=1'
             ]);
             exit();
         }
     }
 
-    // Obtener información de la sesión
-    $userData = getCurrentUser();
+    // Obtener información del usuario desde cache/BD
+    $userData = getUsuario();
     $timeRemaining = null;
     
     if (isset($_SESSION['last_activity'])) {
-        $systemConfig = getSystemConfig();
-        $sessionTimeout = ($systemConfig['session_timeout_minutos'] ?? 30) * 60;
-        $inactive_time = time() - $_SESSION['last_activity'];
-        $timeRemaining = $sessionTimeout - $inactive_time;
+        $sessionTimeoutMinutes = $systemConfig['session_timeout_minutos'] ?? SESSION_TIMEOUT_DEFAULT;
+        $sessionTimeoutSeconds = intval($sessionTimeoutMinutes) * 60;
+        $inactiveTime = time() - $_SESSION['last_activity'];
+        $timeRemaining = max(0, $sessionTimeoutSeconds - $inactiveTime);
     }
 
     // Respuesta exitosa
@@ -72,10 +75,10 @@ try {
         'status' => 'success',
         'authenticated' => true,
         'user_id' => $_SESSION['user_id'] ?? null,
-        'username' => $userData['usuario'] ?? null,
+        'username' => $_SESSION['usuario'] ?? null,
         'last_activity' => $_SESSION['last_activity'] ?? null,
         'time_remaining' => $timeRemaining,
-        'session_timeout_minutes' => ($systemConfig['session_timeout_minutos'] ?? 30),
+        'session_timeout_minutes' => $systemConfig['session_timeout_minutos'] ?? SESSION_TIMEOUT_DEFAULT,
         'timestamp' => time()
     ]);
 

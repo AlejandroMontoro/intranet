@@ -457,7 +457,7 @@ class UsuarioController extends BaseController {
      * Generar iniciales del nombre completo
      */
     private function getInitials($name) {
-        require_once __DIR__ . '/../includes/avatar-helper.php';
+        require_once __DIR__ . '/../includes/avatar-render.php';
         return getInitials($name);
     }
     

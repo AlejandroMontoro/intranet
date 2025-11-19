@@ -1,7 +1,11 @@
 <?php
 // Esta vista se carga dentro del contenedor principal menu.php
+// Configuración del sistema (rutas basadas en __DIR__)
 require_once __DIR__ . '/../../config/config.php';
+// Utilidades de avatar: colores e iniciales
 require_once __DIR__ . '/../../helpers/avatar-helper.php';
+// Render HTML de avatares locales
+require_once __DIR__ . '/../../includes/avatar-render.php';
 
 // Verificar modo mantenimiento
 checkMaintenanceMode();
@@ -68,7 +72,7 @@ if (!$userData) {
                                             <label for="email" class="form-label small">
                                                 Correo Electrónico 
                                                 <span class="text-primary">
-                                                    <i class="bi bi-pencil-square" style="font-size: 0.7em;"></i>
+                                                    <i class="bi bi-pencil-square icon-12"></i>
                                                     <small>Editable</small>
                                                 </span>
                                             </label>
@@ -192,7 +196,7 @@ if (!$userData) {
                                     if (isset($userData['nombres']) && isset($userData['apellidos'])) {
                                         $iniciales = strtoupper(substr($userData['nombres'], 0, 1) . substr($userData['apellidos'], 0, 1));
                                     }
-                                    echo '<div class="avatar-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto" style="width: 80px; height: 80px; border-radius: 50%; font-size: 1.8rem; font-weight: bold;">' . $iniciales . '</div>';
+                                    echo '<div class="avatar-circle-large bg-primary text-white d-flex align-items-center justify-content-center mx-auto">' . $iniciales . '</div>';
                                 }
                                 ?>
                             </div>

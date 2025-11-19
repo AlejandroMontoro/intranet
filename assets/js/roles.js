@@ -57,31 +57,36 @@ function inicializarTablaRoles() {
             // Crear indicador de estado visual con puntos de colores
             let estadoIndicador = '';
             let estadoTexto = '';
-            let estadoColor = '';
+            let estadoDotClass = '';
+            let estadoTextClass = '';
             
             // Sistema de estatus con códigos: A (Activo-verde), D (Desactivado-naranja), B (Baja-rojo)
             switch(rol.estatus) {
                 case 'A':
-                    estadoColor = '#28a745'; // Verde
+                    estadoDotClass = 'status-dot--active';
+                    estadoTextClass = 'text-success';
                     estadoTexto = 'Activo';
                     break;
                 case 'D':
-                    estadoColor = '#fd7e14'; // Naranja
+                    estadoDotClass = 'status-dot--disabled';
+                    estadoTextClass = 'text-warning';
                     estadoTexto = 'Desactivado';
                     break;
                 case 'B':
-                    estadoColor = '#dc3545'; // Rojo
+                    estadoDotClass = 'status-dot--inactive';
+                    estadoTextClass = 'text-danger';
                     estadoTexto = 'Baja';
                     break;
                 default:
-                    estadoColor = '#6c757d'; // Gris
+                    estadoDotClass = 'status-dot--inactive';
+                    estadoTextClass = 'text-muted';
                     estadoTexto = 'Desconocido';
             }
             
             estadoIndicador = `
                 <div class="d-flex align-items-center">
-                    <span class="status-dot me-2" style="width: 10px; height: 10px; border-radius: 50%; background-color: ${estadoColor}; display: inline-block; box-shadow: 0 0 0 2px ${estadoColor}33;"></span>
-                    <span style="color: ${estadoColor}; font-weight: 600; font-size: 0.875rem;">${estadoTexto}</span>
+                    <span class="status-dot ${estadoDotClass}"></span>
+                    <span class="status-dot__label ${estadoTextClass} fw-semibold small">${estadoTexto}</span>
                 </div>
             `;
             
@@ -118,21 +123,19 @@ function inicializarTablaRoles() {
         if (tablaRolesDiv) {
             tablaRolesDiv.innerHTML = html;
             // Inicializar DataTable
-            if (typeof DataTable !== 'undefined') {
-                new DataTable('#tablaRolesTable', {
+            if (typeof initDataTable !== 'undefined') {
+                initDataTable('#tablaRolesTable', {
                     responsive: true,
                     dom: 'lfrtip',
                     pageLength: 10,
                     processing: true,
-                    language: {
-                        url: window.BASE_URL + 'assets/libs/datatables/i18n/es-ES.json',
-                        processing: '<div class="d-flex justify-content-center align-items-center"><div class="spinner-border text-primary me-2" role="status"><span class="visually-hidden">Cargando...</span></div>Cargando datos...</div>'
-                    },
                     columnDefs: [
                         { targets: -1, orderable: false, className: 'no-sort text-center' }
                     ],
                     order: [[0, 'desc']]
                 });
+            } else {
+                console.warn('initDataTable no está disponible');
             }
         }
     })
@@ -362,16 +365,16 @@ function cambiarEstadoRol(id, nuevoEstado) {
                     // Rol activo - verde
                     estadoIndicador = `
                         <div class="d-flex align-items-center">
-                            <span class="rounded-circle me-2" style="width: 8px; height: 8px; background-color: #28a745;"></span>
-                            <span style="color: #28a745; font-weight: 500;">Activo</span>
+                            <span class="status-dot status-dot--active"></span>
+                            <span class="status-dot__label text-success fw-semibold small">Activo</span>
                         </div>
                     `;
                 } else {
                     // Rol desactivado - naranja
                     estadoIndicador = `
                         <div class="d-flex align-items-center">
-                            <span class="rounded-circle me-2" style="width: 8px; height: 8px; background-color: #fd7e14;"></span>
-                            <span style="color: #fd7e14; font-weight: 500;">Desactivado</span>
+                            <span class="status-dot status-dot--disabled"></span>
+                            <span class="status-dot__label text-warning fw-semibold small">Desactivado</span>
                         </div>
                     `;
                 }

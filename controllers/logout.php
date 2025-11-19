@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once __DIR__ . '/../config/config.php';
 
 // Destruir todas las variables de sesión
 $_SESSION = array();
@@ -16,6 +17,6 @@ if (ini_get("session.use_cookies")) {
 // Finalmente, destruir la sesión
 session_destroy();
 
-// Redireccionar al login
-header("Location: /ses-nomina/views/auth/login.php");
+// Redireccionar al login usando BASE_URL
+header("Location: " . BASE_URL . "views/auth/login.php");
 exit();

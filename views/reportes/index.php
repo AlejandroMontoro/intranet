@@ -1,6 +1,7 @@
 <?php
 session_start();
-require_once '../../config/config.php';
+// Carga de configuración con ruta estable basada en __DIR__
+require_once __DIR__ . '/../../config/config.php';
 
 // Verificar modo mantenimiento
 checkMaintenanceMode();

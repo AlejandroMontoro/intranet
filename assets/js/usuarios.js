@@ -92,33 +92,38 @@ function inicializarTablaUsuarios() {
                 const fechaCreacion = usuario.fecha_creacion || 'No disponible';
                 
                 // Crear indicador de estado visual con puntos de colores
+                // Indicador de estado sin estilos inline
                 let estadoIndicador = '';
                 let estadoTexto = '';
-                let estadoColor = '';
+                let estadoDotClass = '';
+                let estadoTextClass = '';
                 
-                // Sistema de estatus con códigos: A (Activo-verde), D (Desactivado-naranja), B (Eliminado-rojo)
-                switch(usuario.estatus) {
+                switch (usuario.estatus) {
                     case 'A':
-                        estadoColor = '#28a745'; // Verde
+                        estadoDotClass = 'status-dot--active';
+                        estadoTextClass = 'text-success';
                         estadoTexto = 'Activo';
                         break;
                     case 'D':
-                        estadoColor = '#fd7e14'; // Naranja
+                        estadoDotClass = 'status-dot--disabled';
+                        estadoTextClass = 'text-warning';
                         estadoTexto = 'Desactivado';
                         break;
                     case 'B':
-                        estadoColor = '#dc3545'; // Rojo
+                        estadoDotClass = 'status-dot--inactive';
+                        estadoTextClass = 'text-danger';
                         estadoTexto = 'Eliminado';
                         break;
                     default:
-                        estadoColor = '#6c757d'; // Gris
+                        estadoDotClass = 'status-dot--inactive';
+                        estadoTextClass = 'text-muted';
                         estadoTexto = 'Desconocido';
                 }
                 
                 estadoIndicador = `
                     <div class="d-flex align-items-center">
-                        <span class="status-dot me-2" style="width: 10px; height: 10px; border-radius: 50%; background-color: ${estadoColor}; display: inline-block; box-shadow: 0 0 0 2px ${estadoColor}33;"></span>
-                        <span style="color: ${estadoColor}; font-weight: 600; font-size: 0.875rem;">${estadoTexto}</span>
+                        <span class="status-dot ${estadoDotClass}"></span>
+                        <span class="status-dot__label ${estadoTextClass} fw-semibold small">${estadoTexto}</span>
                     </div>
                 `;
                 

@@ -1,273 +1,124 @@
 # SES-Nómina
 
-Sistema de Gestión de Nóminas desarrollado en PHP vanilla con arquitectura MVC.
+Sistema web para gestión de nóminas, desarrollado en PHP (vanilla) con arquitectura MVC y componentes frontend sencillos.
 
 ## 📋 Descripción
+SES-Nómina ofrece administración de usuarios, menús, roles y módulos básicos de empresa y reportes. El proyecto prioriza buenas prácticas, seguridad y una estructura clara para mantenimiento.
 
-SES-Nómina es un sistema web robusto y seguro diseñado para la gestión integral de nóminas empresariales. Desarrollado con PHP puro siguiendo el patrón MVC (Modelo-Vista-Controlador), ofrece una solución completa para el manejo de empleados, cálculos de nómina y administración del sistema.
+## 🛠️ Tecnologías
+- Backend: PHP 7.3+
+- BD: MySQL/MariaDB
+- Frontend: HTML, CSS, JavaScript (vanilla), Bootstrap
+- Servidor: Apache (XAMPP) o servidor embebido de PHP
+- Arquitectura: MVC
 
-## 🚀 Características Principales
-
-### Funcionalidades Core
-- **Gestión de Empleados**: Registro, edición y administración de datos de empleados
-- **Cálculo de Nóminas**: Procesamiento automático de salarios, deducciones y bonificaciones
-- **Reportes**: Generación de reportes detallados de nóminas y empleados
-- **Gestión de Usuarios**: Sistema de autenticación y autorización
-- **Configuración del Sistema**: Panel de administración para configuraciones generales
-
-### Características de Seguridad
-- **Autenticación Segura**: Sistema de login con contraseñas hasheadas (Argon2ID)
-- **Variables de Entorno**: Configuración segura mediante archivos `.env`
-- **Headers de Seguridad**: Protección contra XSS, CSRF y otras vulnerabilidades
-- **Validación de Entrada**: Sanitización y validación de todos los datos de entrada
-- **Logging de Auditoría**: Registro de intentos de login y actividades del sistema
-- **Gestión de Sesiones**: Control de timeout y regeneración de IDs de sesión
-
-## 🛠️ Tecnologías Utilizadas
-
-- **Backend**: PHP 7.3+
-- **Base de Datos**: MySQL/MariaDB
-- **Frontend**: HTML5, CSS3, JavaScript (Vanilla)
-- **Servidor Web**: Apache (XAMPP)
-- **Arquitectura**: MVC (Modelo-Vista-Controlador)
-
-## 📁 Estructura del Proyecto
-
+## 📁 Estructura del Proyecto Actual
 ```
 ses-nomina/
-├── config/
-│   ├── config.php              # Configuración principal y funciones utilitarias
-│   └── .env                    # Variables de entorno (no incluido en Git)
-├── controllers/
-│   ├── AuthController.php      # Controlador de autenticación
-│   ├── RecoveryController.php  # Controlador de recuperación de contraseña
-│   ├── ConfiguracionSistemaController.php  # Controlador de configuración
-│   ├── GestionMenusController.php          # Controlador de gestión de menús
-│   └── logout.php              # Controlador de cierre de sesión
-├── models/
-│   ├── AuthModel.php           # Modelo de autenticación
-│   ├── MenuModel.php           # Modelo de menús
-│   └── ConfiguracionSistemaModel.php       # Modelo de configuración
-├── views/
-│   ├── auth/                   # Vistas de autenticación
-│   ├── admin/                  # Vistas de administración
-│   └── layouts/                # Plantillas y layouts
+├── api/
+│   └── session_check.php
 ├── assets/
-│   ├── css/                    # Hojas de estilo
-│   ├── js/                     # Scripts JavaScript
-│   └── img/                    # Imágenes y recursos
-├── includes/
-│   └── menu.php                # Menú principal del sistema
-├── logs/                       # Archivos de log (no incluido en Git)
-├── .gitignore                  # Archivos excluidos de Git
-└── README.md                   # Este archivo
+│   ├── css/                  # Estilos (auth, dashboard, datatables, modals, variables)
+│   ├── img/                  # Logos del sistema
+│   ├── js/                   # JS del frontend (menus, roles, usuarios, etc.)
+│   └── libs/                 # Librerías (bootstrap, datatables, jquery, etc.)
+├── config/
+│   └── config.php            # Configuración principal (env, rutas, BD)
+├── controllers/              # Controladores (Auth, Gestión de Menús, Roles, Usuarios)
+├── helpers/                  # Helpers (email, SMTP, avatar)
+├── includes/                 # Plantillas compartidas (header, footer, menú)
+├── migration_archive/        # Scripts y pruebas archivadas (históricos)
+├── models/                   # Modelos (Auth, Menú, Rol, Usuario, Configuración)
+├── views/                    # Vistas (auth, configuracion, usuarios, reportes, etc.)
+├── index.php                 # Entrada principal
+├── keep_alive.php            # Ping de sesión
+├── README.md                 # Este archivo
+├── UI_STANDARDS.md           # Guía de estilos UI
+├── COMMIT_STANDARDS.md       # Estándares de commits
+├── GIT_QUICK_GUIDE.md        # Guía rápida de Git
+└── .env.example              # Ejemplo de variables de entorno
 ```
 
-## ⚙️ Instalación y Configuración
+## ⚙️ Configuración y Variables de Entorno
+El sistema carga variables desde `.env` (mediante `config/config.php`). Valores relevantes:
 
-### Requisitos Previos
+- `DB_HOST` (default `localhost`)
+- `DB_USER` (default `root`)
+- `DB_PASS` (default `root`) → En XAMPP suele ser vacío `""`
+- `DB_NAME` (default `core_db`) → Recomendada: `ses_nomina`
+- `DB_CHARSET` (default `utf8mb4`)
+- `APP_ENV` (default `production`) → `development` en local
+- `APP_DEBUG` (default `false`)
+- `SESSION_TIMEOUT_DEFAULT` (default `30` minutos)
+- `BASE_URL_PATH` (default `/ses-core`) → Debe ser `/ses-nomina`
 
-- **XAMPP** (Apache + MySQL + PHP 7.3+)
-- **Git** (opcional, para clonar el repositorio)
-- **Navegador Web** moderno
+Ejemplo `.env` recomendado para local (Windows/XAMPP):
+```
+APP_ENV=development
+APP_DEBUG=true
+SESSION_TIMEOUT_DEFAULT=30
 
-### Pasos de Instalación
+DB_HOST=localhost
+DB_USER=root
+DB_PASS=
+DB_NAME=ses_nomina
+DB_CHARSET=utf8mb4
 
-1. **Clonar o descargar el proyecto**
-   ```bash
-   git clone [URL_DEL_REPOSITORIO]
-   cd ses-nomina
-   ```
+# IMPORTANTE: Coincidir con la carpeta bajo htdocs
+BASE_URL_PATH=/ses-nomina
+```
 
-2. **Configurar XAMPP**
-   - Instalar XAMPP desde [https://www.apachefriends.org/](https://www.apachefriends.org/)
-   - Iniciar Apache y MySQL desde el panel de control de XAMPP
-   - Colocar el proyecto en `C:\xampp\htdocs\ses-nomina\`
+## 🚀 Puesta en Marcha
+### Opción A: Apache (XAMPP)
+1. Copia el proyecto en `C:\xampp\htdocs\ses-nomina\`.
+2. Arranca Apache y MySQL desde el panel de XAMPP.
+3. Navega a `http://localhost/ses-nomina/`.
 
-3. **Configurar la Base de Datos**
-   - Acceder a phpMyAdmin: `http://localhost/phpmyadmin`
-   - Crear una nueva base de datos llamada `ses_nomina`
-   - Importar el archivo SQL de estructura (si está disponible)
+### Opción B: Servidor embebido de PHP
+- Servir htdocs como doc-root para respetar `BASE_URL_PATH=/ses-nomina`:
+  - PowerShell:
+    ````
+    C:\xampp\php\php.exe -S localhost:8010 -t C:\xampp\htdocs
+    ````
+  - Navega a: `http://localhost:8010/ses-nomina/`
 
-4. **Configurar Variables de Entorno**
-   - Copiar el archivo `.env.example` a `.env` (si existe)
-   - O crear un nuevo archivo `.env` en la carpeta `config/`:
-   ```env
-   # Configuración de Base de Datos
-   DB_HOST=localhost
-   DB_NAME=ses_nomina
-   DB_USER=root
-   DB_PASS=
-   
-   # Configuración de la Aplicación
-   APP_ENV=development
-   APP_DEBUG=true
-   APP_URL=http://localhost/ses-nomina
-   
-   # Configuración de Seguridad
-   SESSION_TIMEOUT=1800
-   HASH_ALGORITHM=PASSWORD_ARGON2ID
-   ```
+Nota: Si accedes a vistas protegidas sin sesión, verás `401 Unauthorized` en llamadas a controladores; inicia sesión en `views/auth/login.php`.
 
-5. **Configurar Permisos**
-   - Asegurar que la carpeta `logs/` tenga permisos de escritura
-   - Verificar permisos de la carpeta `assets/img/` para subida de archivos
+## 🧩 Módulos Clave
+- Autenticación: `views/auth/login.php`, `controllers/AuthController.php`
+- Gestión de Menús: `views/configuracion/menus.php`, `assets/js/menus.js`, `controllers/GestionMenusController.php`
+- Roles y Asignaciones: `views/usuarios/roles.php`, `assets/js/roles.js`, `controllers/RolController.php`
+- Usuarios: `views/usuarios/index.php`, `assets/js/usuarios.js`, `controllers/UsuarioController.php`
+- Configuración del Sistema: `views/configuracion/index.php`, `controllers/ConfiguracionSistemaController.php`
 
-6. **Acceder al Sistema**
-   - Abrir navegador y ir a: `http://localhost/ses-nomina`
-   - Usar las credenciales por defecto (configurar según la base de datos)
+## 🎨 UI y Estilos
+- Estilos principales en `assets/css/` (ej. `datatables-custom.css`).
+- Indicadores de estado unificados con clases `status-dot` (sin estilos inline).
+- Ver guía `UI_STANDARDS.md` para convenciones de UI.
 
-## 🔧 Configuración del Sistema
+## 🧹 Mantenimiento y Limpieza
+- Archivos de prueba se encuentran en `migration_archive/` y no deben ejecutarse en producción.
+- Se han retirado referencias y archivos no usados (ej. JS huérfanos) para mantener el proyecto liviano.
 
-### Variables de Entorno
+## 🔒 Buenas Prácticas
+- Validación y sanitización de entradas en controladores y modelos.
+- Uso de sentencias preparadas para SQL.
+- Manejo de sesión con timeout configurable.
+- Evitar estilos inline; preferir clases reutilizables.
 
-El sistema utiliza variables de entorno para configuraciones sensibles. Crear un archivo `.env` en la carpeta `config/` con las siguientes variables:
-
-| Variable | Descripción | Valor por Defecto |
-|----------|-------------|-------------------|
-| `DB_HOST` | Host de la base de datos | `localhost` |
-| `DB_NAME` | Nombre de la base de datos | `ses_nomina` |
-| `DB_USER` | Usuario de la base de datos | `root` |
-| `DB_PASS` | Contraseña de la base de datos | *(vacío)* |
-| `APP_ENV` | Entorno de la aplicación | `development` |
-| `APP_DEBUG` | Modo debug | `true` |
-| `SESSION_TIMEOUT` | Timeout de sesión (segundos) | `1800` |
-
-### Configuración de Seguridad
-
-El sistema incluye múltiples capas de seguridad:
-
-- **Headers de Seguridad**: Configurados automáticamente
-- **Validación de Entrada**: Todas las entradas son sanitizadas
-- **Contraseñas Seguras**: Hasheadas con Argon2ID
-- **Gestión de Sesiones**: Timeout automático y regeneración de IDs
-
-## 📚 Uso del Sistema
-
-### Autenticación
-
-1. **Login**: Acceder con usuario y contraseña
-2. **Recuperación**: Opción de recuperación de contraseña (en desarrollo)
-3. **Logout**: Cierre seguro de sesión
-
-### Panel de Administración
-
-- **Configuración del Sistema**: Personalización de parámetros generales
-- **Gestión de Menús**: Administración de la estructura de navegación
-- **Gestión de Usuarios**: Control de accesos y permisos
-
-### Funcionalidades Principales
-
-- **Dashboard**: Vista general del sistema
-- **Empleados**: Gestión completa de empleados
-- **Nóminas**: Procesamiento y cálculo de nóminas
-- **Reportes**: Generación de informes detallados
-
-## 🔒 Seguridad
-
-### Medidas Implementadas
-
-1. **Autenticación Robusta**
-   - Contraseñas hasheadas con Argon2ID
-   - Validación de fortaleza de contraseñas
-   - Logging de intentos de acceso
-
-2. **Protección de Datos**
-   - Variables de entorno para datos sensibles
-   - Sanitización de todas las entradas
-   - Prepared statements para consultas SQL
-
-3. **Headers de Seguridad**
-   - X-Frame-Options: DENY
-   - X-Content-Type-Options: nosniff
-   - X-XSS-Protection: 1; mode=block
-   - Referrer-Policy: strict-origin-when-cross-origin
-   - Content Security Policy básica
-
-4. **Gestión de Sesiones**
-   - Timeout automático
-   - Regeneración de IDs de sesión
-   - Destrucción segura de sesiones
-
-### Recomendaciones de Seguridad
-
-- Cambiar credenciales por defecto
-- Configurar HTTPS en producción
-- Realizar backups regulares
-- Mantener PHP y dependencias actualizadas
-- Revisar logs de seguridad regularmente
-
-## 🐛 Solución de Problemas
-
-### Problemas Comunes
-
-1. **Error de Conexión a Base de Datos**
-   - Verificar que MySQL esté ejecutándose
-   - Comprobar credenciales en `.env`
-   - Verificar que la base de datos existe
-
-2. **Problemas de Permisos**
-   - Verificar permisos de escritura en `logs/`
-   - Comprobar permisos de `assets/img/`
-
-3. **Errores de Sesión**
-   - Verificar configuración de PHP para sesiones
-   - Comprobar permisos de directorio temporal
-
-4. **Problemas de Carga de Archivos**
-   - Verificar configuración de `upload_max_filesize` en PHP
-   - Comprobar permisos de directorio de destino
-
-### Logs del Sistema
-
-Los logs se almacenan en la carpeta `logs/`:
-- `auth.log`: Intentos de autenticación
-- `error.log`: Errores del sistema (si está configurado)
+## 🐛 Troubleshooting
+- Ajusta `BASE_URL_PATH` si las rutas de assets no cargan.
+- Confirma que Apache serve `htdocs` (o usa el servidor embebido en `C:\xampp\htdocs`).
+- Para errores `401`, inicia sesión antes de probar vistas protegidas.
 
 ## 🤝 Contribución
-
-### Estándares de Código
-
-- Seguir la estructura MVC existente
-- Documentar todas las funciones y clases
-- Usar prepared statements para consultas SQL
-- Validar y sanitizar todas las entradas
-- Implementar manejo de errores apropiado
-
-### Proceso de Desarrollo
-
-1. Crear rama para nueva funcionalidad
-2. Implementar cambios siguiendo estándares
-3. Probar funcionalidad completamente
-4. Documentar cambios realizados
-5. Crear pull request con descripción detallada
+- Revisa `COMMIT_STANDARDS.md` y `GIT_QUICK_GUIDE.md`.
+- Sigue la arquitectura MVC y las guías de UI.
+- Documenta cambios en controladores/JS cuando corresponda.
 
 ## 📄 Licencia
-
-Este proyecto está bajo la licencia [ESPECIFICAR LICENCIA]. Ver el archivo `LICENSE` para más detalles.
+Proyecto interno. Define la licencia si se distribuye externamente.
 
 ## 📞 Soporte
-
-Para soporte técnico o consultas:
-- **Email**: [ESPECIFICAR EMAIL]
-- **Documentación**: Ver este README y comentarios en el código
-- **Issues**: Reportar problemas en el sistema de issues del repositorio
-
-## 🔄 Changelog
-
-### Versión Actual
-- ✅ Implementación de variables de entorno
-- ✅ Mejoras de seguridad (headers, autenticación)
-- ✅ Refactorización de controladores y modelos
-- ✅ Documentación completa del código
-- ✅ Sistema de logging de auditoría
-
-### Próximas Funcionalidades
-- 🔄 Sistema completo de recuperación de contraseñas
-- 🔄 Panel de reportes avanzados
-- 🔄 API REST para integraciones
-- 🔄 Notificaciones por email
-
----
-
-**Desarrollado con ❤️ para la gestión eficiente de nóminas empresariales**
+- Documentación: este README y archivos `.md` del repositorio.
+- Issues: gestiona incidencias en el sistema de seguimiento correspondiente.

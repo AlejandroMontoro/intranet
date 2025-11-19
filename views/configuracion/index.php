@@ -1,5 +1,6 @@
 <?php
-require_once '../../config/config.php';
+// Carga de configuración con ruta estable basada en __DIR__
+require_once __DIR__ . '/../../config/config.php';
 checkMaintenanceMode();
 $systemConfig = getSystemConfig();
 ?>
@@ -12,10 +13,10 @@ $systemConfig = getSystemConfig();
     </button>
 </div>
 
-<p class="text-muted mb-4">Personaliza los aspectos fundamentales del sistema como nombre, versión, logo y configuraciones de seguridad.</p>
+<p class="text-muted mb-3">Personaliza los aspectos fundamentales del sistema como nombre, versión, logo y configuraciones de seguridad.</p>
 
 <div class="card">
-    <div class="card-body">
+    <div class="card-body py-2">
         <form id="formConfiguracionSistema" enctype="multipart/form-data">
             <div class="row">
                 <!-- Primera columna -->
@@ -55,7 +56,7 @@ $systemConfig = getSystemConfig();
                         <div class="d-flex align-items-center">
                             <div class="me-3">
                                 <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? APP_LOGO); ?>" alt="Logo"
-                                    style="max-height: 60px; max-width: 120px; width: auto; height: auto; object-fit: contain;" id="preview-logo">
+                                    id="preview-logo" class="max-h-60 max-w-120 h-auto obj-contain">
                             </div>
                             <div class="flex-grow-1">
                                 <input type="file" class="form-control form-control-sm"
@@ -81,7 +82,7 @@ $systemConfig = getSystemConfig();
                                 <div class="form-text small">Al activar este modo, solo los administradores podrán acceder al sistema</div>
                                 
                                 <!-- Mensaje informativo para recordar guardar -->
-                                <div id="mensaje-recordatorio-mantenimiento" class="alert alert-info alert-dismissible fade mt-2 py-2" role="alert" style="display: none;">
+                                <div id="mensaje-recordatorio-mantenimiento" class="alert alert-info alert-dismissible fade mt-2 py-2 d-none" role="alert">
                                     <small><i class="bi bi-info-circle me-1"></i>
                                     <strong>Recordatorio:</strong> Modo mantenimiento activado. Haz clic en "Guardar configuración" para aplicar.</small>
                                     <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -127,7 +128,7 @@ $systemConfig = getSystemConfig();
                 </div>
             </div>
 
-            <div class="mt-3 pt-3 border-top text-end">
+            <div class="mt-2 pt-2 border-top text-end">
                 <button type="submit" class="btn btn-primary">
                     <i class="bi bi-check-circle me-1"></i>Guardar configuración
                 </button>

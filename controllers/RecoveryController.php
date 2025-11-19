@@ -6,8 +6,8 @@
 
 session_start();
 require_once __DIR__ . '/BaseController.php';
-require_once '../config/config.php';
-require_once '../models/AuthModel.php';
+require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../models/AuthModel.php';
 
 /**
  * Clase para manejar la recuperación de contraseñas
@@ -21,7 +21,7 @@ class RecoveryController extends BaseController
         parent::__construct(); // Inicializa la conexión a la base de datos
         $this->authModel = new AuthModel();
     }
-    
+
     /**
      * Procesa la solicitud de recuperación de contraseña
      */
@@ -32,7 +32,7 @@ class RecoveryController extends BaseController
             if ($this->isAjaxRequest()) {
                 $this->sendErrorResponse('Método no permitido', 405);
             } else {
-                header("Location: /ses-nomina/views/auth/password-recovery.php?error=1");
+                header("Location: " . BASE_URL . "views/auth/password-recovery.php?error=1");
                 exit();
             }
             return;
@@ -45,7 +45,7 @@ class RecoveryController extends BaseController
             if ($this->isAjaxRequest()) {
                 $this->sendErrorResponse('Número de usuario inválido o no proporcionado');
             } else {
-                header("Location: /ses-nomina/views/auth/password-recovery.php?error=1");
+                header("Location: " . BASE_URL . "views/auth/password-recovery.php?error=1");
                 exit();
             }
             return;
@@ -59,7 +59,7 @@ class RecoveryController extends BaseController
                 if ($this->isAjaxRequest()) {
                     $this->sendErrorResponse('Usuario no encontrado o inactivo');
                 } else {
-                    header("Location: /ses-nomina/views/auth/password-recovery.php?error=1");
+                    header("Location: " . BASE_URL . "views/auth/password-recovery.php?error=1");
                     exit();
                 }
                 return;
@@ -74,7 +74,7 @@ class RecoveryController extends BaseController
             if ($this->isAjaxRequest()) {
                 $this->sendSuccessResponse(null, 'Se han enviado las nuevas credenciales a tu correo electrónico.');
             } else {
-                header("Location: /ses-nomina/views/auth/password-recovery.php?sent=1");
+                header("Location: " . BASE_URL . "views/auth/password-recovery.php?sent=1");
                 exit();
             }
             
@@ -83,12 +83,12 @@ class RecoveryController extends BaseController
             if ($this->isAjaxRequest()) {
                 $this->sendErrorResponse('Error interno del servidor', 500);
             } else {
-                header("Location: /ses-nomina/views/auth/password-recovery.php?server_error=1");
+                header("Location: " . BASE_URL . "views/auth/password-recovery.php?server_error=1");
                 exit();
             }
         }
     }
-    
+
     /**
      * Procesa la recuperación de contraseña
      */
@@ -129,7 +129,7 @@ class RecoveryController extends BaseController
             return false;
         }
     }
-    
+
     /**
      * Actualiza la contraseña de un usuario en la base de datos
      */
@@ -157,7 +157,7 @@ class RecoveryController extends BaseController
             return false;
         }
     }
-    
+
     /**
      * Valida el número de usuario
      */
@@ -183,10 +183,6 @@ class RecoveryController extends BaseController
         
         return $usuarioId;
     }
-    
-
-    
-
 }
 
 // Procesar la petición

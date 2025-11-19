@@ -134,13 +134,12 @@ function manejarMensajeMantenimiento() {
     const mensajeRecordatorio = document.getElementById('mensaje-recordatorio-mantenimiento');
     
     if (checkboxMantenimiento && mensajeRecordatorio) {
-        // Solo mostrar el mensaje si el estado cambió del inicial
-        if (checkboxMantenimiento.checked !== estadoInicialMantenimiento) {
-            mensajeRecordatorio.style.display = 'block';
+        const cambioEstado = checkboxMantenimiento.checked !== estadoInicialMantenimiento;
+        if (cambioEstado) {
+            mensajeRecordatorio.classList.remove('d-none');
             mensajeRecordatorio.classList.add('show');
         } else {
-            // Si vuelve al estado inicial, ocultar mensaje
-            mensajeRecordatorio.style.display = 'none';
+            mensajeRecordatorio.classList.add('d-none');
             mensajeRecordatorio.classList.remove('show');
         }
     }
@@ -168,7 +167,7 @@ function inicializarEventosMantenimiento() {
         formConfiguracion.addEventListener('submit', function() {
             // Ocultar mensaje al enviar el formulario
             if (mensajeRecordatorio) {
-                mensajeRecordatorio.style.display = 'none';
+                mensajeRecordatorio.classList.add('d-none');
                 mensajeRecordatorio.classList.remove('show');
             }
         });

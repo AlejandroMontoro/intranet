@@ -1,5 +1,6 @@
 <?php
-require_once '../../config/config.php';
+// Carga de configuración con ruta estable basada en __DIR__
+require_once __DIR__ . '/../../config/config.php';
 checkMaintenanceMode();
 ?>
 
@@ -90,7 +91,7 @@ checkMaintenanceMode();
                         
                         <!-- Selector de iconos -->
                         <div id="selectorIconos" class="mt-3 d-none">
-                            <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                            <div class="border rounded p-3 max-h-300 overflow-y-auto">
                                 <h6 class="mb-3">Iconos comunes:</h6>
                                 <div class="row g-2" id="gridIconos">
                                     <!-- Los iconos se generan dinámicamente -->
@@ -104,22 +105,22 @@ checkMaintenanceMode();
                                 <h6 class="mb-0"><i class="bi bi-eye me-2"></i>Vista previa</h6>
                             </div>
                             <div class="card-body p-3">
-                                <div class="bg-light border rounded p-3" style="background-color: #f8f9fa !important;">
+                                <div class="bg-light border rounded p-3">
                                     <small class="text-muted d-block mb-2">Cómo se verá en el menú lateral:</small>
-                                    <div id="menuPreviewContainer" style="background: #343a40; border-radius: 8px; padding: 12px;">
-                                        <div id="menuPreviewItem" class="nav-link text-white d-flex align-items-center" style="padding: 8px 12px; border-radius: 6px; background: rgba(255,255,255,0.1);">
-                                            <i id="previewIcon" class="bi bi-circle me-2" style="font-size: 16px;"></i>
-                                            <span id="previewText" style="font-size: 14px;">Nombre del menú</span>
+                                    <div id="menuPreviewContainer" class="menu-preview-container">
+                                        <div id="menuPreviewItem" class="menu-preview-item nav-link text-white d-flex align-items-center">
+                                            <i id="previewIcon" class="bi bi-circle me-2 icon-16"></i>
+                                            <span id="previewText" class="font-14">Nombre del menú</span>
                                             <span id="previewSubmenuIndicator" class="ms-auto d-none">
-                                                <i class="bi bi-chevron-down" style="font-size: 12px;"></i>
+                                                <i class="bi bi-chevron-down icon-12"></i>
                                             </span>
-                                        </div>
-                                        <div id="previewSubmenuContainer" class="d-none mt-2 ms-3">
-                                            <div class="text-white-50" style="font-size: 12px; padding: 4px 12px;">
-                                                <i class="bi bi-arrow-return-right me-2"></i>
-                                                <span>Submenú de: <span id="previewParentName">Menú padre</span></span>
-                                            </div>
-                                        </div>
+                                         </div>
+                                         <div id="previewSubmenuContainer" class="d-none mt-2 ms-3">
+                                            <div class="text-white-50 font-12 py-4 px-12">
+                                                 <i class="bi bi-arrow-return-right me-2"></i>
+                                                 <span>Submenú de: <span id="previewParentName">Menú padre</span></span>
+                                             </div>
+                                         </div>
                                     </div>
                                 </div>
                             </div>

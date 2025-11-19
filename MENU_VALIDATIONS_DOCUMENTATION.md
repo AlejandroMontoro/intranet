@@ -159,7 +159,7 @@ Elimine primero los submenús."
 
 ## 🧪 Pruebas Implementadas
 
-**Archivo:** `test_menu_validations.php`
+**Archivo:** `migration_archive/test_menu_validations.php`
 
 ### Pruebas Incluidas:
 
@@ -254,7 +254,7 @@ eliminar el menú principal."
 - `assets/css/modals.css`: Estilos para jerarquía
 
 ### Pruebas:
-- `test_menu_validations.php`: Script de pruebas automatizadas
+- `migration_archive/test_menu_validations.php`: Script de pruebas automatizadas
 
 ---
 

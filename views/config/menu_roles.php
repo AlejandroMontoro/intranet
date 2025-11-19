@@ -1,29 +1,10 @@
 <?php
-require_once '../../config/config.php';
+// Carga de configuración con ruta estable basada en __DIR__
+require_once __DIR__ . '/../../config/config.php';
 checkMaintenanceMode();
 ?>
 
-<style>
-    .menu-select option[data-tipo="submenu"] {
-        padding-left: 20px;
-        font-style: italic;
-        color: #6c757d;
-    }
-    
-    .menu-select option[data-tipo="menu"] {
-        font-weight: bold;
-        color: #212529;
-    }
-    
-    #vistaPrevia {
-        animation: fadeIn 0.3s ease-in;
-    }
-    
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(-10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-</style>
+<!-- styles moved to assets/css/ui-utilities.css -->
 
 <!-- menu_roles.php -->
 <div class="container-fluid mt-4">
@@ -43,10 +24,10 @@ checkMaintenanceMode();
 
     <!-- Controles -->
     <div class="mb-3 d-flex justify-content-end align-items-center gap-2">
-        <select class="form-select form-select-sm" style="width: auto;" id="filtroRol" onchange="aplicarFiltros()">
+        <select class="form-select form-select-sm w-auto" id="filtroRol" onchange="aplicarFiltros()">
             <option value="">Todos los roles</option>
         </select>
-        <select class="form-select form-select-sm" style="width: auto;" id="filtroMenu" onchange="aplicarFiltros()">
+        <select class="form-select form-select-sm w-auto" id="filtroMenu" onchange="aplicarFiltros()">
             <option value="">Todos los menús</option>
         </select>
         <button type="button" class="btn btn-outline-secondary btn-sm" onclick="limpiarFiltros()">
@@ -99,7 +80,7 @@ checkMaintenanceMode();
                         <div class="form-text">Los submenús se muestran con "└─" precedidos del menú padre</div>
                     </div>
                     
-                    <div id="vistaPrevia" class="alert alert-info d-none">
+                    <div id="vistaPrevia" class="alert alert-info d-none fade-in">
                         <h6>Vista previa de la asignación:</h6>
                         <p id="previewText" class="mb-0"></p>
                     </div>
@@ -119,7 +100,7 @@ checkMaintenanceMode();
 
 <!-- Modal de confirmación de eliminación -->
 <div class="modal fade" id="modalEliminar" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
+    <div class="modal-dialog modal-dialog-centered modal-max-400">
         <div class="modal-content">
             <div class="modal-header bg-warning text-dark">
                 <h5 class="modal-title">

@@ -6,8 +6,8 @@
 
 session_start();
 require_once __DIR__ . '/BaseController.php';
-require_once '../config/config.php';
-require_once '../models/MenuModel.php';
+require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../models/MenuModel.php';
 
 /**
  * Clase para manejar la gestión de menús

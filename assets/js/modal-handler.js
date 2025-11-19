@@ -72,7 +72,7 @@ const ModalHandler = {
         // Obtener referencia al modal
         var modalElement = document.getElementById('dynamicModal');
         // Cambia esta línea:
-        // const modal = new bootstrap.Modal(modalElement);
+
         // Por esta, para bloquear fondo y evitar ESC:
         var modal = new bootstrap.Modal(modalElement, {backdrop: 'static', keyboard: false});
 

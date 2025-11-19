@@ -307,25 +307,25 @@ function actualizarVistaPrevia() {
 }
 
 // FUNCIÓN COMENTADA - Causaba problemas de modales anidados
-// function mostrarMensajeEnModalActual(tipo, mensaje) {
+
 //     // Busca si hay un modal visible
-//     const modales = document.querySelectorAll('.modal.show');
-//     if (modales.length > 0) {
+
+
 //         // Toma el primero visible
-//         const modal = modales[0];
+
 //         // Busca el body del modal
-//         const modalBody = modal.querySelector('.modal-body');
-//         if (modalBody) {
+
+
 //             // Actualiza el contenido del body - ESTO DESTRUÍA EL FORMULARIO
 //             modalBody.innerHTML = `<div class="alert alert-${tipo}">${mensaje}</div>`;
 //         }
 //     } else {
 //         // Si no hay modal abierto, usa ModalHandler o el modal básico
-//         if (typeof ModalHandler !== 'undefined') {
-//             if (tipo === 'success') ModalHandler.success(mensaje);
-//             else if (tipo === 'error') ModalHandler.error(mensaje);
-//             else if (tipo === 'warning') ModalHandler.warning(mensaje);
-//             else ModalHandler.info(mensaje);
+
+
+
+
+
 //         } else {
 //             mostrarModalBasico(tipo.charAt(0).toUpperCase() + tipo.slice(1), mensaje, tipo);
 //         }

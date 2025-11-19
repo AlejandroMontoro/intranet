@@ -6,8 +6,8 @@
 
 session_start();
 require_once __DIR__ . '/BaseController.php';
-require_once '../config/config.php';
-require_once '../models/AuthModel.php';
+require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../models/AuthModel.php';
 
 /**
  * Clase para manejar la autenticación de usuarios
@@ -31,7 +31,7 @@ class AuthController extends BaseController
             if ($this->isAjaxRequest()) {
                 $this->sendErrorResponse('Método no permitido', 405);
             } else {
-                header("Location: /ses-nomina/views/auth/login.php?error=1");
+                header("Location: " . BASE_URL . "views/auth/login.php?error=1");
                 exit();
             }
             return;
@@ -45,7 +45,7 @@ class AuthController extends BaseController
             if ($this->isAjaxRequest()) {
                 $this->sendErrorResponse('Usuario y contraseña son requeridos');
             } else {
-                header("Location: /ses-nomina/views/auth/login.php?error=1");
+                header("Location: " . BASE_URL . "views/auth/login.php?error=1");
                 exit();
             }
             return;
@@ -56,7 +56,7 @@ class AuthController extends BaseController
             if ($this->isAjaxRequest()) {
                 $this->sendErrorResponse('Credenciales inválidas');
             } else {
-                header("Location: /ses-nomina/views/auth/login.php?error=1");
+                header("Location: " . BASE_URL . "views/auth/login.php?error=1");
                 exit();
             }
             return;
@@ -84,7 +84,7 @@ class AuthController extends BaseController
                             if ($this->isAjaxRequest()) {
                                 $this->sendErrorResponse('Sistema en mantenimiento. Solo administradores pueden acceder.');
                             } else {
-                                header("Location: /ses-nomina/views/mantenimiento/index.php");
+                                header("Location: " . BASE_URL . "views/mantenimiento/index.php");
                                 exit();
                             }
                             return;
@@ -94,7 +94,7 @@ class AuthController extends BaseController
                         if ($this->isAjaxRequest()) {
                             $this->sendErrorResponse('Sistema en mantenimiento. Solo administradores pueden acceder.');
                         } else {
-                            header("Location: /ses-nomina/views/mantenimiento/index.php");
+                            header("Location: " . BASE_URL . "views/mantenimiento/index.php");
                             exit();
                         }
                         return;
@@ -106,7 +106,7 @@ class AuthController extends BaseController
                 if ($this->isAjaxRequest()) {
                     $this->sendErrorResponse('Usuario o contraseña incorrectos');
                 } else {
-                    header("Location: /ses-nomina/views/auth/login.php?error=1");
+                    header("Location: " . BASE_URL . "views/auth/login.php?error=1");
                     exit();
                 }
             }
@@ -116,7 +116,7 @@ class AuthController extends BaseController
             if ($this->isAjaxRequest()) {
                 $this->sendErrorResponse('Error interno del servidor', 500);
             } else {
-                header("Location: /ses-nomina/views/auth/login.php?server_error=1");
+                header("Location: " . BASE_URL . "views/auth/login.php?server_error=1");
                 exit();
             }
         }
@@ -140,16 +140,15 @@ class AuthController extends BaseController
         error_log("Login exitoso - Usuario: $usuario, IP: " . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
         
         if ($this->isAjaxRequest()) {
-            $this->sendSuccessResponse(['redirect' => '/ses-nomina/includes/menu.php'], 'Inicio de sesión exitoso');
+            $this->sendSuccessResponse(['redirect' => BASE_URL . 'includes/menu.php'], 'Inicio de sesión exitoso');
         } else {
-            header("Location: /ses-nomina/includes/menu.php");
+            header("Location: " . BASE_URL . "includes/menu.php");
             exit();
         }
     }
     
-
     
-
+    
     
     /**
      * Valida y sanitiza la entrada

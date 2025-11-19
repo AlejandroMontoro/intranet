@@ -1,5 +1,6 @@
 <?php
-require_once '../../config/config.php';
+// Carga de configuración con ruta estable basada en __DIR__
+require_once __DIR__ . '/../../config/config.php';
 $systemConfig = getSystemConfig();
 
 // Verificar modo mantenimiento
@@ -30,6 +31,7 @@ if (isset($_SESSION['user_id'])) {
     <link rel="stylesheet" href="../../assets/css/variables.css">
     <link rel="stylesheet" href="../../assets/css/auth.css">
     <link rel="stylesheet" href="../../assets/css/modals.css">
+    <link rel="stylesheet" href="../../assets/css/ui-utilities.css">
 </head>
 
 <body>
@@ -40,19 +42,35 @@ if (isset($_SESSION['user_id'])) {
             <p><?php echo $systemConfig['descripcion_sistema'] ?? 'Sistema de Gestión Empresarial'; ?><br>Ver.<?php echo $systemConfig['version_sistema'] ?? '1.0.0'; ?></p>
         </div>
 
+        <!-- Mensajes por parámetros de URL (no-AJAX) -->
+        <?php
+            // Mostrar aviso de mantenimiento si está activo o llega el parámetro
+            $maintenanceActive = ($systemConfig['modo_mantenimiento'] ?? '0') == '1';
+            if ($maintenanceActive || (isset($_GET['maintenance']) && $_GET['maintenance'] == '1')) {
+                $maintenanceMessage = trim($systemConfig['mensaje_mantenimiento'] ?? '');
+                if ($maintenanceMessage === '') {
+                    $maintenanceMessage = 'Sistema en mantenimiento. Solo administradores pueden acceder.';
+                }
+                echo showMessage($maintenanceMessage, 'warning');
+            }
+
+            // Mostrar mensajes por errores en flujo no-AJAX
+            if (isset($_GET['error']) && $_GET['error'] == '1') {
+                echo showMessage('Usuario o contraseña incorrectos.', 'error');
+            }
+            if (isset($_GET['server_error']) && $_GET['server_error'] == '1') {
+                echo showMessage('Error interno del servidor. Inténtelo de nuevo más tarde.', 'error');
+            }
+            if (isset($_GET['expired']) && $_GET['expired'] == '1') {
+                echo showMessage('Tu sesión ha expirado. Por favor, inicia sesión nuevamente.', 'warning');
+            }
+        ?>
+
         <!-- Área para mostrar errores de login -->
-        <div id="loginError" class="alert alert-danger" style="display: none;" role="alert">
+        <div id="loginError" class="alert alert-danger d-none" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2"></i>
             <span id="loginErrorMessage"></span>
         </div>
-
-        <!-- Mensaje de modo mantenimiento -->
-        <?php if (isset($_GET['maintenance']) && $_GET['maintenance'] == '1'): ?>
-        <div class="alert alert-warning" role="alert">
-            <i class="bi bi-tools me-2"></i>
-            <strong>Sistema en Mantenimiento:</strong> Tu sesión ha sido cerrada porque el sistema está en modo mantenimiento. Solo los administradores pueden acceder durante este período.
-        </div>
-        <?php endif; ?>
 
         <form id="loginForm" action="../../controllers/AuthController.php" method="post">
             <div class="input-group-custom">
@@ -75,7 +93,7 @@ if (isset($_SESSION['user_id'])) {
 
             <button type="submit" class="btn btn-login mb-3" id="loginButton">
                 <span id="loginText">Iniciar sesión</span>
-                <span class="spinner-border spinner-border-sm" id="loginSpinner" role="status" aria-hidden="true" style="display: none;"></span>
+                <span class="spinner-border spinner-border-sm d-none" id="loginSpinner" role="status" aria-hidden="true"></span>
             </button>
 
             <div class="login-footer">
@@ -131,25 +149,21 @@ if (isset($_SESSION['user_id'])) {
             const loginError = document.getElementById('loginError');
             const loginErrorMessage = document.getElementById('loginErrorMessage');
             
-            // Función para mostrar errores
+            // Función para mostrar errores (remueve d-none para que Bootstrap no lo oculte)
             function showError(message) {
                 loginErrorMessage.textContent = message;
-                loginError.style.display = 'block';
+                loginError.classList.remove('d-none');
                 // Scroll suave hacia el error
                 loginError.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
             
-            // Función para ocultar errores
+            // Función para ocultar errores (vuelve a aplicar d-none)
             function hideError() {
-                loginError.style.display = 'none';
+                loginError.classList.add('d-none');
+                loginErrorMessage.textContent = '';
             }
             
-            // Verificar si hay un error en la URL y mostrarlo
-            <?php if (isset($_GET['error']) && $_GET['error'] == 1): ?>
-                showError('Usuario o contraseña incorrectos.');
-            <?php elseif (isset($_GET['server_error']) && $_GET['server_error'] == 1): ?>
-                showError('Error interno del servidor. Inténtelo de nuevo más tarde.');
-            <?php endif; ?>
+            // Mensajes GET se renderizan via showMessage (PHP). Aquí solo manejamos respuestas AJAX.
             
             // Manejar el envío del formulario con AJAX
             loginForm.addEventListener('submit', function(e) {
@@ -160,8 +174,8 @@ if (isset($_SESSION['user_id'])) {
                 
                 // Mostrar spinner y deshabilitar botón
                 loginButton.disabled = true;
-                loginText.style.display = 'none';
-                loginSpinner.style.display = 'inline-block';
+                loginText.classList.add('d-none');
+                loginSpinner.classList.remove('d-none');
                 
                 // Crear objeto FormData con los datos del formulario
                 const formData = new FormData(loginForm);
@@ -184,15 +198,15 @@ if (isset($_SESSION['user_id'])) {
                         
                         // Restaurar botón
                         loginButton.disabled = false;
-                        loginText.style.display = 'inline-block';
-                        loginSpinner.style.display = 'none';
+                        loginText.classList.remove('d-none');
+                        loginSpinner.classList.add('d-none');
                     }
                 })
                 .catch(error => {
                     // Ocultar spinner y habilitar botón
                     loginButton.disabled = false;
-                    loginText.style.display = 'inline-block';
-                    loginSpinner.style.display = 'none';
+                    loginText.classList.remove('d-none');
+                    loginSpinner.classList.add('d-none');
                     
                     // Mostrar error en el formulario
                     showError('Error al procesar la solicitud. Inténtelo de nuevo.');

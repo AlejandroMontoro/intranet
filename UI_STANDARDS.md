@@ -323,3 +323,64 @@ function mostrarModal(modalId) {
 
 **Última actualización**: Enero 2025  
 **Versión**: 1.1 - Estándares de Modales
+
+## 🧰 Utilidades CSS (UI Utilities)
+
+Para asegurar consistencia y evitar estilos inline, usa las utilidades CSS provistas en `assets/css/ui-utilities.css` junto con clases de Bootstrap.
+
+### Tamaños y ajuste
+- `max-h-50`, `max-h-60`, `max-h-200`, `max-h-300`: alturas máximas
+- `max-w-120`, `max-w-200`: anchos máximos
+- `h-auto`: altura automática
+- `obj-contain`: `object-fit: contain` (ideal para logos/imágenes)
+
+Ejemplo — Logo del sistema:
+```html
+<!-- Antes -->
+<img src="..." style="max-height: 50px; max-width: 200px; width: auto; height: auto; object-fit: contain;">
+
+<!-- Después -->
+<img src="..." class="max-h-50 max-w-200 h-auto obj-contain">
+```
+
+### Visibilidad y display
+- `d-none`: ocultar elementos
+- `d-inline-block`: mostrar como inline-block (útil para badges o cabeceras estilizadas)
+
+Ejemplo — Mensaje recordatorio:
+```html
+<!-- Antes -->
+<p style="display: none;">Recuerda realizar mantenimiento...</p>
+
+<!-- Después -->
+<p class="d-none">Recuerda realizar mantenimiento...</p>
+```
+
+### Tipografía
+- `font-12`, `font-14`, `font-18`: tamaños de fuente consistentes
+- Colores: `text-dark`, `text-white`, `text-warning`, `text-danger`
+
+### Layout y espaciado
+- Contenedores y cajas: `bg-light`, `rounded-3`, `p-3`, `mt-4`, `mb-4`
+- Flexbox: `d-flex`, `gap-2`, `align-items-center`, `justify-content-center`
+- Alineación de texto: `text-center`
+
+### Elementos de estado/leyenda
+- Tamaños fijos: `square-15` (cuadrados de 15px)
+- Estados/etiquetas: `bg-warning`, `bg-danger`
+- Gradientes: `bg-gradient-blue` (cabeceras destacadas)
+
+Ejemplo — Leyendas de calendario:
+```html
+<div class="d-flex align-items-center mb-1">
+  <span class="square-15 bg-warning rounded-1 me-2"></span>
+  <span class="font-12">Evento programado</span>
+</div>
+```
+
+## ✅ Buenas prácticas
+- Evita estilos inline en vistas; usa utilidades y clases Bootstrap.
+- Si falta una utilidad, agrégala en `assets/css/ui-utilities.css` manteniendo el patrón y nomenclatura.
+- Prefiere tamaños tipográficos `font-*` para texto en lugar de `style="font-size:..."`.
+- Para imágenes/logos, usa siempre `obj-contain` y limita tamaño con `max-h-*` y `max-w-*`.
+- Mantén consistencia visual entre vistas refactorizadas y nuevas.

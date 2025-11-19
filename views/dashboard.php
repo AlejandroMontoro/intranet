@@ -1,6 +1,7 @@
 <?php
 session_start();
-require_once '../config/config.php';
+// Carga de configuración con ruta estable basada en __DIR__
+require_once __DIR__ . '/../config/config.php';
 
 // Verificar si el usuario está autenticado
 if (!isAuthenticated()) {
@@ -78,15 +79,15 @@ if (!isAuthenticated()) {
                 <div class="programa-referidos">
                     <h2 class="referidos-title">Programa de referidos.</h2>
                     
-                    <p style="margin-bottom: 20px;">Sabemos que tienes una red de conexiones valiosas que puedes recomendar para integrarse a RC, y queremos recompensarlo.</p>
+                    <p class="mb-4">Sabemos que tienes una red de conexiones valiosas que puedes recomendar para integrarse a RC, y queremos recompensarlo.</p>
                     
                     <div class="referidos-content">
                         <div class="referidos-bases">
                             <h3>Bases</h3>
                             <div class="base-item">1. Debes contar con al menos 3 meses de antigüedad en la empresa.</div>
                             <div class="base-item">2. El referido debe ser contratado, y cumplir un período de 3 meses con buenos resultados</div>
-                            <p style="margin-top: 15px; font-size: 14px;">
-                                <i class="bi bi-star-fill" style="color: #f1c40f;"></i>
+                            <p class="mt-3 font-14">
+                                <i class="bi bi-star-fill text-warning"></i>
                                 Por cada referido con cumplimiento se otorgarán: <strong>$800.00</strong>
                             </p>
                         </div>
@@ -97,17 +98,17 @@ if (!isAuthenticated()) {
                     </div>
                 </div>
                 
-                <div style="background: #f8f9fa; border-radius: 10px; padding: 15px; margin-top: 20px;">
-                    <p style="margin: 0; font-size: 14px; color: #333;">
+                <div class="bg-light rounded-3 p-3 mt-4">
+                    <p class="mb-0 font-14 text-dark">
                         <strong>¡Invita a tus conocidos y familiares a formar parte de esta gran empresa!</strong><br>
                         El programa de referidos se aplica a aquellos colaboradores interesados en los puestos de Gerente, Jefe de Mostrador, Vendedor, Operador, Cajera, Chofer de Motocicleta y Auxiliar de Refacciones.
                     </p>
                 </div>
                 
-                <div style="display: flex; gap: 10px; margin-top: 15px; align-items: center;">
-                    <i class="bi bi-telephone" style="color: #e74c3c;"></i>
-                    <i class="bi bi-envelope" style="color: #e74c3c;"></i>
-                    <span style="font-size: 14px;">En caso de tener un referido, comunícate con Ernesto Urbina al 55 4806 6474 o al número corto 492.</span>
+                <div class="d-flex gap-2 mt-3 align-items-center">
+                    <i class="bi bi-telephone text-danger"></i>
+                    <i class="bi bi-envelope text-danger"></i>
+                    <span class="font-14">En caso de tener un referido, comunícate con Ernesto Urbina al 55 4806 6474 o al número corto 492.</span>
                 </div>
             </div>
 
@@ -220,13 +221,13 @@ if (!isAuthenticated()) {
                     <div class="calendario-dia normal"></div>
                 </div>
                 
-                <div style="margin-top: 20px; font-size: 12px;">
-                    <div style="display: flex; align-items: center; margin-bottom: 5px;">
-                        <div style="width: 15px; height: 15px; background: #ff9800; border-radius: 3px; margin-right: 8px;"></div>
+                <div class="mt-4 font-12">
+                    <div class="d-flex align-items-center mb-1">
+                        <div class="square-15 bg-warning rounded-1 me-2"></div>
                         <span>Día de Prenómina</span>
                     </div>
-                    <div style="display: flex; align-items: center;">
-                        <div style="width: 15px; height: 15px; background: #ff5722; border-radius: 3px; margin-right: 8px;"></div>
+                    <div class="d-flex align-items-center">
+                        <div class="square-15 bg-danger rounded-1 me-2"></div>
                         <span>Día de Prenómina</span>
                     </div>
                 </div>
@@ -237,9 +238,9 @@ if (!isAuthenticated()) {
                 <h3 class="navegacion-title">Guía de Navegación</h3>
                 
                 <div class="navegacion-content">
-                    <div style="text-align: center; margin-bottom: 20px;">
-                        <div style="background: linear-gradient(135deg, #2e69f8, #1e4fd6); color: white; padding: 20px; border-radius: 10px; display: inline-block;">
-                            <h4 style="margin: 0; font-size: 18px;">GUÍA DE NAVEGACIÓN</h4>
+                    <div class="text-center mb-4">
+                        <div class="bg-gradient-blue text-white p-4 rounded-3 d-inline-block">
+                            <h4 class="mb-0 font-18">GUÍA DE NAVEGACIÓN</h4>
                         </div>
                     </div>
                     

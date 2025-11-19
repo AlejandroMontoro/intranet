@@ -1,5 +1,6 @@
 <?php
 // Esta vista se carga dentro del contenedor principal menu.php
+// Carga de configuración con ruta estable basada en __DIR__
 require_once __DIR__ . '/../../config/config.php';
 
 // Verificar modo mantenimiento
@@ -123,7 +124,7 @@ $systemConfig = getSystemConfig();
                         </div>
                         
                         <!-- Sección de cambio de contraseña (solo para edición) -->
-                        <div id="passwordChangeSection" class="row" style="display: none;">
+                        <div id="passwordChangeSection" class="row d-none">
                             <div class="col-12">
                                 <div class="card border-warning mb-3">
                                     <div class="card-header bg-warning bg-opacity-10">
@@ -138,7 +139,7 @@ $systemConfig = getSystemConfig();
                                                 Cambiar contraseña del usuario
                                             </label>
                                         </div>
-                                        <div id="nuevaPasswordGroup" style="display: none;">
+                                        <div id="nuevaPasswordGroup" class="d-none">
                                             <div class="mb-3">
                                                 <label for="nuevaPassword" class="form-label">Nueva Contraseña</label>
                                                 <input type="password" class="form-control" id="nuevaPassword" name="nueva_password" maxlength="255">
@@ -152,7 +153,7 @@ $systemConfig = getSystemConfig();
                         
                         <div class="mb-3">
                             <label class="form-label">Roles del Usuario</label>
-                            <div id="usuarioRoles" class="border rounded p-3" style="max-height: 200px; overflow-y: auto;">
+                            <div id="usuarioRoles" class="border rounded p-3 max-h-200 overflow-y-auto">
                                 <!-- Los roles se cargarán dinámicamente -->
                                 <div class="text-center text-muted">
                                     <div class="spinner-border spinner-border-sm" role="status">
