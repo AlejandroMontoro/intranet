@@ -1,6 +1,6 @@
 # Resumen de Migración: Campo `activo` → `estatus`
 
-## 📋 Información General
+## Información General
 
 **Fecha de Migración:** 1 de Octubre, 2025  
 **Estado:** ✅ **COMPLETADA EXITOSAMENTE**  
@@ -77,7 +77,7 @@
 
 ---
 
-## 🚀 Beneficios Obtenidos
+## Beneficios Obtenidos
 
 ### Consistencia
 - Sistema unificado de códigos de estatus

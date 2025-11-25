@@ -4,6 +4,12 @@
 (function() {
     'use strict';
 
+    // Normalizar BASE_URL para asegurar barra final y evitar rutas incorrectas
+    if (typeof window !== 'undefined') {
+        var __baseRaw = window.BASE_URL || '/';
+        window.BASE_URL = __baseRaw.endsWith('/') ? __baseRaw : (__baseRaw + '/');
+    }
+
 // Solo ejecutar inicializarTablaUsuarios si estamos en la página de usuarios
 if (document.getElementById('tablaUsuarios')) {
     inicializarTablaUsuarios();
@@ -22,9 +28,6 @@ document.addEventListener('DOMContentLoaded', function() {
     if (cambiarPasswordCheckbox) {
         cambiarPasswordCheckbox.addEventListener('change', togglePasswordField);
     }
-    
-    // Cargar estadísticas
-    cargarEstadisticas();
     
     // Cargar roles para los selectores
     cargarRoles();
@@ -54,26 +57,16 @@ function inicializarTablaUsuarios() {
     const formData = new FormData();
     formData.append('action', 'listar');
     
-    fetch(window.BASE_URL + 'controllers/UsuarioController.php', {
+    standardFetch(window.BASE_URL + 'controllers/UsuarioController.php', {
         method: 'POST',
         body: formData,
-    })
-    .then(res => {
-        if (!res.ok) {
-            throw new Error(`HTTP error! status: ${res.status}`);
-        }
-        const contentType = res.headers.get('content-type');
-        if (!contentType || !contentType.includes('application/json')) {
-            throw new Error('La respuesta no es JSON válido');
-        }
-        return res.json();
     })
     .then(response => {
         if (response.success) {
             const usuarios = Array.isArray(response.data) ? response.data : [];
             let html = `
                 <div class="table-responsive">
-                    <table class="table table-hover" id="tablaUsuariosTable">
+                    <table class="table table-hover table-compact" id="tablaUsuariosTable">
                         <thead>
                             <tr>
                                 <th>ID</th>
@@ -81,7 +74,7 @@ function inicializarTablaUsuarios() {
                                 <th>Email</th>
                                 <th>Rol</th>
                                 <th>Último Acceso</th>
-                                <th>Estado</th>
+                                <th class="text-center">Estatus</th>
                                 <th>Acciones</th>
                             </tr>
                         </thead>
@@ -90,43 +83,42 @@ function inicializarTablaUsuarios() {
             
             usuarios.forEach(usuario => {
                 const fechaCreacion = usuario.fecha_creacion || 'No disponible';
-                
-                // Crear indicador de estado visual con puntos de colores
-                // Indicador de estado sin estilos inline
-                let estadoIndicador = '';
-                let estadoTexto = '';
-                let estadoDotClass = '';
-                let estadoTextClass = '';
-                
+                // Mostrar bolita + texto de estado
+                let estadoIndicador;
                 switch (usuario.estatus) {
                     case 'A':
-                        estadoDotClass = 'status-dot--active';
-                        estadoTextClass = 'text-success';
-                        estadoTexto = 'Activo';
+                        estadoIndicador = `
+                            <div class="d-flex align-items-center">
+                                <span class="status-dot status-dot--active" title="Activo"></span>
+                                <span class="status-dot__label text-success fw-semibold small">Activo</span>
+                            </div>
+                        `;
                         break;
                     case 'D':
-                        estadoDotClass = 'status-dot--disabled';
-                        estadoTextClass = 'text-warning';
-                        estadoTexto = 'Desactivado';
+                        estadoIndicador = `
+                            <div class="d-flex align-items-center">
+                                <span class="status-dot status-dot--disabled" title="Desactivado"></span>
+                                <span class="status-dot__label text-warning fw-semibold small">Desactivado</span>
+                            </div>
+                        `;
                         break;
                     case 'B':
-                        estadoDotClass = 'status-dot--inactive';
-                        estadoTextClass = 'text-danger';
-                        estadoTexto = 'Eliminado';
+                        estadoIndicador = `
+                            <div class="d-flex align-items-center">
+                                <span class="status-dot status-dot--inactive" title="Eliminado"></span>
+                                <span class="status-dot__label text-danger fw-semibold small">Eliminado</span>
+                            </div>
+                        `;
                         break;
                     default:
-                        estadoDotClass = 'status-dot--inactive';
-                        estadoTextClass = 'text-muted';
-                        estadoTexto = 'Desconocido';
+                        estadoIndicador = `
+                            <div class="d-flex align-items-center">
+                                <span class="status-dot status-dot--inactive" title="Desconocido"></span>
+                                <span class="status-dot__label text-muted fw-semibold small">Desconocido</span>
+                            </div>
+                        `;
+                        break;
                 }
-                
-                estadoIndicador = `
-                    <div class="d-flex align-items-center">
-                        <span class="status-dot ${estadoDotClass}"></span>
-                        <span class="status-dot__label ${estadoTextClass} fw-semibold small">${estadoTexto}</span>
-                    </div>
-                `;
-                
                 html += `
                             <tr>
                                 <td>${usuario.id}</td>
@@ -163,89 +155,44 @@ function inicializarTablaUsuarios() {
             }
         } else {
             console.error('Error al cargar usuarios:', response.message);
+            const contenedorTabla = document.getElementById('tablaUsuarios');
+            if (contenedorTabla) {
+                contenedorTabla.innerHTML = `
+                    <div class="alert alert-danger" role="alert">
+                        ${response.message || 'Error al cargar la lista de usuarios'}
+                    </div>
+                `;
+            }
             if (typeof ModalHandler !== 'undefined') {
-                ModalHandler.error('Error al cargar la lista de usuarios');
+                ModalHandler.error(response.message || 'Error al cargar la lista de usuarios');
             }
         }
     })
     .catch(error => {
-        console.error('Error en la petición:', error);
+        console.error('Error al cargar usuarios:', error);
+        const contenedorTabla = document.getElementById('tablaUsuarios');
+        if (contenedorTabla) {
+            contenedorTabla.innerHTML = `
+                <div class="alert alert-warning" role="alert">${error.message || 'Error al cargar usuarios'}</div>
+            `;
+        }
         if (typeof ModalHandler !== 'undefined') {
-            ModalHandler.error('Error de conexión al cargar usuarios');
+            ModalHandler.warning(error.message || 'Error al cargar usuarios');
         }
     });
 }
 
-// Cargar estadísticas de usuarios
-function cargarEstadisticas() {
-    const formData = new FormData();
-    formData.append('action', 'obtener_estadisticas');
-    
-    fetch(window.BASE_URL + 'controllers/UsuarioController.php', {
-        method: 'POST',
-        body: formData,
-    })
-    .then(res => {
-        if (!res.ok) {
-            throw new Error(`HTTP error! status: ${res.status}`);
-        }
-        const contentType = res.headers.get('content-type');
-        if (!contentType || !contentType.includes('application/json')) {
-            throw new Error('La respuesta no es JSON válido');
-        }
-        return res.json();
-    })
-    .then(response => {
-        if (response.success) {
-            const stats = response.data;
-            
-            // Actualizar las tarjetas de estadísticas
-            const cards = document.querySelectorAll('.card .card-title');
-            if (cards.length >= 4) {
-                cards[0].textContent = stats.total || 0; // Total
-                cards[1].textContent = stats.activos || 0; // Activos
-                cards[2].textContent = stats.inactivos || 0; // Inactivos
-                cards[3].textContent = stats.conectados_hoy || 0; // Conectados
-            }
-        }
-    })
-    .catch(error => {
-        console.error('Error al cargar estadísticas:', error);
-        // Mostrar valores por defecto en caso de error
-        const cards = document.querySelectorAll('.card .card-title');
-        if (cards.length >= 4) {
-            cards[0].textContent = '0'; // Total
-            cards[1].textContent = '0'; // Activos
-            cards[2].textContent = '0'; // Inactivos
-            cards[3].textContent = '0'; // Conectados
-        }
-    });
-}
 
-// Función auxiliar para actualizar tarjetas de estadísticas
-function updateStatCard(title, value) {
-    const cards = document.querySelectorAll('.card');
-    cards.forEach(card => {
-        const cardText = card.querySelector('.card-text');
-        if (cardText && cardText.textContent.toLowerCase().includes(title.toLowerCase())) {
-            const cardTitle = card.querySelector('.card-title');
-            if (cardTitle) {
-                cardTitle.textContent = value;
-            }
-        }
-    });
-}
 
 // Cargar roles disponibles
 function cargarRoles() {
     const formData = new FormData();
     formData.append('action', 'obtener_roles');
     
-    fetch(window.BASE_URL + 'controllers/UsuarioController.php', {
+    standardFetch(window.BASE_URL + 'controllers/UsuarioController.php', {
         method: 'POST',
         body: formData,
     })
-    .then(res => res.json())
     .then(response => {
         if (response.success) {
             const roles = response.data;
@@ -261,7 +208,7 @@ function cargarRoles() {
                 });
             }
             
-            // Actualizar selector de roles en el modal
+            // Actualizar selector de roles en el modal (selección única)
             const usuarioRoles = document.getElementById('usuarioRoles');
             if (usuarioRoles) {
                 usuarioRoles.innerHTML = '';
@@ -269,7 +216,7 @@ function cargarRoles() {
                     if (rol.estatus === 'A') { // Solo roles activos
                         usuarioRoles.innerHTML += `
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" value="${rol.id}" id="rol_${rol.id}" name="roles[]">
+                                <input class="form-check-input" type="radio" value="${rol.id}" id="rol_${rol.id}" name="rol_id">
                                 <label class="form-check-label" for="rol_${rol.id}">
                                     ${rol.nombre}
                                     <small class="text-muted d-block">${rol.descripcion || ''}</small>
@@ -283,6 +230,9 @@ function cargarRoles() {
     })
     .catch(error => {
         console.error('Error al cargar roles:', error);
+        if (typeof ModalHandler !== 'undefined') {
+            ModalHandler.error(error.message || 'Error al cargar roles');
+        }
     });
 }
 
@@ -303,9 +253,9 @@ function nuevoUsuario() {
     // Cargar roles disponibles
     cargarRoles();
     
-    // Limpiar selección de roles
-    const checkboxes = document.querySelectorAll('input[name="roles[]"]');
-    checkboxes.forEach(cb => cb.checked = false);
+    // Limpiar selección de rol (radio)
+    const radios = document.querySelectorAll('input[name="rol_id"]');
+    radios.forEach(r => r.checked = false);
     
     // Configurar eventos del formulario antes de mostrar modal
     registrarEventListenersUsuarios();
@@ -325,11 +275,10 @@ function editarUsuario(id) {
     formData.append('action', 'obtener');
     formData.append('id', id);
 
-    fetch(window.BASE_URL + 'controllers/UsuarioController.php', {
+    standardFetch(window.BASE_URL + 'controllers/UsuarioController.php', {
         method: 'POST',
         body: formData
     })
-    .then(response => response.json())
     .then(response => {
         if (response.success) {
             const usuario = response.data;
@@ -355,18 +304,17 @@ function editarUsuario(id) {
             // Cargar roles disponibles antes de marcar los del usuario
             cargarRoles();
             
-            // Marcar roles del usuario después de un pequeño delay para asegurar que los roles se carguen
+            // Marcar rol del usuario después de un pequeño delay para asegurar que los roles se carguen
             setTimeout(() => {
-                const checkboxes = document.querySelectorAll('input[name="roles[]"]');
-                checkboxes.forEach(cb => cb.checked = false);
+                const radios = document.querySelectorAll('input[name="rol_id"]');
+                radios.forEach(r => r.checked = false);
                 
-                if (usuario.roles && Array.isArray(usuario.roles)) {
-                    usuario.roles.forEach(rol => {
-                        const checkbox = document.getElementById(`rol_${rol.id}`);
-                        if (checkbox) {
-                            checkbox.checked = true;
-                        }
-                    });
+                if (usuario.roles && Array.isArray(usuario.roles) && usuario.roles.length > 0) {
+                    const rolSeleccionado = usuario.roles[0];
+                    const radio = document.getElementById(`rol_${rolSeleccionado.id}`);
+                    if (radio) {
+                        radio.checked = true;
+                    }
                 }
             }, 500);
             
@@ -389,9 +337,9 @@ function editarUsuario(id) {
         }
     })
     .catch(error => {
-        console.error('Error:', error);
+        console.error('Error al obtener usuario:', error);
         if (typeof ModalHandler !== 'undefined') {
-            ModalHandler.error('Error de conexión al obtener el usuario');
+            ModalHandler.error(error.message || 'Error al obtener el usuario');
         }
     });
 }
@@ -423,14 +371,18 @@ function guardarUsuario(event) {
         }
     }
     
-    // Recopilar roles seleccionados
-    const rolesSeleccionados = [];
-    const checkboxes = document.querySelectorAll('input[name="roles[]"]:checked');
-    checkboxes.forEach(cb => rolesSeleccionados.push(cb.value));
+    // Obtener rol seleccionado (selección única)
+    const radioSeleccionado = document.querySelector('input[name="rol_id"]:checked');
     
-    // Limpiar roles del FormData y agregar los seleccionados
+    // Validar que haya un rol seleccionado
+    if (!radioSeleccionado) {
+        mostrarErrores('Debes seleccionar un rol para el usuario');
+        return;
+    }
+    
+    // Reflejar en FormData usando el mismo parámetro esperado por el backend
     formData.delete('roles[]');
-    rolesSeleccionados.forEach(rol => formData.append('roles[]', rol));
+    formData.append('roles[]', radioSeleccionado.value);
     
     // Validaciones del lado cliente
     if (!validarFormulario(form)) {
@@ -443,11 +395,10 @@ function guardarUsuario(event) {
     submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Guardando...';
     submitBtn.disabled = true;
     
-    fetch(window.BASE_URL + 'controllers/UsuarioController.php', {
+    standardFetch(window.BASE_URL + 'controllers/UsuarioController.php', {
         method: 'POST',
         body: formData
     })
-    .then(response => response.json())
     .then(response => {
         if (response.success) {
             // Cerrar modal
@@ -461,14 +412,13 @@ function guardarUsuario(event) {
             
             // Recargar tabla y estadísticas
             inicializarTablaUsuarios();
-            cargarEstadisticas();
         } else {
             mostrarErrores(response.message);
         }
     })
     .catch(error => {
-        console.error('Error:', error);
-        mostrarErrores('Error de conexión al guardar el usuario');
+        console.error('Error al guardar usuario:', error);
+        mostrarErrores(error.message || 'Error al guardar el usuario');
     })
     .finally(() => {
         // Restaurar botón
@@ -493,23 +443,21 @@ function cambiarEstadoUsuario(id, nuevoEstado) {
                 formData.append('id', id);
                 formData.append('estado', nuevoEstado);
                 
-                fetch(window.BASE_URL + 'controllers/UsuarioController.php', {
+                standardFetch(window.BASE_URL + 'controllers/UsuarioController.php', {
                     method: 'POST',
                     body: formData
                 })
-                .then(response => response.json())
                 .then(response => {
                     if (response.success) {
                         ModalHandler.success(response.message);
                         inicializarTablaUsuarios();
-                        cargarEstadisticas();
                     } else {
                         ModalHandler.error(response.message || 'Error al cambiar el estado del usuario');
                     }
                 })
                 .catch(error => {
-                    console.error('Error:', error);
-                    ModalHandler.error('Error de conexión al cambiar el estado');
+                    console.error('Error al cambiar estado de usuario:', error);
+                    ModalHandler.error(error.message || 'Error al cambiar el estado del usuario');
                 });
             },
             null,
@@ -557,7 +505,6 @@ function eliminarUsuario(id) {
                 alert(response.message || 'Usuario eliminado correctamente');
             }
             inicializarTablaUsuarios();
-            cargarEstadisticas();
         } else {
             if (typeof ModalHandler !== 'undefined') {
                 ModalHandler.error(response.message || 'Error al eliminar el usuario');
@@ -753,6 +700,8 @@ function verUsuario(id) {
                 keyboard: false
             });
             modal.show();
+
+            
         } else {
             if (typeof ModalHandler !== 'undefined') {
                 ModalHandler.error(response.message || 'Error al obtener los datos del usuario');
@@ -770,6 +719,9 @@ function verUsuario(id) {
         }
     });
 }
+
+
+
 
 // Editar usuario desde el modal de detalles
 function editarUsuarioDesdeDetalle() {
@@ -810,7 +762,7 @@ function getInitials(name) {
 }
 
 // Función auxiliar para obtener color del avatar
-// Función getAvatarColor definida en avatar-helper.php y cargada dinámicamente
+// Función getAvatarColor definida en AvatarHelper.php y cargada dinámicamente
 function getAvatarColor(id) {
     const colors = ['bg-primary', 'bg-success', 'bg-info', 'bg-warning', 'bg-danger', 'bg-secondary'];
     return colors[id % colors.length];

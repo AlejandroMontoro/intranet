@@ -2,12 +2,15 @@
 session_start();
 require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../models/RolModel.php';
+require_once __DIR__ . '/../helpers/BitacoraServicio.php';
 
 class RolController extends BaseController {
     private $rolModel;
+    private $bitacora;
     
     public function __construct() {
         $this->rolModel = new RolModel();
+        $this->bitacora = new BitacoraServicio();
     }
     
     /**
@@ -136,19 +139,36 @@ class RolController extends BaseController {
         
         // Validaciones
         if (empty($nombre)) {
+            $this->bitacora->registrarEvento('ROL_CREAR', 'denegado', [
+                'tipo_recurso' => 'rol',
+                'descripcion' => 'Nombre de rol requerido'
+            ]);
             $this->sendErrorResponse('El nombre del rol es requerido');
             return;
         }
         
         if (strlen($nombre) > 50) {
+            $this->bitacora->registrarEvento('ROL_CREAR', 'denegado', [
+                'tipo_recurso' => 'rol',
+                'descripcion' => 'Nombre de rol excede 50 caracteres'
+            ]);
             $this->sendErrorResponse('El nombre del rol no puede exceder 50 caracteres');
             return;
         }
         
         try {
             $id = $this->rolModel->crearRol($nombre, $descripcion, $estatus);
+            $this->bitacora->registrarEvento('ROL_CREAR', 'exito', [
+                'tipo_recurso' => 'rol',
+                'id_recurso' => $id,
+                'descripcion' => 'Rol creado exitosamente'
+            ]);
             $this->sendSuccessResponse(['id' => $id], 'Rol creado exitosamente');
         } catch (Exception $e) {
+            $this->bitacora->registrarEvento('ROL_CREAR', 'error', [
+                'tipo_recurso' => 'rol',
+                'descripcion' => $e->getMessage()
+            ]);
             $this->sendErrorResponse($e->getMessage(), 400);
         }
     }
@@ -164,16 +184,30 @@ class RolController extends BaseController {
         
         // Validaciones
         if (!$id) {
+            $this->bitacora->registrarEvento('ROL_ACTUALIZAR', 'denegado', [
+                'tipo_recurso' => 'rol',
+                'descripcion' => 'ID de rol requerido'
+            ]);
             $this->sendErrorResponse('ID de rol requerido');
             return;
         }
         
         if (empty($nombre)) {
+            $this->bitacora->registrarEvento('ROL_ACTUALIZAR', 'denegado', [
+                'tipo_recurso' => 'rol',
+                'id_recurso' => $id,
+                'descripcion' => 'Nombre de rol requerido'
+            ]);
             $this->sendErrorResponse('El nombre del rol es requerido');
             return;
         }
         
         if (strlen($nombre) > 50) {
+            $this->bitacora->registrarEvento('ROL_ACTUALIZAR', 'denegado', [
+                'tipo_recurso' => 'rol',
+                'id_recurso' => $id,
+                'descripcion' => 'Nombre de rol excede 50 caracteres'
+            ]);
             $this->sendErrorResponse('El nombre del rol no puede exceder 50 caracteres');
             return;
         }
@@ -182,11 +216,26 @@ class RolController extends BaseController {
             $resultado = $this->rolModel->actualizarRol($id, $nombre, $descripcion, $estatus);
             
             if ($resultado) {
+                $this->bitacora->registrarEvento('ROL_ACTUALIZAR', 'exito', [
+                    'tipo_recurso' => 'rol',
+                    'id_recurso' => $id,
+                    'descripcion' => 'Rol actualizado exitosamente'
+                ]);
                 $this->sendSuccessResponse(null, 'Rol actualizado exitosamente');
             } else {
+                $this->bitacora->registrarEvento('ROL_ACTUALIZAR', 'denegado', [
+                    'tipo_recurso' => 'rol',
+                    'id_recurso' => $id,
+                    'descripcion' => 'No se pudo actualizar el rol'
+                ]);
                 $this->sendErrorResponse('No se pudo actualizar el rol');
             }
         } catch (Exception $e) {
+            $this->bitacora->registrarEvento('ROL_ACTUALIZAR', 'error', [
+                'tipo_recurso' => 'rol',
+                'id_recurso' => $id,
+                'descripcion' => $e->getMessage()
+            ]);
             $this->sendErrorResponse($e->getMessage(), 400);
         }
     }
@@ -198,6 +247,10 @@ class RolController extends BaseController {
         $id = $_POST['id'] ?? 0;
         
         if (!$id) {
+            $this->bitacora->registrarEvento('ROL_ELIMINAR', 'denegado', [
+                'tipo_recurso' => 'rol',
+                'descripcion' => 'ID de rol requerido'
+            ]);
             $this->sendErrorResponse('ID de rol requerido');
             return;
         }
@@ -206,11 +259,26 @@ class RolController extends BaseController {
             $resultado = $this->rolModel->eliminarRol($id);
             
             if ($resultado) {
+                $this->bitacora->registrarEvento('ROL_ELIMINAR', 'exito', [
+                    'tipo_recurso' => 'rol',
+                    'id_recurso' => $id,
+                    'descripcion' => 'Rol eliminado exitosamente'
+                ]);
                 $this->sendSuccessResponse(null, 'Rol eliminado exitosamente');
             } else {
+                $this->bitacora->registrarEvento('ROL_ELIMINAR', 'denegado', [
+                    'tipo_recurso' => 'rol',
+                    'id_recurso' => $id,
+                    'descripcion' => 'No se pudo eliminar el rol'
+                ]);
                 $this->sendErrorResponse('No se pudo eliminar el rol');
             }
         } catch (Exception $e) {
+            $this->bitacora->registrarEvento('ROL_ELIMINAR', 'error', [
+                'tipo_recurso' => 'rol',
+                'id_recurso' => $id,
+                'descripcion' => $e->getMessage()
+            ]);
             $this->sendErrorResponse($e->getMessage(), 400);
         }
     }
@@ -224,6 +292,10 @@ class RolController extends BaseController {
         $estatus = $activo ? 'A' : 'D';
         
         if (!$id) {
+            $this->bitacora->registrarEvento('ROL_ESTADO_CAMBIAR', 'denegado', [
+                'tipo_recurso' => 'rol',
+                'descripcion' => 'ID de rol requerido para cambio de estado'
+            ]);
             $this->sendErrorResponse('ID de rol requerido');
             return;
         }
@@ -233,11 +305,26 @@ class RolController extends BaseController {
             
             if ($resultado) {
                 $mensaje = $activo ? 'Rol activado exitosamente' : 'Rol desactivado exitosamente';
+                $this->bitacora->registrarEvento('ROL_ESTADO_CAMBIAR', 'exito', [
+                    'tipo_recurso' => 'rol',
+                    'id_recurso' => $id,
+                    'descripcion' => $mensaje
+                ]);
                 $this->sendSuccessResponse(null, $mensaje);
             } else {
+                $this->bitacora->registrarEvento('ROL_ESTADO_CAMBIAR', 'denegado', [
+                    'tipo_recurso' => 'rol',
+                    'id_recurso' => $id,
+                    'descripcion' => 'No se pudo cambiar el estado del rol'
+                ]);
                 $this->sendErrorResponse('No se pudo cambiar el estado del rol');
             }
         } catch (Exception $e) {
+            $this->bitacora->registrarEvento('ROL_ESTADO_CAMBIAR', 'error', [
+                'tipo_recurso' => 'rol',
+                'id_recurso' => $id,
+                'descripcion' => $e->getMessage()
+            ]);
             $this->sendErrorResponse($e->getMessage(), 400);
         }
     }
@@ -249,6 +336,10 @@ class RolController extends BaseController {
         $id = $_POST['id'] ?? 0;
         
         if (!$id) {
+            $this->bitacora->registrarEvento('ROL_CANCELAR', 'denegado', [
+                'tipo_recurso' => 'rol',
+                'descripcion' => 'ID de rol requerido para cancelación'
+            ]);
             $this->sendErrorResponse('ID de rol requerido');
             return;
         }
@@ -257,11 +348,26 @@ class RolController extends BaseController {
             $resultado = $this->rolModel->cancelarRol($id);
             
             if ($resultado) {
+                $this->bitacora->registrarEvento('ROL_CANCELAR', 'exito', [
+                    'tipo_recurso' => 'rol',
+                    'id_recurso' => $id,
+                    'descripcion' => 'Rol cancelado exitosamente'
+                ]);
                 $this->sendSuccessResponse(null, 'Rol cancelado exitosamente');
             } else {
+                $this->bitacora->registrarEvento('ROL_CANCELAR', 'denegado', [
+                    'tipo_recurso' => 'rol',
+                    'id_recurso' => $id,
+                    'descripcion' => 'No se pudo cancelar el rol'
+                ]);
                 $this->sendErrorResponse('No se pudo cancelar el rol');
             }
         } catch (Exception $e) {
+            $this->bitacora->registrarEvento('ROL_CANCELAR', 'error', [
+                'tipo_recurso' => 'rol',
+                'id_recurso' => $id,
+                'descripcion' => $e->getMessage()
+            ]);
             $this->sendErrorResponse($e->getMessage(), 400);
         }
     }
@@ -289,7 +395,7 @@ class RolController extends BaseController {
      * Generar botones de acción para cada rol
      */
     private function generarBotonesAccion($rol) {
-        $botones = '<div class="d-flex gap-2 justify-content-center">';
+        $botones = '<div class="d-flex gap-1">';
 
         // Ver usuarios
         $botones .= '<i class="bi bi-people text-info fs-5 cursor-pointer action-icon" onclick="verUsuariosRol(' . $rol['id'] . ')" title="Ver usuarios"></i>';
@@ -302,12 +408,12 @@ class RolController extends BaseController {
         // Botones de estado según el estatus actual
         switch ($rol['estatus']) {
             case 'A':
-                $botones .= '<i class="bi bi-toggle-on text-success fs-5 cursor-pointer action-icon" onclick="cambiarEstadoRol(' . $rol['id'] . ', 0)" title="Desactivar"></i>';
-                $botones .= '<i class="bi bi-x-circle text-danger fs-5 cursor-pointer action-icon" onclick="cancelarRol(' . $rol['id'] . ')" title="Dar de baja"></i>';
+                $botones .= '<i class="bi bi-toggle-on text-success fs-5 cursor-pointer action-icon" onclick="cambiarEstadoRol(' . $rol['id'] . ', this, 0)" title="Desactivar"></i>';
+                $botones .= '<i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" onclick="cancelarRol(' . $rol['id'] . ')" title="Dar de baja"></i>';
                 break;
             case 'D':
-                $botones .= '<i class="bi bi-toggle-off text-warning fs-5 cursor-pointer action-icon" onclick="cambiarEstadoRol(' . $rol['id'] . ', 1)" title="Activar"></i>';
-                $botones .= '<i class="bi bi-x-circle text-danger fs-5 cursor-pointer action-icon" onclick="cancelarRol(' . $rol['id'] . ')" title="Dar de baja"></i>';
+                $botones .= '<i class="bi bi-toggle-off text-warning fs-5 cursor-pointer action-icon" onclick="cambiarEstadoRol(' . $rol['id'] . ', this, 1)" title="Activar"></i>';
+                $botones .= '<i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" onclick="cancelarRol(' . $rol['id'] . ')" title="Dar de baja"></i>';
                 break;
             case 'B':
                 // Los roles dados de baja no pueden cambiar de estado

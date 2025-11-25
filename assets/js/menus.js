@@ -2,22 +2,21 @@
 (function() {
     'use strict';
 
+    // Normalizar BASE_URL para asegurar barra final y evitar rutas incorrectas
+    if (typeof window !== 'undefined') {
+        var __baseRaw = window.BASE_URL || '/';
+        window.BASE_URL = __baseRaw.endsWith('/') ? __baseRaw : (__baseRaw + '/');
+    }
+
 // Solo ejecutar cargarTablaMenus si estamos en la página de gestión de menús
 if (document.getElementById('tablaMenus')) {
     cargarTablaMenus();
 }
 
 function cargarTablaMenus() {
-    fetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
+    standardFetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
         method: 'POST',
-        body: new URLSearchParams({accion: 'obtener'}),
-        credentials: 'include'
-    })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        return response.json();
+        body: new URLSearchParams({accion: 'obtener'})
     })
     .then(response => {
         const menus = Array.isArray(response.data) ? response.data : [];
@@ -35,7 +34,7 @@ function cargarTablaMenus() {
                         <th><i class="bi bi-menu-app"></i> Tipo</th>
                         <th><i class="bi bi-link"></i> URL</th>
                         <th><i class="bi bi-palette"></i> Icono</th>
-                        <th><i class="bi bi-toggle-on"></i> Estado</th>
+                        <th><i class="bi bi-toggle-on"></i> Estatus</th>
                         <th><i class="bi bi-gear"></i> Acciones</th>
                     </tr>
                 </thead>
@@ -72,9 +71,7 @@ function cargarTablaMenus() {
         console.error('Error al cargar menús:', error);
         const tablaMenusDiv = document.getElementById('tablaMenus');
         if (tablaMenusDiv) {
-            const errorMessage = error.message.includes('JSON') ? 
-                'Error en la respuesta del servidor' : 
-                'Error al cargar los menús: ' + error.message;
+            const errorMessage = error && error.message ? ('Error al cargar los menús: ' + error.message) : 'Error al cargar los menús';
             tablaMenusDiv.innerHTML = `
                 <div class="alert alert-danger">${errorMessage}</div>
             `;
@@ -85,32 +82,22 @@ function cargarTablaMenus() {
 function abrirModal(id = null) {
     const formData = new FormData();
     formData.append('accion', 'obtener');
-    fetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
+    standardFetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
         method: 'POST',
         body: formData
     })
-    .then(response => {
-        // Siempre intentar parsear la respuesta JSON, incluso en errores HTTP
-        return response.json().then(data => {
-            return { data, status: response.status, ok: response.ok };
-        });
-    })
-    .then(response => {
-        // Verificar que la respuesta sea exitosa y que data sea un array
-        const menusPadre = (response.data && response.data.success && Array.isArray(response.data.data)) 
-            ? response.data.data 
-            : (Array.isArray(response.data) ? response.data : []);
+    .then(resp => {
+        const menusPadre = (resp && Array.isArray(resp.data)) ? resp.data : [];
 
         if (id) {
             const formDataById = new FormData();
             formDataById.append('accion', 'obtener');
             formDataById.append('id', id);
 
-            fetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
+            standardFetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
                 method: 'POST',
                 body: formDataById
             })
-            .then(res => res.json())
             .then(response => {
                  const menuData = (response && response.success) ? response.data : {};
                  renderModal(menuData, menusPadre);
@@ -140,90 +127,103 @@ function renderModal(menu = {}, menusPadre = []) {
             <div class="modal-body">
                 <div id="alertMenu" class="alert d-none" role="alert"></div>
                 
-                <!-- Nombre del menú con validación en tiempo real -->
-                <div class="mb-3">
-                    <label class="form-label">Nombre <span class="text-danger">*</span></label>
-                    <input type="text" name="nombre_menu" class="form-control" value="${menu.nombre_menu || ''}" required maxlength="50" 
-                           oninput="validarNombreMenu(this); actualizarVistaPreviaMenu()" 
-                           onblur="validarNombreMenu(this)">
-                    <div id="nombreMenuFeedback" class="invalid-feedback"></div>
-                    <div id="nombreMenuValid" class="valid-feedback">Nombre disponible</div>
-                </div>
-                
-                <!-- Checkbox Es submenú -->
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" name="es_submenu" id="submenuCheck" 
-                           ${menu.es_submenu ? 'checked' : ''} 
-                           onchange="toggleMenuPadre(); actualizarVistaPreviaMenu()">
-                    <label class="form-check-label" for="submenuCheck">
-                        <i class="bi bi-diagram-2"></i> ¿Es submenú?
-                    </label>
-                    <div class="form-text">Si está marcado, debe seleccionar un menú padre</div>
-                </div>
-                
-                <!-- Menú Padre (habilitado solo si es submenú) -->
-                <div class="mb-3" id="menuPadreContainer">
-                    <label class="form-label">Menú Padre <span id="menuPadreRequired" class="text-danger d-none">*</span></label>
-                    <select name="menu_padre_id" class="form-select" id="menuPadreSelect" 
-                            onchange="validarMenuPadre(); actualizarVistaPreviaMenu()" 
-                            ${!menu.es_submenu ? 'disabled' : ''}>
-                        <option value="">-- Seleccione un menú padre --</option>
-                        ${menusPrincipales.map(m => `
-                            <option value="${m.id}" ${String(menu.menu_padre_id) === String(m.id) ? 'selected' : ''}>
-                                <i class="${m.icono || 'bi bi-folder'}"></i> ${m.nombre_menu}
-                            </option>
-                        `).join('')}
-                    </select>
-                    <div id="menuPadreFeedback" class="invalid-feedback"></div>
-                    <div class="form-text">Solo se muestran menús principales activos</div>
-                </div>
-                
-                <!-- Orden con validación por tipo -->
-                <div class="mb-3">
-                    <label class="form-label">Orden <span class="text-danger">*</span></label>
-                    <input type="number" name="orden" class="form-control" value="${menu.orden || ''}" required min="1" max="999"
-                           oninput="validarOrdenMenu(this); actualizarVistaPreviaMenu()" 
-                           onblur="validarOrdenMenu(this)">
-                    <div id="ordenMenuFeedback" class="invalid-feedback"></div>
-                    <div id="ordenMenuValid" class="valid-feedback">Orden disponible</div>
-                    <div class="form-text" id="ordenHelp">El orden debe ser único dentro del mismo tipo de menú</div>
-                </div>
-                
-                <!-- URL -->
-                <div class="mb-3">
-                    <label class="form-label">URL</label>
-                    <input type="text" name="data_url" class="form-control" value="${menu.data_url || ''}" 
-                           placeholder="./views/archivo.php" oninput="actualizarVistaPreviaMenu()">
-                    <div class="form-text">Ruta relativa al archivo de la vista</div>
-                </div>
-                
-                <!-- Icono -->
-                <div class="mb-3">
-                    <label class="form-label">Icono <i class="bi bi-info-circle" title="Selecciona un icono o escribe la clase manualmente"></i></label>
-                    <div class="input-group">
-                        <input type="text" name="icono" class="form-control" value="${menu.icono || ''}" 
-                               placeholder="bi bi-house" oninput="actualizarVistaPreviaMenu()">
-                        <button type="button" class="btn btn-outline-secondary" onclick="mostrarSelectorIconos()">
-                            <i class="bi bi-grid-3x3-gap"></i> Seleccionar
-                        </button>
-                    </div>
-                    <div id="iconoPreview" class="mt-2"></div>
-                    <div id="selectorIconos" class="mt-3 d-none">
-                        <div class="card">
-                            <div class="card-header">
-                                <h6 class="mb-0">Seleccionar Icono</h6>
+                <!-- Layout compacto en grid: dos columnas en desktop -->
+                <div class="container-fluid">
+                    <div class="row g-3">
+                        <!-- Columna izquierda -->
+                        <div class="col-12 col-md-6">
+                            <!-- Nombre del menú con validación en tiempo real -->
+                            <div class="mb-2">
+                                <label class="form-label">Nombre <span class="text-danger">*</span></label>
+                                <input type="text" name="nombre_menu" class="form-control" value="${menu.nombre_menu || ''}" required maxlength="50" 
+                                       oninput="validarNombreMenu(this); actualizarVistaPreviaMenu()" 
+                                       onblur="validarNombreMenu(this)">
+                                <div id="nombreMenuFeedback" class="invalid-feedback"></div>
+                                <div id="nombreMenuValid" class="valid-feedback">Nombre disponible</div>
                             </div>
-                            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
-                                <div class="row g-2" id="iconosGrid">
-                                    ${generarIconosComunes()}
+
+                            <!-- URL -->
+                            <div class="mb-2">
+                                <label class="form-label">URL</label>
+                                <input type="text" name="data_url" class="form-control" value="${menu.data_url || ''}" 
+                                       placeholder="./views/archivo.php" oninput="actualizarVistaPreviaMenu()">
+                                <div class="form-text">Ruta relativa al archivo de la vista</div>
+                            </div>
+                        </div>
+
+                        <!-- Columna derecha -->
+                        <div class="col-12 col-md-6">
+                            <!-- Checkbox Es submenú y Menú Padre -->
+                            <div class="mb-2">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" name="es_submenu" id="submenuCheck" value="1" 
+                                           ${menu.es_submenu ? 'checked' : ''} 
+                                           onchange="toggleMenuPadre(); actualizarVistaPreviaMenu(); sugerirProximoOrden()">
+                                    <label class="form-check-label" for="submenuCheck">
+                                        <i class="bi bi-diagram-2"></i> ¿Es submenú?
+                                    </label>
                                 </div>
+                                <div id="menuPadreContainer">
+                                    <label class="form-label">Menú Padre <span id="menuPadreRequired" class="text-danger d-none">*</span></label>
+                                    <select name="menu_padre_id" class="form-select" id="menuPadreSelect" 
+                                            onchange="validarMenuPadre(); actualizarVistaPreviaMenu(); sugerirProximoOrden()" 
+                                            data-current-parent="${menu.menu_padre_id || ''}" 
+                                            ${!menu.es_submenu ? 'disabled' : ''}>
+                                        <option value="">-- Seleccione un menú padre --</option>
+                                        ${menusPrincipales.map(m => `
+                                            <option value="${m.id}" ${String(menu.menu_padre_id) === String(m.id) ? 'selected' : ''}>
+                                                ${m.nombre_menu}
+                                            </option>
+                                        `).join('')}
+                                    </select>
+                                    <div id="menuPadreFeedback" class="invalid-feedback"></div>
+                                    <div class="form-text">Menús principales activos</div>
+                                </div>
+                            </div>
+
+                            <!-- Orden con validación por tipo -->
+                            <div class="mb-2">
+                                <label class="form-label">Orden <span class="text-danger">*</span></label>
+                                <input type="number" name="orden" class="form-control" value="${menu.orden || ''}" required min="1" max="999"
+                                       oninput="validarOrdenMenu(this); actualizarVistaPreviaMenu()" 
+                                       onblur="validarOrdenMenu(this)">
+                                <div id="ordenMenuFeedback" class="invalid-feedback"></div>
+                                <div id="ordenMenuValid" class="valid-feedback">Orden disponible</div>
+                                <div class="form-text" id="ordenHelp">El orden debe ser único dentro del mismo tipo de menú</div>
+                            </div>
+
+                            <!-- Icono -->
+                            <div class="mb-2">
+                                <label class="form-label">Icono</label>
+                                <div class="input-group">
+                                    <input type="text" name="icono" class="form-control" value="${menu.icono || ''}" 
+                                           placeholder="bi bi-house" oninput="actualizarVistaPreviaMenu()">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="mostrarSelectorIconos()">
+                                        <i class="bi bi-grid-3x3-gap"></i> Seleccionar
+                                    </button>
+                                </div>
+                                <div id="iconoPreview" class="mt-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Selector de Iconos (colapsable, fuera del flujo principal) -->
+                <div id="selectorIconos" class="mt-2 d-none">
+                    <div class="card">
+                        <div class="card-header py-2">
+                            <h6 class="mb-0">Seleccionar Icono</h6>
+                        </div>
+                        <div class="card-body" style="max-height: 260px; overflow-y: auto;">
+                            <div class="row g-2" id="iconosGrid">
+                                ${generarIconosComunes()}
                             </div>
                         </div>
                     </div>
                 </div>
                 
                 <!-- Vista previa simplificada -->
-                <div class="card mt-3" id="vistaPreviaMenu" style="display: none;">
+                <div class="card mt-2" id="vistaPreviaMenu" style="display: none;">
                     <div class="card-header bg-primary text-white py-2">
                         <h6 class="mb-0"><i class="bi bi-eye me-2"></i>Vista previa del menú</h6>
                     </div>
@@ -267,6 +267,20 @@ function renderModal(menu = {}, menusPadre = []) {
         setTimeout(() => {
             toggleMenuPadre();
             actualizarVistaPreviaMenu();
+            // Sugerir orden al abrir si se está creando o el campo está vacío
+            const ordenInputInit = document.querySelector('input[name="orden"]');
+            if (ordenInputInit && (!menu.id || !ordenInputInit.value)) {
+                sugerirProximoOrden();
+            }
+            // Marcar cuando el usuario edita manualmente el orden para no sobrescribir
+            if (ordenInputInit) {
+                // Al iniciar el modal, consideramos que el usuario aún NO ha editado en esta sesión
+                ordenInputInit.dataset.userEdited = 'false';
+                ordenInputInit.addEventListener('input', () => {
+                    ordenInputInit.dataset.userEdited = 'true';
+                    ordenInputInit.dataset.autoSuggested = 'false';
+                });
+            }
             
             // Si es edición, validar campos existentes
             if (menu.id) {
@@ -279,16 +293,38 @@ function renderModal(menu = {}, menusPadre = []) {
     }
 }
 
-// Nueva función para manejar el toggle del menú padre
-function toggleMenuPadre() {
+// Helper: obtener el select de Menú Padre (soporta modal y vista estática)
+/**
+ * Internal helper: obtiene el `select` de menú padre.
+ * Compatibilidad: funciona tanto dentro del modal como en vistas estáticas.
+ */
+function getMenuPadreSelect() {
+    return document.getElementById('menuPadreSelect') || document.getElementById('menuPadre');
+}
+
+/**
+ * Internal helper: detecta si el formulario está marcado como submenú.
+ * Compatibilidad: soporta modal y posibles vistas estáticas.
+ */
+function isSubmenu() {
     const submenuCheck = document.getElementById('submenuCheck');
-    const menuPadreSelect = document.getElementById('menuPadreSelect');
+    if (submenuCheck) return !!submenuCheck.checked;
+    const tipoMenu = document.getElementById('tipoMenu');
+    return tipoMenu ? tipoMenu.value === 'submenu' : false;
+}
+
+/**
+ * Internal UI: habilita/deshabilita el selector de menú padre según `es_submenu`.
+ * También actualiza el texto de ayuda y revalida el orden.
+ */
+function toggleMenuPadre() {
+    const menuPadreSelect = getMenuPadreSelect();
     const menuPadreRequired = document.getElementById('menuPadreRequired');
     const ordenHelp = document.getElementById('ordenHelp');
     
-    if (!submenuCheck || !menuPadreSelect) return;
+    if (!menuPadreSelect) return;
     
-    const esSubmenu = submenuCheck.checked;
+    const esSubmenu = isSubmenu();
     
     // Habilitar/deshabilitar selector de menú padre
     menuPadreSelect.disabled = !esSubmenu;
@@ -325,25 +361,31 @@ function toggleMenuPadre() {
     if (ordenInput && ordenInput.value) {
         validarOrdenMenu(ordenInput);
     }
+    // Intentar sugerir orden si el campo aún está vacío
+    if (ordenInput && !ordenInput.value) {
+        sugerirProximoOrden();
+    }
 }
 
 // Función para cargar menús padre disponibles
 function cargarMenusPadre() {
-    const menuPadreSelect = document.getElementById('menuPadreSelect');
+    const menuPadreSelect = getMenuPadreSelect();
     if (!menuPadreSelect) return;
     
     // Obtener el ID del menú actual (si estamos editando)
     const menuActualId = document.querySelector('input[name="id"]').value;
+    // Obtener el padre actual si existe (establecido en renderModal)
+    const padreActualAttr = menuPadreSelect.getAttribute('data-current-parent');
+    const padreActualId = padreActualAttr ? String(padreActualAttr) : '';
     
     // Hacer petición para obtener todos los menús
     const formData = new FormData();
     formData.append('accion', 'obtener');
     
-    fetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
+    standardFetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
         method: 'POST',
         body: formData
     })
-    .then(response => response.json())
     .then(data => {
         if (data.success && data.data) {
             // Filtrar solo menús principales (que no son submenús)
@@ -363,6 +405,14 @@ function cargarMenusPadre() {
                 menuPadreSelect.appendChild(option);
             });
             
+            // Si existe un padre actual y está entre las opciones, seleccionarlo
+            if (padreActualId) {
+                const exists = Array.from(menuPadreSelect.options).some(opt => String(opt.value) === padreActualId);
+                if (exists) {
+                    menuPadreSelect.value = padreActualId;
+                }
+            }
+
             // Si no hay menús principales disponibles
             if (menusPrincipales.length === 0) {
                 const option = document.createElement('option');
@@ -371,16 +421,22 @@ function cargarMenusPadre() {
                 option.disabled = true;
                 menuPadreSelect.appendChild(option);
             }
+
+            // Validar estado después de cargar y (posible) seleccionar
+            validarMenuPadre();
         }
     })
     .catch(error => {
         console.error('Error cargando menús padre:', error);
         // En caso de error, mostrar mensaje
-        menuPadreSelect.innerHTML = '<option value="">Error cargando menús padre</option>';
+        menuPadreSelect.innerHTML = `<option value="">${error && error.message ? error.message : 'Error cargando menús padre'}</option>`;
     });
 }
 
-// Nueva función para validar nombre de menú en tiempo real
+/**
+ * Validación en tiempo real del nombre del menú.
+ * Realiza verificación de duplicados vía servidor y aplica estilos de feedback.
+ */
 function validarNombreMenu(input) {
     const nombre = input.value.trim();
     const menuId = document.querySelector('input[name="id"]').value;
@@ -404,11 +460,10 @@ function validarNombreMenu(input) {
     formData.append('nombre_menu', nombre);
     if (menuId) formData.append('id', menuId);
     
-    fetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
+    standardFetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
         method: 'POST',
         body: formData
     })
-    .then(response => response.json())
     .then(data => {
         if (data.success) {
             // Si la respuesta es exitosa, verificar si está disponible
@@ -427,12 +482,16 @@ function validarNombreMenu(input) {
     });
 }
 
-// Nueva función para validar orden de menú
+/**
+ * Validación en tiempo real del orden del menú.
+ * Considera contexto de submenú/menú principal y padre seleccionado.
+ */
 function validarOrdenMenu(input) {
     const orden = parseInt(input.value);
     const menuId = document.querySelector('input[name="id"]').value;
-    const esSubmenu = document.getElementById('submenuCheck').checked;
-    const menuPadreId = document.getElementById('menuPadreSelect').value;
+    const esSubmenu = isSubmenu();
+    const menuPadreSelect = getMenuPadreSelect();
+    const menuPadreId = menuPadreSelect ? menuPadreSelect.value : '';
     
     // Limpiar estados previos
     input.classList.remove('is-valid', 'is-invalid');
@@ -451,11 +510,10 @@ function validarOrdenMenu(input) {
     }
     if (menuId) formData.append('id', menuId);
     
-    fetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
+    standardFetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
         method: 'POST',
         body: formData
     })
-    .then(response => response.json())
     .then(data => {
         if (data.success) {
             // Si la respuesta es exitosa, verificar si está disponible
@@ -475,17 +533,80 @@ function validarOrdenMenu(input) {
     });
 }
 
+// Sugerencia automática del próximo número de orden
+// Calcula el máximo orden en el contexto actual y propone max+1 sin sobrescribir
+function sugerirProximoOrden() {
+    const ordenInput = document.querySelector('input[name="orden"]');
+    if (!ordenInput) return;
+
+    const esSubmenu = isSubmenu();
+    const menuPadreSelect = getMenuPadreSelect();
+    const menuPadreId = menuPadreSelect ? menuPadreSelect.value : '';
+
+    // Para submenú sin padre seleccionado, no sugerir aún
+    if (esSubmenu && !menuPadreId) {
+        const ordenHelp = document.getElementById('ordenHelp');
+        if (ordenHelp) {
+            const base = 'El orden debe ser único entre submenús del mismo menú padre';
+            ordenHelp.textContent = `${base} · Seleccione un menú padre para sugerir`;
+        }
+        return;
+    }
+
+    const fd = new FormData();
+    fd.append('accion', 'sugerir_orden');
+    if (esSubmenu && menuPadreId) {
+        fd.append('menu_padre_id', menuPadreId);
+    }
+
+    standardFetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
+        method: 'POST',
+        body: fd
+    })
+    .then(resp => {
+        if (!resp || resp.success !== true) return;
+        const sugeridoRaw = resp.data && resp.data.next_order ? parseInt(resp.data.next_order, 10) : 1;
+        const sugerido = isNaN(sugeridoRaw) ? 1 : sugeridoRaw;
+
+        // Actualizar ayuda con sugerencia siempre
+        const ordenHelp = document.getElementById('ordenHelp');
+        if (ordenHelp) {
+            const base = isSubmenu() ?
+                'El orden debe ser único entre submenús del mismo menú padre' :
+                'El orden debe ser único entre menús principales';
+            ordenHelp.textContent = `${base} · Valor sugerido: ${sugerido} (puedes cambiarlo)`;
+        }
+
+        // Actualizar el input si el usuario NO ha editado en esta sesión
+        const userEdited = ordenInput.dataset.userEdited === 'true';
+        if (!userEdited) {
+            ordenInput.value = String(sugerido);
+            ordenInput.dataset.autoSuggested = 'true';
+            // Validar inmediatamente para marcar estado visual
+            validarOrdenMenu(ordenInput);
+        }
+    })
+    .catch(error => {
+        console.error('Error sugiriendo orden:', error);
+    });
+}
+
+// Limpieza: sin debounce; mantener comportamiento stock de sugerirProximoOrden
+
 // Nueva función para validar menú padre
+/**
+ * Validación del selector de menú padre cuando `es_submenu` está activo.
+ * Aplica feedback visual y mensajes en el `invalid-feedback` correspondiente.
+ */
 function validarMenuPadre() {
-    const submenuCheck = document.getElementById('submenuCheck');
-    const menuPadreSelect = document.getElementById('menuPadreSelect');
+    const menuPadreSelect = getMenuPadreSelect();
     
-    if (!submenuCheck || !menuPadreSelect) return;
+    if (!menuPadreSelect) return;
     
     // Limpiar estados previos
     menuPadreSelect.classList.remove('is-valid', 'is-invalid');
     
-    const esSubmenu = submenuCheck.checked;
+    const esSubmenu = isSubmenu();
     const menuPadreId = menuPadreSelect.value;
     
     if (esSubmenu) {
@@ -500,7 +621,10 @@ function validarMenuPadre() {
     }
 }
 
-// Funciones auxiliares para mostrar estados de validación
+/**
+ * Internal UI helper: marca campo con error y actualiza `invalid-feedback`.
+ * Nota: existe una versión global similar en `modal-handler.js`.
+ */
 function mostrarErrorCampo(input, feedbackId, mensaje) {
     input.classList.remove('is-valid');
     input.classList.add('is-invalid');
@@ -510,107 +634,103 @@ function mostrarErrorCampo(input, feedbackId, mensaje) {
     }
 }
 
+/** Internal UI helper: marca campo como válido (estado de éxito). */
 function mostrarExitoCampo(input, validId) {
     input.classList.remove('is-invalid');
     input.classList.add('is-valid');
 }
 
+/**
+ * Vista previa del menú en el modal.
+ * Actualiza icono, texto y sección de padre de forma tolerante si faltan elementos.
+ */
 function actualizarVistaPreviaMenu() {
-    // Obtener elementos del formulario usando los nombres correctos de renderModal
-    const nombreInput = document.querySelector('input[name="nombre_menu"]');
-    const submenuCheck = document.getElementById('submenuCheck');
-    const iconoInput = document.querySelector('input[name="icono"]');
-    const menuPadreSelect = document.getElementById('menuPadreSelect');
+    // Inputs: soportar modal y vista estática
+    const nombreInput = document.querySelector('input[name="nombre_menu"]') || document.getElementById('nombreMenu');
+    const iconoInput = document.querySelector('input[name="icono"]') || document.getElementById('iconoMenu');
+    const menuPadreSelect = getMenuPadreSelect();
+    const esSubmenu = isSubmenu();
     
     const nombre = nombreInput?.value?.trim() || '';
-    const esSubmenu = submenuCheck?.checked || false;
     const icono = iconoInput?.value?.trim() || '';
     const menuPadreText = menuPadreSelect?.options[menuPadreSelect.selectedIndex]?.text || '';
-    
-    // Elementos de la nueva vista previa
-    const previewDiv = document.getElementById('vistaPreviaMenu');
-    const previewIcon = document.getElementById('preview-menu-icon');
-    const previewText = document.getElementById('preview-menu-text');
-    const previewSubmenuIndicator = document.getElementById('preview-submenu-indicator');
-    const previewParentInfo = document.getElementById('preview-parent-info');
-    const previewParentName = document.getElementById('preview-parent-name');
-    
+
+    // Previews: compatibilidad con IDs de modal y vista
+    const previewDiv = document.getElementById('vistaPreviaMenu') || document.getElementById('menuPreviewContainer');
+    const previewIcon = document.getElementById('preview-menu-icon') || document.getElementById('previewIcon');
+    const previewText = document.getElementById('preview-menu-text') || document.getElementById('previewText');
+    const previewSubmenuIndicator = document.getElementById('preview-submenu-indicator') || document.getElementById('previewSubmenuIndicator');
+    const previewParentInfo = document.getElementById('preview-parent-info') || document.getElementById('previewSubmenuContainer');
+    const previewParentName = document.getElementById('preview-parent-name') || document.getElementById('previewParentName');
+
     if (!previewDiv) return;
-    
-    // Mostrar vista previa solo si hay nombre
-    if (nombre) {
-        previewDiv.style.display = 'block';
-        
-        // Actualizar icono
-        if (previewIcon) {
-            previewIcon.className = (icono || 'bi bi-circle') + ' me-2';
+
+    // Mostrar/Ocultar la vista previa según haya nombre
+    if (!nombre) {
+        previewDiv.style.display = 'none';
+        return;
+    }
+    previewDiv.style.display = 'block';
+
+    // Actualizar icono
+    if (previewIcon) {
+        const baseIcon = icono || 'bi bi-circle';
+        previewIcon.className = baseIcon + ' me-2';
+        // Ajuste opcional de tamaño si el elemento lo soporta
+        if (previewIcon.style) {
             previewIcon.style.fontSize = '16px';
         }
-        
-        // Actualizar texto del menú
-        if (previewText) {
-            previewText.textContent = nombre;
-        }
-        
-        // Manejar indicador de submenú y información del padre
-        if (esSubmenu) {
-            // Es un submenú - no mostrar indicador de chevron
-            if (previewSubmenuIndicator) {
-                previewSubmenuIndicator.style.display = 'none';
-            }
-            
-            // Mostrar información del menú padre si está seleccionado
-            if (menuPadreText && menuPadreText !== '-- Seleccione un menú padre --' && previewParentInfo && previewParentName) {
-                previewParentInfo.style.display = 'block';
-                previewParentName.textContent = menuPadreText;
-            } else if (previewParentInfo) {
-                previewParentInfo.style.display = 'none';
-            }
-        } else {
-            // Es un menú principal - mostrar indicador de que puede tener submenús
-            if (previewSubmenuIndicator) {
-                previewSubmenuIndicator.style.display = 'inline';
-            }
-            
-            // Ocultar información del menú padre
-            if (previewParentInfo) {
-                previewParentInfo.style.display = 'none';
+    }
+
+    // Actualizar texto del menú
+    if (previewText) {
+        previewText.textContent = nombre;
+    }
+
+    // Manejo de indicador y texto de padre
+    if (esSubmenu) {
+        if (previewSubmenuIndicator) previewSubmenuIndicator.style.display = 'none';
+        if (previewParentInfo) {
+            const hasParent = !!menuPadreText && menuPadreText !== '-- Seleccione un menú padre --' && menuPadreText !== 'Sin menú padre';
+            previewParentInfo.style.display = 'block';
+            if (previewParentName) {
+                previewParentName.textContent = hasParent ? menuPadreText : 'Seleccione un menú padre';
             }
         }
-        
-        // Actualizar también el preview del icono en el selector si existe
-        const iconoPreviewDiv = document.getElementById('iconoPreview');
-        if (iconoPreviewDiv) {
-            if (icono) {
-                iconoPreviewDiv.innerHTML = `<i class="${icono}" style="font-size:1.5rem;"></i>`;
-            } else {
-                iconoPreviewDiv.innerHTML = '';
-            }
-        }
-        
     } else {
-        previewDiv.style.display = 'none';
+        if (previewSubmenuIndicator) previewSubmenuIndicator.style.display = 'inline';
+        if (previewParentInfo) previewParentInfo.style.display = 'none';
+    }
+
+    // Vista previa del icono auxiliar (selector de iconos)
+    const iconoPreviewInline = document.getElementById('previewIcono') || document.getElementById('iconoPreview');
+    if (iconoPreviewInline) {
+        iconoPreviewInline.innerHTML = icono ? `<i class="${icono}" style="font-size:1.5rem;"></i>` : '';
     }
 }
 
 
 function guardarMenu(e) {
     e.preventDefault();
-    const formData = new FormData(e.target);
+    const form = e.target;
+    const formData = new FormData(form);
+    // Robustez: asegurar que el ID se incluya siempre en el envío
+    const hiddenIdInput = document.querySelector('input[name="id"]');
+    const currentId = hiddenIdInput && hiddenIdInput.value ? hiddenIdInput.value : '';
+    if (currentId) {
+        formData.set('id', currentId);
+    }
+    // Normalizar envío del checkbox de submenú (browser envía "on" por defecto)
+    const submenuCheck = document.getElementById('submenuCheck');
+    const esSubmenu = submenuCheck && submenuCheck.checked ? '1' : '0';
+    formData.set('es_submenu', esSubmenu);
     formData.append('accion', 'guardar');
 
-    fetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
+    standardFetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
         method: 'POST',
         body: formData
     })
-    .then(response => {
-        // Siempre intentar parsear la respuesta JSON, incluso en errores HTTP
-        return response.json().then(data => {
-            return { data, status: response.status, ok: response.ok };
-        });
-    })
-    .then(result => {
-        const { data, status, ok } = result;
+    .then(data => {
         if (data.success) {
             bootstrap.Modal.getInstance(document.getElementById('modalMenu')).hide();
             cargarTablaMenus();
@@ -625,9 +745,12 @@ function guardarMenu(e) {
             
             // Personalizar mensaje según el tipo de error
             if (data.message) {
-                if (data.message.includes('orden ya existe')) {
+                if (data.code === 'DUPLICATE_ORDER' || data.message.includes('orden')) {
                     errorType = 'warning';
-                    errorMessage = data.message + '\n\nSugerencia: Verifique el orden asignado y elija un número diferente para este nivel jerárquico.';
+                    // Si no hay ID presente, es posible que el envío se haya tratado como creación
+                    const sentId = formData.get('id');
+                    const idHint = sentId ? '' : '\n\nNota: Detectamos que no se envió el identificador del menú. Si estabas editando, reabre el modal desde el ícono de editar y vuelve a intentar.';
+                    errorMessage = (data.message || 'Conflicto de orden') + '\n\nSugerencia: Verifique el orden asignado y elija un número diferente para este nivel jerárquico.' + idHint;
                 } else if (data.message.includes('referencia circular')) {
                     errorType = 'warning';
                     errorMessage = data.message + '\n\nSugerencia: Un menú no puede ser padre de sí mismo ni crear ciclos en la jerarquía.';
@@ -645,7 +768,7 @@ function guardarMenu(e) {
         }
     })
     .catch(error => {
-        ModalHandler.error('Error al guardar el menú.');
+        ModalHandler.error(error && error.message ? error.message : 'Error al guardar el menú.');
     });
 }
 
@@ -660,18 +783,11 @@ function mostrarConfirmacionDuplicado(mensaje, formDataOriginal) {
             // Usuario confirmó, agregar flag de confirmación y reenviar
             formDataOriginal.append('confirmar_duplicado', 'true');
             
-            fetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
+            standardFetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
                 method: 'POST',
                 body: formDataOriginal
             })
-            .then(response => {
-                // Siempre intentar parsear la respuesta JSON, incluso en errores HTTP
-                return response.json().then(data => {
-                    return { data, status: response.status, ok: response.ok };
-                });
-            })
-            .then(result => {
-                const { data, status, ok } = result;
+            .then(data => {
                 if (data.success) {
                     bootstrap.Modal.getInstance(document.getElementById('modalMenu')).hide();
                     cargarTablaMenus();
@@ -681,7 +797,7 @@ function mostrarConfirmacionDuplicado(mensaje, formDataOriginal) {
                 }
             })
             .catch(error => {
-                ModalHandler.error('Error al guardar el menú.');
+                ModalHandler.error(error && error.message ? error.message : 'Error al guardar el menú.');
             });
         },
         () => {
@@ -701,20 +817,11 @@ function eliminarMenu(id) {
                 formData.append('accion', 'eliminar');
                 formData.append('id', id);
 
-                fetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
+                standardFetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
                     method: 'POST',
-                    body: formData,
-                    credentials: 'include'
+                    body: formData
                 })
-                .then(response => {
-                    // Siempre intentar parsear la respuesta JSON, incluso en errores HTTP
-                    return response.json().then(data => {
-                        return { data, status: response.status, ok: response.ok };
-                    });
-                })
-                .then(result => {
-                    const { data, status, ok } = result;
-                    
+                .then(data => {
                     if (data.success) {
                         cargarTablaMenus();
                         if (typeof ModalHandler !== 'undefined') {
@@ -746,10 +853,11 @@ function eliminarMenu(id) {
                 })
                 .catch(error => {
                     console.error('Error al eliminar menú:', error);
+                    const msg = (error && error.message) ? error.message : 'Error al eliminar el menú';
                     if (typeof ModalHandler !== 'undefined') {
-                        ModalHandler.error('Error al eliminar el menú: ' + error.message);
+                        ModalHandler.error(msg);
                     } else {
-                        alert('Error al eliminar el menú: ' + error.message);
+                        alert(msg);
                     }
                 });
             }
@@ -761,12 +869,10 @@ function eliminarMenu(id) {
             formData.append('accion', 'eliminar');
             formData.append('id', id);
 
-            fetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
+            standardFetch(window.BASE_URL + 'controllers/GestionMenusController.php', {
                 method: 'POST',
-                body: formData,
-                credentials: 'include'
+                body: formData
             })
-            .then(response => response.json())
             .then(data => {
                 if (data.success) {
                     cargarTablaMenus();
@@ -777,13 +883,17 @@ function eliminarMenu(id) {
             })
             .catch(error => {
                 console.error('Error al eliminar menú:', error);
-                alert('Error al eliminar el menú');
+                alert(error && error.message ? error.message : 'Error al eliminar el menú');
             });
         }
     }
 }
 
 // Funciones para el selector de iconos
+/**
+ * Inicializa el selector de iconos en el modal.
+ * Pinta el grid con iconos comunes y sincroniza la vista previa.
+ */
 function inicializarSelectorIconos() {
     // Inicializar el grid de iconos (buscar tanto gridIconos como iconosGrid)
     let gridIconos = document.getElementById('gridIconos') || document.getElementById('iconosGrid');
@@ -805,20 +915,12 @@ function inicializarSelectorIconos() {
     }
 }
 
-function actualizarVistaPrevia() {
-    const inputIcono = document.getElementById('iconoMenu');
-    const previewIcono = document.getElementById('previewIcono');
-    
-    if (inputIcono && previewIcono) {
-        const icono = inputIcono.value.trim();
-        if (icono) {
-            previewIcono.innerHTML = `<i class="${icono}" style="font-size: 1.2rem;"></i>`;
-        } else {
-            previewIcono.innerHTML = '<span class="text-muted">Sin icono</span>';
-        }
-    }
-}
+// La vista previa de iconos se gestiona con `actualizarVistaPreviaIcono()`.
 
+/**
+ * Actualiza la vista previa del icono según el contenido del input `icono`.
+ * Compatibilidad: soporta IDs de modal y posibles vistas estáticas.
+ */
 function actualizarVistaPreviaIcono() {
     const inputIcono = document.querySelector('input[name="icono"]') || document.getElementById('iconoMenu');
     const previewIcono = document.getElementById('iconoPreview') || document.getElementById('previewIcono');
@@ -833,6 +935,10 @@ function actualizarVistaPreviaIcono() {
     }
 }
 
+/**
+ * Devuelve un grid HTML con un conjunto de iconos frecuentes.
+ * Se usa dentro del modal para facilitar selección visual.
+ */
 function generarIconosComunes() {
     const iconosComunes = [
         'bi bi-house', 'bi bi-house-fill', 'bi bi-speedometer2', 'bi bi-grid',
@@ -864,6 +970,9 @@ function generarIconosComunes() {
     `).join('');
 }
 
+/**
+ * Alterna la visibilidad del selector de iconos en el modal.
+ */
 function mostrarSelectorIconos() {
     const selector = document.getElementById('selectorIconos');
     if (selector) {
@@ -871,6 +980,9 @@ function mostrarSelectorIconos() {
     }
 }
 
+/**
+ * Maneja la selección de un icono desde el grid y actualiza vista previa.
+ */
 function seleccionarIcono(icono) {
     const inputIcono = document.querySelector('input[name="icono"]') || document.getElementById('iconoMenu');
     if (inputIcono) {
@@ -1017,8 +1129,8 @@ function generarFilasJerarquicas(menusJerarquicos) {
                 </td>
                 <td class="text-center">
                     <span class="d-inline-flex align-items-center">
-                        <span class="status-dot ${menu.estatus === 'A' ? 'status-dot--active' : 'status-dot--inactive'} me-2" title="${menu.estatus === 'A' ? 'Activo' : 'Inactivo'}"></span>
-                        <small class="text-muted">${menu.estatus === 'A' ? 'Activo' : 'Inactivo'}</small>
+                        <span class="status-dot ${menu.estatus === 'A' ? 'status-dot--active' : 'status-dot--disabled'}" title="${menu.estatus === 'A' ? 'Activo' : 'Desactivado'}"></span>
+                        <span class="status-dot__label ${menu.estatus === 'A' ? 'text-success' : 'text-warning'} fw-semibold small">${menu.estatus === 'A' ? 'Activo' : 'Desactivado'}</span>
                     </span>
                 </td>
                 <td>
@@ -1046,6 +1158,7 @@ window.toggleMenuPadre = toggleMenuPadre;
 window.validarNombreMenu = validarNombreMenu;
 window.validarOrdenMenu = validarOrdenMenu;
 window.validarMenuPadre = validarMenuPadre;
+window.sugerirProximoOrden = sugerirProximoOrden;
 window.abrirModal = abrirModal;
 window.guardarMenu = guardarMenu;
 window.eliminarMenu = eliminarMenu;

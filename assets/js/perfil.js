@@ -3,6 +3,12 @@
  * Maneja edición de datos personales y cambio de contraseña
  */
 
+// Normalizar BASE_URL para asegurar barra final y evitar rutas incorrectas
+if (typeof window !== 'undefined') {
+    var __baseRaw = window.BASE_URL || '/';
+    window.BASE_URL = __baseRaw.endsWith('/') ? __baseRaw : (__baseRaw + '/');
+}
+
 // Protección contra múltiples inicializaciones
 if (typeof window.perfilInitialized === 'undefined') {
     window.perfilInitialized = true;
@@ -84,16 +90,9 @@ function guardarPerfil() {
     btnGuardar.innerHTML = '<i class="spinner-border spinner-border-sm me-1"></i>Guardando...';
     btnGuardar.disabled = true;
 
-    fetch(window.BASE_URL + 'controllers/PerfilController.php', {
+    standardFetch(window.BASE_URL + 'controllers/PerfilController.php', {
         method: 'POST',
-        body: formData,
-        credentials: 'include'
-    })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        return response.json();
+        body: formData
     })
     .then(data => {
         if (data.success) {
@@ -117,11 +116,7 @@ function guardarPerfil() {
     })
     .catch(error => {
         console.error('Error:', error);
-        if (error.message.includes('JSON')) {
-            mostrarMensaje('Error en la respuesta del servidor', 'error');
-        } else {
-            mostrarMensaje('Error de conexión: ' + error.message, 'error');
-        }
+        mostrarMensaje((error && error.message) ? ('Error: ' + error.message) : 'Error de conexión', 'error');
     })
     .finally(() => {
         btnGuardar.innerHTML = textoOriginal;
@@ -211,16 +206,9 @@ function cambiarPassword() {
     formData.append('password_actual', passwordActual);
     formData.append('password_nueva', passwordNueva);
 
-    fetch(window.BASE_URL + 'controllers/PerfilController.php', {
+    standardFetch(window.BASE_URL + 'controllers/PerfilController.php', {
         method: 'POST',
-        body: formData,
-        credentials: 'include'
-    })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        return response.json();
+        body: formData
     })
     .then(data => {
         if (data.success) {
@@ -236,11 +224,7 @@ function cambiarPassword() {
     })
     .catch(error => {
         console.error('Error:', error);
-        if (error.message.includes('JSON')) {
-            mostrarMensaje('Error en la respuesta del servidor', 'error');
-        } else {
-            mostrarMensaje('Error de conexión: ' + error.message, 'error');
-        }
+        mostrarMensaje((error && error.message) ? ('Error: ' + error.message) : 'Error de conexión', 'error');
     })
     .finally(() => {
         btnCambiar.innerHTML = textoOriginal;
@@ -325,14 +309,22 @@ function mostrarMensaje(mensaje, tipo = 'info') {
  */
 function togglePassword(inputId, iconId) {
     const input = document.getElementById(inputId);
-    const icon = document.getElementById(iconId);
-    
+    // Permitir llamadas con un solo parámetro desde la vista
+    let resolvedIconId = iconId;
+    if (!resolvedIconId && inputId) {
+        // Derivar ID del icono: ej. passwordActual -> iconPasswordActual
+        resolvedIconId = 'icon' + inputId.charAt(0).toUpperCase() + inputId.slice(1);
+    }
+    const icon = resolvedIconId ? document.getElementById(resolvedIconId) : null;
+
+    if (!input) return;
+
     if (input.type === 'password') {
         input.type = 'text';
-        icon.className = 'bi bi-eye-slash';
+        if (icon) icon.className = 'bi bi-eye-slash';
     } else {
         input.type = 'password';
-        icon.className = 'bi bi-eye';
+        if (icon) icon.className = 'bi bi-eye';
     }
 }
 
@@ -365,6 +357,17 @@ function registrarEventListenersPerfil() {
         button.removeEventListener('click', togglePasswordHandler);
         button.addEventListener('click', togglePasswordHandler);
     });
+
+    // Recargar actividad reciente si el timeline existe
+    const timelineEl = document.getElementById('actividadRecienteTimeline');
+    if (timelineEl) {
+        try {
+            cargarActividadReciente();
+            console.log('🔄 Timeline de actividad reciente recargado');
+        } catch (e) {
+            console.error('No se pudo recargar la actividad reciente:', e);
+        }
+    }
 }
 
 /**
@@ -397,6 +400,9 @@ function togglePasswordHandler() {
 document.addEventListener('DOMContentLoaded', function() {
     console.log('✅ Script de perfil cargado correctamente');
     registrarEventListenersPerfil();
+
+    // Cargar actividad reciente desde bitácora
+    cargarActividadReciente();
 });
 
 // Ejecutar registrarEventListenersPerfil si estamos en la página de perfil
@@ -404,7 +410,117 @@ if (document.getElementById('btnEditarPerfil')) {
     registrarEventListenersPerfil();
 }
 
+// Ejecutar carga del timeline si el elemento existe (fallback si DOMContentLoaded ya ocurrió)
+if (document.getElementById('actividadRecienteTimeline')) {
+    try { cargarActividadReciente(); } catch(e) { console.error('Init actividad falló:', e); }
+}
+
 // Exposición global de funciones necesarias para onclick
 window.togglePassword = togglePassword;
+// Exponer funciones para ser utilizadas desde el cargador de vistas del menú
+window.cargarActividadReciente = cargarActividadReciente;
+window.registrarEventListenersPerfil = registrarEventListenersPerfil;
+
+/**
+ * Cargar actividad reciente del usuario desde el backend
+ */
+function cargarActividadReciente() {
+    const timeline = document.getElementById('actividadRecienteTimeline');
+    if (!timeline) return;
+
+    // Mostrar estado de carga
+    timeline.innerHTML = '<div class="text-muted small">Cargando actividad...</div>';
+
+    const formData = new FormData();
+    formData.append('action', 'actividad_reciente');
+
+    standardFetch(window.BASE_URL + 'controllers/PerfilController.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(resp => {
+        if (!resp || !resp.success) {
+            throw new Error(resp && resp.message ? resp.message : 'Error al obtener actividad');
+        }
+        renderActividadReciente(resp.data || []);
+    })
+    .catch(err => {
+        console.error('Error actividad reciente:', err);
+        timeline.innerHTML = '<div class="text-danger small">No se pudo cargar la actividad reciente.</div>';
+    });
+}
+
+/**
+ * Renderizar eventos en el timeline
+ */
+function renderActividadReciente(eventos) {
+    const timeline = document.getElementById('actividadRecienteTimeline');
+    if (!timeline) return;
+
+    if (!Array.isArray(eventos) || eventos.length === 0) {
+        timeline.innerHTML = '<div class="text-muted small">Sin actividad reciente.</div>';
+        return;
+    }
+
+    const html = eventos.map(e => {
+        const markerClass = mapTipoToClass(e.tipo);
+        const fecha = formatFecha(e.fecha);
+        const titulo = sanitizeText(e.accion || 'Actividad');
+        const descripcion = e.descripcion ? `<br><small class="text-muted">${sanitizeText(e.descripcion)}</small>` : '';
+        return `
+            <div class="timeline-item">
+                <div class="timeline-marker ${markerClass}"></div>
+                <div class="timeline-content">
+                    <small class="mb-0 fw-semibold">${titulo}</small>
+                    <br><small class="text-muted">${fecha}</small>
+                    ${descripcion}
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    timeline.innerHTML = html;
+}
+
+/**
+ * Mapear tipo visual a clase de Bootstrap
+ */
+function mapTipoToClass(tipo) {
+    switch (tipo) {
+        case 'success': return 'bg-success';
+        case 'danger': return 'bg-danger';
+        case 'warning': return 'bg-warning';
+        case 'info': return 'bg-info';
+        default: return 'bg-secondary';
+    }
+}
+
+/**
+ * Formatear fecha a dd/mm/yyyy HH:MM
+ */
+function formatFecha(fechaStr) {
+    if (!fechaStr) return 'Fecha no disponible';
+    const d = new Date(fechaStr.replace(' ', 'T'));
+    if (isNaN(d.getTime())) return fechaStr;
+    const pad = n => String(n).padStart(2, '0');
+    const dd = pad(d.getDate());
+    const mm = pad(d.getMonth() + 1);
+    const yyyy = d.getFullYear();
+    const hh = pad(d.getHours());
+    const min = pad(d.getMinutes());
+    return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+}
+
+/**
+ * Sanitizar texto simple para evitar inyección en HTML
+ */
+function sanitizeText(txt) {
+    return String(txt)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
 
 } // Fin de la protección contra múltiples inicializaciones

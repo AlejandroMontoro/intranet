@@ -1,17 +1,25 @@
 <?php
 session_start();
 require_once __DIR__ . '/BaseController.php';
-require_once __DIR__ . '/../models/Usuario.php';
+require_once __DIR__ . '/../models/UsuarioModel.php';
 require_once __DIR__ . '/../models/RolModel.php';
+require_once __DIR__ . '/../helpers/BitacoraServicio.php';
 
 class UsuarioController extends BaseController {
     private $usuarioModel;
     private $rolModel;
     
     public function __construct() {
-        $this->usuarioModel = new Usuario();
+        $this->usuarioModel = new UsuarioModel();
         $this->rolModel = new RolModel();
+        
     }
+
+
+    /**
+     * Verificación silenciosa de permisos (sin enviar respuesta)
+     */
+    
     
     /**
      * Procesar las peticiones AJAX
@@ -53,6 +61,7 @@ class UsuarioController extends BaseController {
                 case 'verificar_email':
                     $this->verificarEmail();
                     break;
+                
                 default:
                     $this->sendErrorResponse('Acción no válida');
                     break;
@@ -62,11 +71,26 @@ class UsuarioController extends BaseController {
             $this->sendErrorResponse('Error interno del servidor', 500);
         }
     }
+
+    /**
+     * Endpoint de diagnóstico para auditar permisos efectivos en sesión
+     * Útil para validar discrepancias entre la vista y la BD/SESION
+     */
+    
+
+    /**
+     * Obtener permisos otorgados por los roles del usuario (solo lectura)
+     */
+    
+
     
     /**
      * Listar todos los usuarios con sus roles
      */
     private function listarUsuarios() {
+        if (!$this->requireAuthentication()) {
+            return;
+        }
         try {
             $usuarios = $this->usuarioModel->obtenerTodos();
             
@@ -131,6 +155,9 @@ class UsuarioController extends BaseController {
      * Obtener un usuario específico
      */
     private function obtenerUsuario() {
+        if (!$this->requireAuthentication()) {
+            return;
+        }
         $id = $_POST['id'] ?? $_GET['id'] ?? 0;
         
         if (!$id) {
@@ -160,10 +187,18 @@ class UsuarioController extends BaseController {
      * Crear un nuevo usuario
      */
     private function crearUsuario() {
+        if (!$this->requireAuthentication()) {
+            return;
+        }
+        $bitacora = new BitacoraServicio();
         // Campos obligatorios para crear un usuario
         $requiredFields = ['id_usuario', 'nombres', 'apellidos', 'email', 'password'];
         foreach ($requiredFields as $field) {
             if (empty($_POST[$field])) {
+                $bitacora->registrarEvento('USUARIO_CREAR', 'denegado', [
+                    'tipo_recurso' => 'usuario',
+                    'descripcion' => "Campo requerido faltante: $field"
+                ]);
                 $this->sendErrorResponse("El campo $field es requerido");
                 return;
             }
@@ -172,12 +207,21 @@ class UsuarioController extends BaseController {
         try {
             // Verificar que el ID de usuario no exista
             if ($this->usuarioModel->existe($_POST['id_usuario'])) {
+                $bitacora->registrarEvento('USUARIO_CREAR', 'denegado', [
+                    'tipo_recurso' => 'usuario',
+                    'id_recurso' => intval($_POST['id_usuario']),
+                    'descripcion' => 'ID de usuario ya existe'
+                ]);
                 $this->sendErrorResponse('El ID de usuario ya existe');
                 return;
             }
             
             // Verificar que el email no esté en uso
             if ($this->usuarioModel->emailEnUso($_POST['email'])) {
+                $bitacora->registrarEvento('USUARIO_CREAR', 'denegado', [
+                    'tipo_recurso' => 'usuario',
+                    'descripcion' => 'Email en uso'
+                ]);
                 $this->sendErrorResponse('El email ya está en uso');
                 return;
             }
@@ -191,6 +235,20 @@ class UsuarioController extends BaseController {
                 'password' => $_POST['password'],
                 'estatus' => $_POST['estatus'] ?? 'A'
             ];
+
+            // Validar selección de rol única (si se proporcionan roles)
+            if (isset($_POST['roles'])) {
+                $rolesInput = $_POST['roles'];
+                // Normalizar a arreglo
+                if (!is_array($rolesInput)) {
+                    $rolesInput = [$rolesInput];
+                }
+                // Solo se permite un rol por usuario
+                if (count($rolesInput) !== 1) {
+                    $this->sendErrorResponse('Por el momento solo se permite un rol por usuario');
+                    return;
+                }
+            }
             
             // Crear usuario
             $resultado = $this->usuarioModel->crear($datosUsuario);
@@ -198,14 +256,29 @@ class UsuarioController extends BaseController {
             if ($resultado) {
                 // Asignar roles si se proporcionaron
                 if (!empty($_POST['roles']) && is_array($_POST['roles'])) {
-                    $this->asignarRoles($_POST['id_usuario'], $_POST['roles']);
+                    // Asegurar asignación única
+                    $rolesUnicos = array_slice($_POST['roles'], 0, 1);
+                    $this->asignarRoles($_POST['id_usuario'], $rolesUnicos);
                 }
+                $bitacora->registrarEvento('USUARIO_CREAR', 'exito', [
+                    'tipo_recurso' => 'usuario',
+                    'id_recurso' => intval($_POST['id_usuario']),
+                    'descripcion' => 'Usuario creado exitosamente'
+                ]);
                 
                 $this->sendSuccessResponse(null, 'Usuario creado exitosamente');
             } else {
+                $bitacora->registrarEvento('USUARIO_CREAR', 'error', [
+                    'tipo_recurso' => 'usuario',
+                    'descripcion' => 'Error al crear el usuario'
+                ]);
                 $this->sendErrorResponse('Error al crear el usuario');
             }
         } catch (Exception $e) {
+            $bitacora->registrarEvento('USUARIO_CREAR', 'error', [
+                'tipo_recurso' => 'usuario',
+                'descripcion' => 'Excepción al crear usuario'
+            ]);
             $this->sendErrorResponse('Error al crear el usuario: ' . $e->getMessage());
         }
     }
@@ -214,9 +287,17 @@ class UsuarioController extends BaseController {
      * Actualizar un usuario existente
      */
     private function actualizarUsuario() {
+        if (!$this->requireAuthentication()) {
+            return;
+        }
+        $bitacora = new BitacoraServicio();
         $id = $_POST['id'] ?? 0;
         
         if (!$id) {
+            $bitacora->registrarEvento('USUARIO_ACTUALIZAR', 'denegado', [
+                'tipo_recurso' => 'usuario',
+                'descripcion' => 'ID de usuario requerido'
+            ]);
             $this->sendErrorResponse('ID de usuario requerido');
             return;
         }
@@ -224,12 +305,22 @@ class UsuarioController extends BaseController {
         try {
             // Verificar que el usuario existe
             if (!$this->usuarioModel->existe($id)) {
+                $bitacora->registrarEvento('USUARIO_ACTUALIZAR', 'denegado', [
+                    'tipo_recurso' => 'usuario',
+                    'id_recurso' => intval($id),
+                    'descripcion' => 'Usuario no encontrado'
+                ]);
                 $this->sendErrorResponse('Usuario no encontrado');
                 return;
             }
             
             // Verificar email único (excluyendo el usuario actual)
             if (!empty($_POST['email']) && $this->usuarioModel->emailEnUso($_POST['email'], $id)) {
+                $bitacora->registrarEvento('USUARIO_ACTUALIZAR', 'denegado', [
+                    'tipo_recurso' => 'usuario',
+                    'id_recurso' => intval($id),
+                    'descripcion' => 'Email en uso por otro usuario'
+                ]);
                 $this->sendErrorResponse('El email ya está en uso por otro usuario');
                 return;
             }
@@ -257,14 +348,35 @@ class UsuarioController extends BaseController {
             if ($resultado) {
                 // Actualizar roles si se proporcionaron
                 if (isset($_POST['roles']) && is_array($_POST['roles'])) {
-                    $this->actualizarRoles($id, $_POST['roles']);
+                    // Validar selección única
+                    if (count($_POST['roles']) !== 1) {
+                        $this->sendErrorResponse('Por el momento solo se permite un rol por usuario');
+                        return;
+                    }
+                    $rolesUnicos = array_slice($_POST['roles'], 0, 1);
+                $this->actualizarRoles($id, $rolesUnicos);
                 }
+                $bitacora->registrarEvento('USUARIO_ACTUALIZAR', 'exito', [
+                    'tipo_recurso' => 'usuario',
+                    'id_recurso' => intval($id),
+                    'descripcion' => 'Usuario actualizado exitosamente'
+                ]);
                 
                 $this->sendSuccessResponse(null, 'Usuario actualizado exitosamente');
             } else {
+                $bitacora->registrarEvento('USUARIO_ACTUALIZAR', 'error', [
+                    'tipo_recurso' => 'usuario',
+                    'id_recurso' => intval($id),
+                    'descripcion' => 'Error al actualizar usuario'
+                ]);
                 $this->sendErrorResponse('Error al actualizar el usuario');
             }
         } catch (Exception $e) {
+            $bitacora->registrarEvento('USUARIO_ACTUALIZAR', 'error', [
+                'tipo_recurso' => 'usuario',
+                'id_recurso' => intval($id),
+                'descripcion' => 'Excepción al actualizar usuario'
+            ]);
             $this->sendErrorResponse('Error al actualizar el usuario: ' . $e->getMessage());
         }
     }
@@ -273,9 +385,17 @@ class UsuarioController extends BaseController {
      * Eliminar un usuario (soft delete)
      */
     private function eliminarUsuario() {
+        if (!$this->requireAuthentication()) {
+            return;
+        }
+        $bitacora = new BitacoraServicio();
         $id = $_POST['id'] ?? 0;
         
         if (!$id) {
+            $bitacora->registrarEvento('USUARIO_ELIMINAR', 'denegado', [
+                'tipo_recurso' => 'usuario',
+                'descripcion' => 'ID de usuario requerido'
+            ]);
             $this->sendErrorResponse('ID de usuario requerido');
             return;
         }
@@ -284,11 +404,26 @@ class UsuarioController extends BaseController {
             $resultado = $this->usuarioModel->eliminar($id);
             
             if ($resultado) {
+                $bitacora->registrarEvento('USUARIO_ELIMINAR', 'exito', [
+                    'tipo_recurso' => 'usuario',
+                    'id_recurso' => intval($id),
+                    'descripcion' => 'Usuario eliminado exitosamente'
+                ]);
                 $this->sendSuccessResponse(null, 'Usuario eliminado exitosamente');
             } else {
+                $bitacora->registrarEvento('USUARIO_ELIMINAR', 'error', [
+                    'tipo_recurso' => 'usuario',
+                    'id_recurso' => intval($id),
+                    'descripcion' => 'Error al eliminar usuario'
+                ]);
                 $this->sendErrorResponse('Error al eliminar el usuario');
             }
         } catch (Exception $e) {
+            $bitacora->registrarEvento('USUARIO_ELIMINAR', 'error', [
+                'tipo_recurso' => 'usuario',
+                'id_recurso' => intval($id),
+                'descripcion' => 'Excepción al eliminar usuario'
+            ]);
             $this->sendErrorResponse('Error al eliminar el usuario: ' . $e->getMessage());
         }
     }
@@ -297,10 +432,18 @@ class UsuarioController extends BaseController {
      * Cambiar estado de un usuario
      */
     private function cambiarEstadoUsuario() {
+        if (!$this->requireAuthentication()) {
+            return;
+        }
+        $bitacora = new BitacoraServicio();
         $id = $_POST['id'] ?? 0;
         $nuevoEstado = $_POST['estado'] ?? '';
         
         if (!$id || !$nuevoEstado) {
+            $bitacora->registrarEvento('USUARIO_CAMBIAR_ESTADO', 'denegado', [
+                'tipo_recurso' => 'usuario',
+                'descripcion' => 'ID y estado requeridos'
+            ]);
             $this->sendErrorResponse('ID de usuario y estado requeridos');
             return;
         }
@@ -310,11 +453,26 @@ class UsuarioController extends BaseController {
             
             if ($resultado) {
                 $estadoTexto = $nuevoEstado === 'A' ? 'activado' : 'desactivado';
+                $bitacora->registrarEvento('USUARIO_CAMBIAR_ESTADO', 'exito', [
+                    'tipo_recurso' => 'usuario',
+                    'id_recurso' => intval($id),
+                    'descripcion' => "Usuario $estadoTexto"
+                ]);
                 $this->sendSuccessResponse(null, "Usuario $estadoTexto exitosamente");
             } else {
+                $bitacora->registrarEvento('USUARIO_CAMBIAR_ESTADO', 'error', [
+                    'tipo_recurso' => 'usuario',
+                    'id_recurso' => intval($id),
+                    'descripcion' => 'Error al cambiar estado del usuario'
+                ]);
                 $this->sendErrorResponse('Error al cambiar el estado del usuario');
             }
         } catch (Exception $e) {
+            $bitacora->registrarEvento('USUARIO_CAMBIAR_ESTADO', 'error', [
+                'tipo_recurso' => 'usuario',
+                'id_recurso' => intval($id),
+                'descripcion' => 'Excepción al cambiar estado del usuario'
+            ]);
             $this->sendErrorResponse('Error al cambiar el estado: ' . $e->getMessage());
         }
     }
@@ -323,6 +481,9 @@ class UsuarioController extends BaseController {
      * Obtener todos los roles disponibles
      */
     private function obtenerRoles() {
+        if (!$this->requireAuthentication()) {
+            return;
+        }
         try {
             $roles = $this->rolModel->obtenerTodosLosRoles();
             $this->sendSuccessResponse($roles);
@@ -419,7 +580,7 @@ class UsuarioController extends BaseController {
             $botones .= '<i class="bi bi-pencil text-primary fs-5 cursor-pointer action-icon" onclick="editarUsuario(' . $usuario['id_usuario'] . ')" title="Editar"></i>';
         }
         
-        // Botón ver detalles
+        // Botón ver detalles (siempre disponible para autenticados)
         $botones .= '<i class="bi bi-eye-fill text-info fs-5 cursor-pointer action-icon" onclick="verUsuario(' . $usuario['id_usuario'] . ')" title="Ver detalles"></i>';
         
         // Botones de estado según el estatus actual
@@ -449,7 +610,7 @@ class UsuarioController extends BaseController {
      * Obtener color del avatar basado en el ID
      */
     private function getAvatarColor($id) {
-        require_once __DIR__ . '/../helpers/avatar-helper.php';
+        require_once __DIR__ . '/../helpers/AvatarHelper.php';
         return getAvatarColor($id);
     }
     
@@ -457,7 +618,7 @@ class UsuarioController extends BaseController {
      * Generar iniciales del nombre completo
      */
     private function getInitials($name) {
-        require_once __DIR__ . '/../includes/avatar-render.php';
+        require_once __DIR__ . '/../includes/AvatarRender.php';
         return getInitials($name);
     }
     

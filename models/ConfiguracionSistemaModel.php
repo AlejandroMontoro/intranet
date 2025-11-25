@@ -39,11 +39,11 @@ class ConfiguracionSistemaModel {
         }
         
         // Consulta optimizada con prepared statement y campos específicos
-        $stmt = $this->conn->prepare("SELECT id, nombre_sistema, descripcion_sistema, logo_sistema, 
-                                             session_timeout_minutos, modo_mantenimiento, mensaje_mantenimiento, 
-                                             version_sistema, email_administrador, email_cc 
-                                      FROM configuracion_sistema 
-                                      WHERE estatus = 'A' 
+        $stmt = $this->conn->prepare("SELECT id, nombre_sistema, descripcion_sistema, logo_sistema,
+                                             session_timeout_minutos, modo_mantenimiento, mensaje_mantenimiento,
+                                             version_sistema, email_administrador, email_cc, topbar_theme
+                                      FROM configuracion_sistema
+                                      WHERE estatus = 'A'
                                       LIMIT 1");
         
         if (!$stmt) {
@@ -88,40 +88,46 @@ class ConfiguracionSistemaModel {
                 $data['logo_sistema'] = $configActual['logo_sistema'] ?? '';
             }
             
-            // Preparar consulta optimizada
-            $sql = "UPDATE configuracion_sistema SET 
-                        nombre_sistema = ?, 
-                        descripcion_sistema = ?, 
-                        logo_sistema = ?, 
-                        session_timeout_minutos = ?, 
-                        modo_mantenimiento = ?, 
-                        mensaje_mantenimiento = ?, 
-                        version_sistema = ?,
-                        email_administrador = ?,
-                        email_cc = ?
-                    WHERE id = 1 AND estatus = 'A'";
-
-            $stmt = $this->conn->prepare($sql);
-            
-            if (!$stmt) {
-                throw new Exception("Error preparando consulta: " . $this->conn->error);
-            }
-
-            // Preparar variables para bind_param (requiere variables por referencia)
+            // Preparar consulta optimizada (dinámica si existe topbar_theme)
+            $updateFields = [
+                'nombre_sistema = ?',
+                'descripcion_sistema = ?',
+                'logo_sistema = ?',
+                'session_timeout_minutos = ?',
+                'modo_mantenimiento = ?',
+                'mensaje_mantenimiento = ?',
+                'version_sistema = ?',
+                'email_administrador = ?',
+                'email_cc = ?'
+            ];
+            $paramTypes = 'sssiisssss';
             $email_administrador = $data['email_administrador'] ?? null;
             $email_cc = $data['email_cc'] ?? null;
-            
-            $stmt->bind_param("sssiissss", 
-                $data['nombre_sistema'],
-                $data['descripcion_sistema'],
-                $data['logo_sistema'],
-                $data['session_timeout_minutos'],
-                $data['modo_mantenimiento'],
-                $data['mensaje_mantenimiento'],
-                $data['version_sistema'],
-                $email_administrador,
-                $email_cc
-            );
+            $params = [
+                &$data['nombre_sistema'],
+                &$data['descripcion_sistema'],
+                &$data['logo_sistema'],
+                &$data['session_timeout_minutos'],
+                &$data['modo_mantenimiento'],
+                &$data['mensaje_mantenimiento'],
+                &$data['version_sistema'],
+                &$email_administrador,
+                &$email_cc,
+                &$data['topbar_theme']
+            ];
+
+            // topbar_theme es fijo en la actualización
+            $updateFields[] = 'topbar_theme = ?';
+            $sql = 'UPDATE configuracion_sistema SET ' . implode(', ', $updateFields) . " WHERE id = 1 AND estatus = 'A'";
+            $stmt = $this->conn->prepare($sql);
+
+            if (!$stmt) {
+                throw new Exception('Error preparando consulta: ' . $this->conn->error);
+            }
+
+            // bind_param dinámico
+            array_unshift($params, $paramTypes);
+            call_user_func_array([$stmt, 'bind_param'], $this->refValues($params));
 
             $resultado = $stmt->execute();
             $stmt->close();
@@ -160,7 +166,7 @@ class ConfiguracionSistemaModel {
     private function validarDatosConfiguracion($data) {
         $camposRequeridos = [
             'nombre_sistema',
-            'descripcion_sistema',
+            // 'descripcion_sistema' no es obligatorio según el controlador
             'session_timeout_minutos',
             'modo_mantenimiento',
             'version_sistema'
@@ -247,6 +253,19 @@ class ConfiguracionSistemaModel {
     public static function limpiarCache() {
         self::$configCache = null;
         self::$cacheTimestamp = null;
+    }
+
+    // Eliminadas funciones de verificación/creación de columna para mantener el código sin lógica DDL
+
+    /**
+     * Convierte arreglo en referencias para bind_param dinámico
+     */
+    private function refValues($arr){
+        $refs = [];
+        foreach ($arr as $key => $value) {
+            $refs[$key] = &$arr[$key];
+        }
+        return $refs;
     }
     
     /**

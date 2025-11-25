@@ -1,10 +1,10 @@
 # Estándares de UI para SES Nómina
 
-## 📋 Guía de Implementación para Nuevas Páginas
+## Guía de Implementación para Nuevas Páginas
 
 Esta guía establece los estándares visuales y de experiencia de usuario que deben aplicarse a todas las páginas del sistema SES Nómina.
 
-## 🎨 Estructura de Página Estándar
+## Estructura de Página Estándar
 
 ### 1. Container Principal
 ```html
@@ -166,9 +166,9 @@ modal.show();
 - Alertas del sistema
 - Cuando el contenido es completamente dinámico
 
-**Nota:** Las funciones `mostrarMensaje()` y `mostrarConfirmacion()` en `modal-handler.js` están marcadas como **deprecated** para nuevos desarrollos.
+**Nota:** Para nuevos desarrollos, usar modales estáticos con Bootstrap (`new bootstrap.Modal(element).show()`).
 
-### 📋 Tipos de Modales Estándar
+### Tipos de Modales Estándar
 
 1. **Modal de Formulario**: Para crear/editar registros
 2. **Modal de Información**: Para mostrar ayuda (`infoModal[Pagina]`)
@@ -182,7 +182,7 @@ modal.show();
 3. **Implementar JavaScript simple** para mostrar/ocultar
 4. **Seguir convenciones de naming**: `modal[Funcionalidad]`
 
-### 📋 Plantillas de Modales Estándar
+### Plantillas de Modales Estándar
 
 #### 🎯 Modal de Mensaje (Success/Error/Warning/Info)
 
@@ -274,7 +274,7 @@ modal.show();
 </div>
 ```
 
-#### 📄 JavaScript para Modales Estáticos
+#### JavaScript para Modales Estáticos
 
 ```javascript
 /**
@@ -384,3 +384,30 @@ Ejemplo — Leyendas de calendario:
 - Prefiere tamaños tipográficos `font-*` para texto en lugar de `style="font-size:..."`.
 - Para imágenes/logos, usa siempre `obj-contain` y limita tamaño con `max-h-*` y `max-w-*`.
 - Mantén consistencia visual entre vistas refactorizadas y nuevas.
+
+### Auditoría de acciones (Bitácora)
+- No mostrar datos sensibles en mensajes UI (contraseñas, tokens, secretos).
+- Alinear mensajes de éxito/error con los eventos registrados en Bitácora.
+- Para Menús, las acciones `crear/actualizar/eliminar/obtener` se auditan con `tipo_recurso='menu'`.
+- Referencias: ver `README.md` (sección Auditoría) y `CODE_QUALITY_GUIDE.md`.
+## Estándares de inclusión de scripts y modularización (Configuración)
+
+- Scripts por vista:
+  - `views/configuracion/menus.php` incluye `assets/js/menus.js`.
+  - `views/configuracion/menu_roles.php` incluye `assets/js/menu-roles.js`.
+  - Comunes globales desde `includes/menu.php`: `assets/js/session-manager.js`, `assets/js/modal-handler.js`, `assets/js/datatables-init.js`.
+
+- Dependencias y colisiones:
+  - No se cargan `menus.js` y `menu-roles.js` simultáneamente en una misma página.
+  - `actualizarVistaPrevia()` se usa en `menu_roles.php` y su implementación vive en `assets/js/menu-roles.js`.
+  - En `assets/js/menus.js`, `actualizarVistaPrevia()` fue removida; usar `actualizarVistaPreviaIcono()` para la vista previa de iconos.
+
+- Recomendación de modularización:
+  - No modularizar por ahora para evitar complejidad innecesaria; cada archivo atiende su vista.
+  - Modularizar solo si aparecen helpers duplicados con necesidad real de reutilización (p. ej. extraer a `assets/js/ui-preview-utils.js`).
+  - Si en el futuro se cargan ambos scripts en una misma vista, usar namespacing para evitar colisiones (`window.Menus`, `window.MenuRoles`) sin modificar atributos `onchange/onclick` del HTML.
+
+- Criterios de decisión:
+  - Reutilización comprobada en 2+ módulos antes de extraer utilidades.
+  - Mantener compatibilidad con eventos inline del HTML si se mueven funciones.
+  - Priorizar claridad y mantenimiento sobre abstracciones prematuras.

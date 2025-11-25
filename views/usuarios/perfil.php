@@ -3,9 +3,9 @@
 // Configuración del sistema (rutas basadas en __DIR__)
 require_once __DIR__ . '/../../config/config.php';
 // Utilidades de avatar: colores e iniciales
-require_once __DIR__ . '/../../helpers/avatar-helper.php';
+require_once __DIR__ . '/../../helpers/AvatarHelper.php';
 // Render HTML de avatares locales
-require_once __DIR__ . '/../../includes/avatar-render.php';
+require_once __DIR__ . '/../../includes/AvatarRender.php';
 
 // Verificar modo mantenimiento
 checkMaintenanceMode();
@@ -129,8 +129,55 @@ if (!$userData) {
                         </div>
                     </div>
 
-                    <!-- Cambio de Contraseña -->
+                    <!-- Cambio de Contraseña (movido a fila inferior para alinear con Actividad) -->
+                </div>
+
+                <!-- Panel Lateral -->
+                <div class="col-lg-4">
+                    <!-- Avatar y Resumen -->
                     <div class="card mb-3">
+                        <div class="card-body text-center py-3">
+                            <div class="mb-2">
+                                <?php 
+                                if (function_exists('renderUserAvatar')) {
+                                    echo renderUserAvatar(80);
+                                } else {
+                                    // Fallback si la función no está disponible
+                                    $iniciales = '';
+                                    if (isset($userData['nombres']) && isset($userData['apellidos'])) {
+                                        $iniciales = strtoupper(substr($userData['nombres'], 0, 1) . substr($userData['apellidos'], 0, 1));
+                                    }
+                                    echo '<div class="avatar-circle-large bg-primary text-white d-flex align-items-center justify-content-center mx-auto">' . $iniciales . '</div>';
+                                }
+                                ?>
+                            </div>
+                            <h6 class="card-title mb-1"><?php echo htmlspecialchars(($userData['nombres'] ?? '') . ' ' . ($userData['apellidos'] ?? '')); ?></h6>
+                            <p class="text-muted small mb-2"><?php echo htmlspecialchars($userData['nombre_rol'] ?? 'Usuario'); ?></p>
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <div class="border-end">
+                                        <small class="mb-0 fw-semibold">Estatus</small>
+                                        <br><span class="badge bg-success">Activo</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <small class="mb-0 fw-semibold">ID Usuario</small>
+                                    <br><small class="text-muted"><?php echo htmlspecialchars($userData['id_usuario'] ?? 'N/A'); ?></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actividad Reciente (movida a fila inferior para alinear con Seguridad) -->
+
+                </div>
+            </div>
+
+            <!-- Fila 2: Seguridad y Actividad Reciente alineadas -->
+            <div class="row align-items-stretch">
+                <div class="col-lg-8 d-flex">
+                    <!-- Cambio de Contraseña -->
+                    <div class="card mb-3 flex-fill" id="cardSeguridad">
                         <div class="card-header py-2">
                             <h6 class="mb-0"><i class="bi bi-shield-lock me-2"></i>Seguridad</h6>
                         </div>
@@ -181,74 +228,18 @@ if (!$userData) {
                     </div>
                 </div>
 
-                <!-- Panel Lateral -->
-                <div class="col-lg-4">
-                    <!-- Avatar y Resumen -->
-                    <div class="card mb-3">
-                        <div class="card-body text-center py-3">
-                            <div class="mb-2">
-                                <?php 
-                                if (function_exists('renderUserAvatar')) {
-                                    echo renderUserAvatar(80);
-                                } else {
-                                    // Fallback si la función no está disponible
-                                    $iniciales = '';
-                                    if (isset($userData['nombres']) && isset($userData['apellidos'])) {
-                                        $iniciales = strtoupper(substr($userData['nombres'], 0, 1) . substr($userData['apellidos'], 0, 1));
-                                    }
-                                    echo '<div class="avatar-circle-large bg-primary text-white d-flex align-items-center justify-content-center mx-auto">' . $iniciales . '</div>';
-                                }
-                                ?>
-                            </div>
-                            <h6 class="card-title mb-1"><?php echo htmlspecialchars(($userData['nombres'] ?? '') . ' ' . ($userData['apellidos'] ?? '')); ?></h6>
-                            <p class="text-muted small mb-2"><?php echo htmlspecialchars($userData['nombre_rol'] ?? 'Usuario'); ?></p>
-                            <div class="row text-center">
-                                <div class="col-6">
-                                    <div class="border-end">
-                                        <small class="mb-0 fw-semibold">Estado</small>
-                                        <br><span class="badge bg-success">Activo</span>
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <small class="mb-0 fw-semibold">ID Usuario</small>
-                                    <br><small class="text-muted"><?php echo htmlspecialchars($userData['id_usuario'] ?? 'N/A'); ?></small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
+                <div class="col-lg-4 d-flex">
                     <!-- Actividad Reciente -->
-                    <div class="card mb-3">
+                    <div class="card mb-3 flex-fill" id="cardActividadReciente">
                         <div class="card-header py-2">
                             <small class="mb-0 fw-semibold"><i class="bi bi-clock-history me-1"></i>Actividad Reciente</small>
                         </div>
-                        <div class="card-body py-2">
-                            <div class="timeline">
-                                <div class="timeline-item">
-                                    <div class="timeline-marker bg-primary"></div>
-                                    <div class="timeline-content">
-                                        <small class="mb-0 fw-semibold">Inicio de sesión</small>
-                                        <br><small class="text-muted">Hoy a las <?php echo date('H:i'); ?></small>
-                                    </div>
-                                </div>
-                                <div class="timeline-item">
-                                    <div class="timeline-marker bg-info"></div>
-                                    <div class="timeline-content">
-                                        <small class="mb-0 fw-semibold">Último acceso</small>
-                                        <br><small class="text-muted"><?php echo isset($userData['ultimo_login']) ? date('d/m/Y H:i', strtotime($userData['ultimo_login'])) : 'No disponible'; ?></small>
-                                    </div>
-                                </div>
-                                <div class="timeline-item">
-                                    <div class="timeline-marker bg-success"></div>
-                                    <div class="timeline-content">
-                                        <small class="mb-0 fw-semibold">Cuenta creada</small>
-                                        <br><small class="text-muted"><?php echo isset($userData['fecha_creacion']) ? date('d/m/Y', strtotime($userData['fecha_creacion'])) : 'No disponible'; ?></small>
-                                    </div>
-                                </div>
+                        <div class="card-body py-2 d-flex flex-column">
+                            <div class="timeline flex-grow-1" id="actividadRecienteTimeline">
+                                <div class="text-muted small">Cargando actividad...</div>
                             </div>
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>
@@ -286,11 +277,26 @@ if (!$userData) {
 <style>
 .timeline {
     position: relative;
-    padding-left: 25px;
+    /* Aumentar espacio a la izquierda para contener línea y marcador dentro del card */
+    padding-left: 40px;
+    padding-right: 12px; /* espacio para que el scrollbar no tape el contenido */
+    /* Scroll interno del timeline para que el card no se extienda */
+    flex: 1 1 auto;
+    min-height: 0; /* necesario en contenedores flex para permitir overflow */
+    max-height: 240px; /* límite visual para mantener la proporción */
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch; /* suaviza en móviles */
+}
+
+/* Asegurar que el body del card permita el scroll del hijo en flex */
+#cardActividadReciente .card-body {
+    min-height: 0;
 }
 
 .timeline-item {
     position: relative;
+    /* Dejar espacio para el marcador sin usar offsets negativos */
+    padding-left: 24px;
     margin-bottom: 12px;
 }
 
@@ -300,7 +306,8 @@ if (!$userData) {
 
 .timeline-marker {
     position: absolute;
-    left: -30px;
+    /* Ubicar el marcador dentro del contenedor del item para evitar recortes */
+    left: 0;
     top: 3px;
     width: 10px;
     height: 10px;
@@ -312,7 +319,8 @@ if (!$userData) {
 .timeline::before {
     content: '';
     position: absolute;
-    left: -26px;
+    /* Posicionar la línea dentro del contenedor evitando recortes por bordes del card */
+    left: 14px;
     top: 0;
     bottom: 0;
     width: 2px;
@@ -322,6 +330,31 @@ if (!$userData) {
 .timeline-content small {
     font-size: 0.75rem;
     line-height: 1.2;
+    word-break: break-word; /* evitar cortes bruscos por ancho */
+}
+
+/* Ajuste responsive: menor altura en pantallas pequeñas */
+@media (max-width: 576px) {
+    .timeline {
+        max-height: 170px;
+    }
+}
+
+/* Scrollbar fino y discreto (WebKit) */
+.timeline::-webkit-scrollbar {
+    width: 6px;
+}
+.timeline::-webkit-scrollbar-track {
+    background: transparent;
+}
+.timeline::-webkit-scrollbar-thumb {
+    background-color: rgba(0,0,0,0.2);
+    border-radius: 3px;
+}
+/* Scrollbar fino (Firefox) */
+.timeline {
+    scrollbar-width: thin; /* Firefox */
+    scrollbar-color: rgba(0,0,0,0.2) transparent;
 }
 </style>
 
@@ -401,6 +434,9 @@ if (!$userData) {
 <script>
     window.BASE_URL = '<?php echo BASE_URL; ?>';
 </script>
+
+<!-- Utilidades y helpers (incluye standardFetch, ModalHandler, etc.) -->
+<script src="<?php echo BASE_URL; ?>assets/js/modal-handler.js"></script>
 
 <!-- Script específico de perfil -->
 <script src="<?php echo BASE_URL; ?>assets/js/perfil.js?v=<?php echo time(); ?>"></script>

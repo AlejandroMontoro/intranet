@@ -47,6 +47,9 @@ body {
     font-size: 1.5rem;
 }
 
+/* Color específico para el nombre del sistema en login */
+.login-header h2.system-name-title { color: var(--sidebar-bg); }
+
 .login-header p, .recovery-header p {
     color: #6c757d;
     font-size: 0.85rem;
@@ -105,22 +108,9 @@ body {
 }
 
 /* Botones */
-.btn-login, .btn-recovery {
-    background-color: var(--sidebar-bg);
-    color: white;
-    padding: 0.65rem;
-    border: none;
-    border-radius: 6px;
-    font-weight: 500;
-    width: 100%;
-    transition: all 0.2s;
-    height: 46px;
-    font-size: 0.95rem;
-}
-
-.btn-login:hover, .btn-recovery:hover {
-    background-color: #1a56e9;
-}
+/* Eliminados estilos personalizados de botones para usar Bootstrap por defecto */
+.btn-login, .btn-recovery {}
+.btn-login:hover, .btn-recovery:hover {}
 
 /* Enlaces */
 .forgot-password {

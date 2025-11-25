@@ -4,6 +4,12 @@
 (function() {
     'use strict';
 
+    // Normalizar BASE_URL para asegurar barra final y evitar rutas incorrectas
+    if (typeof window !== 'undefined') {
+        var __baseRaw = window.BASE_URL || '/';
+        window.BASE_URL = __baseRaw.endsWith('/') ? __baseRaw : (__baseRaw + '/');
+    }
+
 // Solo ejecutar inicializarTablaRoles si estamos en la página de roles
 if (document.getElementById('tablaRoles')) {
     inicializarTablaRoles();
@@ -28,11 +34,10 @@ function inicializarTablaRoles() {
     const formData = new FormData();
     formData.append('action', 'listar');
     
-    fetch(window.BASE_URL + 'controllers/RolController.php', {
+    standardFetch(window.BASE_URL + 'controllers/RolController.php', {
         method: 'POST',
         body: formData,
     })
-    .then(res => res.json())
     .then(response => {
         const roles = Array.isArray(response.data) ? response.data : [];
         let html = `
@@ -44,7 +49,7 @@ function inicializarTablaRoles() {
                             <th>Nombre del Rol</th>
                             <th>Descripción</th>
                             <th>Usuarios</th>
-                            <th>Estado</th>
+                            <th class="text-center">Estatus</th>
                             <th>Fecha Creación</th>
                             <th>Acciones</th>
                         </tr>
@@ -53,43 +58,42 @@ function inicializarTablaRoles() {
         `;
         
         roles.forEach(rol => {
-            
-            // Crear indicador de estado visual con puntos de colores
-            let estadoIndicador = '';
-            let estadoTexto = '';
-            let estadoDotClass = '';
-            let estadoTextClass = '';
-            
-            // Sistema de estatus con códigos: A (Activo-verde), D (Desactivado-naranja), B (Baja-rojo)
-            switch(rol.estatus) {
+            // Mostrar bolita + texto de estado
+            let estadoIndicador;
+            switch (rol.estatus) {
                 case 'A':
-                    estadoDotClass = 'status-dot--active';
-                    estadoTextClass = 'text-success';
-                    estadoTexto = 'Activo';
+                    estadoIndicador = `
+                        <div class="d-flex align-items-center">
+                            <span class="status-dot status-dot--active" title="Activo"></span>
+                            <span class="status-dot__label text-success fw-semibold small">Activo</span>
+                        </div>
+                    `;
                     break;
                 case 'D':
-                    estadoDotClass = 'status-dot--disabled';
-                    estadoTextClass = 'text-warning';
-                    estadoTexto = 'Desactivado';
+                    estadoIndicador = `
+                        <div class="d-flex align-items-center">
+                            <span class="status-dot status-dot--disabled" title="Desactivado"></span>
+                            <span class="status-dot__label text-warning fw-semibold small">Desactivado</span>
+                        </div>
+                    `;
                     break;
                 case 'B':
-                    estadoDotClass = 'status-dot--inactive';
-                    estadoTextClass = 'text-danger';
-                    estadoTexto = 'Baja';
+                    estadoIndicador = `
+                        <div class="d-flex align-items-center">
+                            <span class="status-dot status-dot--inactive" title="Eliminado"></span>
+                            <span class="status-dot__label text-danger fw-semibold small">Eliminado</span>
+                        </div>
+                    `;
                     break;
                 default:
-                    estadoDotClass = 'status-dot--inactive';
-                    estadoTextClass = 'text-muted';
-                    estadoTexto = 'Desconocido';
+                    estadoIndicador = `
+                        <div class="d-flex align-items-center">
+                            <span class="status-dot status-dot--inactive" title="Desconocido"></span>
+                            <span class="status-dot__label text-muted fw-semibold small">Desconocido</span>
+                        </div>
+                    `;
+                    break;
             }
-            
-            estadoIndicador = `
-                <div class="d-flex align-items-center">
-                    <span class="status-dot ${estadoDotClass}"></span>
-                    <span class="status-dot__label ${estadoTextClass} fw-semibold small">${estadoTexto}</span>
-                </div>
-            `;
-            
             html += `
                         <tr>
                             <td>${rol.id}</td>
@@ -98,16 +102,7 @@ function inicializarTablaRoles() {
                             <td class="text-center">${rol.total_usuarios || 0}</td>
                             <td>${estadoIndicador}</td>
                             <td>${formatearFecha(rol.fecha_creacion)}</td>
-                            <td>
-                                 <div class="d-flex gap-2 justify-content-center align-items-center">
-                                     <i class="bi bi-pencil text-primary fs-5 cursor-pointer action-icon" onclick="editarRol(${rol.id})" title="Editar"></i>
-                                     <i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" onclick="confirmarEliminarRol(${rol.id})" title="Eliminar"></i>
-                                     <i class="bi bi-people text-info fs-5 cursor-pointer action-icon" onclick="verUsuariosRol(${rol.id})" title="Ver usuarios"></i>
-                                     <div class="form-check form-switch">
-                                         <input class="form-check-input" type="checkbox" id="switch_${rol.id}" ${rol.estatus === 'A' ? 'checked' : ''} onchange="cambiarEstadoRol(${rol.id}, this.checked ? 1 : 0)" title="${rol.estatus === 'A' ? 'Desactivar' : 'Activar'}"${rol.estatus === 'B' ? ' disabled' : ''}>
-                                     </div>
-                                 </div>
-                             </td>
+                            <td>${rol.acciones}</td>
                         </tr>
             `;
         });
@@ -139,11 +134,11 @@ function inicializarTablaRoles() {
             }
         }
     })
-    .catch(() => {
+    .catch((error) => {
         const tablaRolesDiv = document.getElementById('tablaRoles');
         if (tablaRolesDiv) {
             tablaRolesDiv.innerHTML = `
-                <div class="alert alert-danger">Error al cargar los roles.</div>
+                <div class="alert alert-danger">${error && error.message ? error.message : 'Error al cargar los roles.'}</div>
             `;
         }
     });
@@ -176,11 +171,10 @@ function editarRol(id) {
     formData.append('action', 'obtener');
     formData.append('id', id);
 
-    fetch(window.BASE_URL + 'controllers/RolController.php', {
+    standardFetch(window.BASE_URL + 'controllers/RolController.php', {
         method: 'POST',
         body: formData
     })
-    .then(response => response.json())
     .then(response => {
         if (response.success) {
             const rol = response.data;
@@ -207,7 +201,7 @@ function editarRol(id) {
     })
     .catch(error => {
         console.error('Error en editarRol:', error);
-        ModalHandler.error('Error al obtener los datos del rol');
+        ModalHandler.error(error && error.message ? error.message : 'Error al obtener los datos del rol');
     });
 }
 
@@ -217,6 +211,13 @@ function guardarRol(event) {
     
     const form = document.getElementById('formRol');
     const formData = new FormData(form);
+    // Normalizar checkbox de activo a 1/0 para consistencia backend
+    const activoCheckbox = document.getElementById('rolActivo');
+    if (activoCheckbox) {
+        // Evitar que el valor por defecto "on" viaje; asegurar 1/0
+        formData.delete('activo');
+        formData.append('activo', activoCheckbox.checked ? 1 : 0);
+    }
     const rolId = document.getElementById('rolId').value;
     
     formData.append('action', rolId ? 'actualizar' : 'crear');
@@ -224,11 +225,10 @@ function guardarRol(event) {
         formData.append('id', rolId);
     }
     
-    fetch(window.BASE_URL + 'controllers/RolController.php', {
+    standardFetch(window.BASE_URL + 'controllers/RolController.php', {
         method: 'POST',
         body: formData
     })
-    .then(res => res.json())
     .then(response => {
         if (response.success) {
             // Cerrar el modal de edición/creación
@@ -254,7 +254,7 @@ function guardarRol(event) {
     })
     .catch(error => {
         console.error('Error en guardarRol:', error);
-        ModalHandler.error('Error al guardar el rol');
+        ModalHandler.error(error && error.message ? error.message : 'Error al guardar el rol');
     });
 }
 
@@ -263,7 +263,7 @@ function confirmarEliminarRol(id) {
     if (typeof ModalHandler !== 'undefined') {
         ModalHandler.confirm(
             'Confirmar Eliminación',
-            '¿Estás seguro de que deseas eliminar este rol?<br><small class="text-muted">Esta acción no se puede deshacer. Los usuarios asignados a este rol perderán sus permisos.</small>',
+            '¿Estás seguro de que deseas eliminar este rol?<br><small class="text-muted">Esta acción no se puede deshacer. Los usuarios asignados a este rol perderán acceso a sus menús.</small>',
             'warning',
             function() {
                 eliminarRol(id);
@@ -283,16 +283,9 @@ function eliminarRol(id) {
     formData.append('action', 'eliminar');
     formData.append('id', id);
 
-    fetch(window.BASE_URL + 'controllers/RolController.php', {
+    standardFetch(window.BASE_URL + 'controllers/RolController.php', {
         method: 'POST',
-        body: formData,
-        credentials: 'include'
-    })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        return response.json();
+        body: formData
     })
     .then(response => {
         if (response.success) {
@@ -312,106 +305,112 @@ function eliminarRol(id) {
     })
     .catch(error => {
         console.error('Error en eliminarRol:', error);
+        const msg = (error && error.message) ? error.message : 'Error al eliminar el rol';
         if (typeof ModalHandler !== 'undefined') {
-            ModalHandler.error('Error al eliminar el rol: ' + error.message);
+            ModalHandler.error(msg);
         } else {
-            alert('Error al eliminar el rol: ' + error.message);
+            alert(msg);
         }
     });
 }
 
-// Cambiar estado del rol
-function cambiarEstadoRol(id, nuevoEstado) {
-    const switchElement = document.getElementById(`switch_${id}`);
-    const estadoAnterior = !nuevoEstado; // Estado anterior es el opuesto al nuevo
-    
-    // Revertir temporalmente el switch para mostrar el estado anterior durante la confirmación
-    if (switchElement) {
-        switchElement.checked = estadoAnterior;
-    }
-    
+// Cambiar estado del rol usando icono toggle
+function cambiarEstadoRol(id, triggerEl, nuevoEstado) {
+    const estadoAnterior = nuevoEstado === 1 ? 0 : 1;
     const estadoTexto = nuevoEstado === 1 ? 'activar' : 'desactivar';
     const botonTexto = nuevoEstado === 1 ? 'Activar' : 'Desactivar';
-    
+
     if (typeof ModalHandler !== 'undefined') {
         ModalHandler.confirm(
             'Confirmar Cambio de Estado',
             `¿Estás seguro de que deseas ${estadoTexto} este rol?`,
             'warning',
             function() {
-                // Cambiar el switch al nuevo estado
-                if (switchElement) {
-                    switchElement.checked = nuevoEstado;
-                }
-                
                 const formData = new FormData();
-    formData.append('action', 'cambiar_estado');
-    formData.append('id', id);
-    formData.append('activo', nuevoEstado);
+                formData.append('action', 'cambiar_estado');
+                formData.append('id', id);
+                formData.append('activo', nuevoEstado);
 
-    fetch(window.BASE_URL + 'controllers/RolController.php', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(response => {
-        if (response.success) {
-            // Mantener el estado del switch como está (ya se cambió por el usuario)
-            // Actualizar también el indicador de estado en la columna Estado
-            const estadoCell = switchElement.closest('tr').querySelector('td:nth-child(5)');
-            if (estadoCell) {
-                let estadoIndicador;
-                if (nuevoEstado == 1) {
-                    // Rol activo - verde
-                    estadoIndicador = `
-                        <div class="d-flex align-items-center">
-                            <span class="status-dot status-dot--active"></span>
-                            <span class="status-dot__label text-success fw-semibold small">Activo</span>
-                        </div>
-                    `;
-                } else {
-                    // Rol desactivado - naranja
-                    estadoIndicador = `
-                        <div class="d-flex align-items-center">
-                            <span class="status-dot status-dot--disabled"></span>
-                            <span class="status-dot__label text-warning fw-semibold small">Desactivado</span>
-                        </div>
-                    `;
-                }
-                estadoCell.innerHTML = estadoIndicador;
-            }
-            
-            ModalHandler.success(response.message);
-        } else {
-            // Revertir el switch si hay error
-            if (switchElement) {
-                switchElement.checked = estadoAnterior;
-            }
-            ModalHandler.error(response.message || 'Error al cambiar el estado del rol');
-        }
-    })
-    .catch(error => {
-        console.error('Error en cambiarEstadoRol:', error);
-        // Revertir el switch si hay error
-        if (switchElement) {
-            switchElement.checked = estadoAnterior;
-        }
-        ModalHandler.error('Error al cambiar el estado del rol');
-    });
+                standardFetch(window.BASE_URL + 'controllers/RolController.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    if (response.success) {
+                        // Actualizar bolita + texto de estado en la columna Estado
+                        const estadoCell = triggerEl.closest('tr').querySelector('td:nth-child(5)');
+                        if (estadoCell) {
+                            const estadoIndicador = nuevoEstado == 1
+                                ? `
+                                    <div class="d-flex align-items-center">
+                                        <span class="status-dot status-dot--active" title="Activo"></span>
+                                        <span class="status-dot__label text-success fw-semibold small">Activo</span>
+                                    </div>
+                                  `
+                                : `
+                                    <div class="d-flex align-items-center">
+                                        <span class="status-dot status-dot--disabled" title="Desactivado"></span>
+                                        <span class="status-dot__label text-warning fw-semibold small">Desactivado</span>
+                                    </div>
+                                  `;
+                            estadoCell.innerHTML = estadoIndicador;
+                        }
+
+                        // Actualizar icono toggle visualmente y su acción
+                        if (nuevoEstado == 1) {
+                            triggerEl.classList.remove('bi-toggle-off', 'text-warning');
+                            triggerEl.classList.add('bi-toggle-on', 'text-success');
+                            triggerEl.title = 'Desactivar';
+                            triggerEl.onclick = function() { cambiarEstadoRol(id, this, 0); };
+                        } else {
+                            triggerEl.classList.remove('bi-toggle-on', 'text-success');
+                            triggerEl.classList.add('bi-toggle-off', 'text-warning');
+                            triggerEl.title = 'Activar';
+                            triggerEl.onclick = function() { cambiarEstadoRol(id, this, 1); };
+                        }
+
+                        ModalHandler.success(response.message);
+                    } else {
+                        // Mantener icono en estado anterior si hay error
+                        if (estadoAnterior === 1) {
+                            triggerEl.classList.remove('bi-toggle-off', 'text-warning');
+                            triggerEl.classList.add('bi-toggle-on', 'text-success');
+                            triggerEl.title = 'Desactivar';
+                            triggerEl.onclick = function() { cambiarEstadoRol(id, this, 0); };
+                        } else {
+                            triggerEl.classList.remove('bi-toggle-on', 'text-success');
+                            triggerEl.classList.add('bi-toggle-off', 'text-warning');
+                            triggerEl.title = 'Activar';
+                            triggerEl.onclick = function() { cambiarEstadoRol(id, this, 1); };
+                        }
+                        ModalHandler.error(response.message || 'Error al cambiar el estado del rol');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error en cambiarEstadoRol:', error);
+                    // Mantener icono en estado anterior si hay error
+                    if (estadoAnterior === 1) {
+                        triggerEl.classList.remove('bi-toggle-off', 'text-warning');
+                        triggerEl.classList.add('bi-toggle-on', 'text-success');
+                        triggerEl.title = 'Desactivar';
+                        triggerEl.onclick = function() { cambiarEstadoRol(id, this, 0); };
+                    } else {
+                        triggerEl.classList.remove('bi-toggle-on', 'text-success');
+                        triggerEl.classList.add('bi-toggle-off', 'text-warning');
+                        triggerEl.title = 'Activar';
+                        triggerEl.onclick = function() { cambiarEstadoRol(id, this, 1); };
+                    }
+                    ModalHandler.error(error && error.message ? error.message : 'Error al cambiar el estado del rol');
+                });
             },
             function() {
-                // Función de cancelación - mantener el estado anterior
-                if (switchElement) {
-                    switchElement.checked = estadoAnterior;
-                }
+                // Cancelado: no modificar el icono
             },
             botonTexto
         );
     } else {
-        // Si no hay ModalHandler, revertir el switch
-        if (switchElement) {
-            switchElement.checked = estadoAnterior;
-        }
+        // Sin ModalHandler: no realizar acción destructiva
+        alert(`Confirma que deseas ${estadoTexto} este rol.`);
     }
 }
 
@@ -425,11 +424,10 @@ function cancelarRol(id) {
             formData.append('action', 'cancelar');
             formData.append('id', id);
 
-            fetch(window.BASE_URL + 'controllers/RolController.php', {
+            standardFetch(window.BASE_URL + 'controllers/RolController.php', {
                 method: 'POST',
                 body: formData
             })
-            .then(response => response.json())
             .then(response => {
                 if (response.success) {
                     ModalHandler.success(response.message);
@@ -441,7 +439,7 @@ function cancelarRol(id) {
             })
             .catch(error => {
                 console.error('Error en cancelarRol:', error);
-                ModalHandler.error('Error al cancelar el rol');
+                ModalHandler.error(error && error.message ? error.message : 'Error al cancelar el rol');
             });
         }
     );
@@ -453,11 +451,10 @@ function verUsuariosRol(id) {
     formData.append('action', 'obtener_usuarios');
     formData.append('id', id);
 
-    fetch(window.BASE_URL + 'controllers/RolController.php', {
+    standardFetch(window.BASE_URL + 'controllers/RolController.php', {
         method: 'POST',
         body: formData
     })
-    .then(response => response.json())
     .then(response => {
         if (response.success) {
             const data = response.data;
@@ -467,29 +464,8 @@ function verUsuariosRol(id) {
             // Actualizar el título del modal con el nombre del rol
             document.getElementById('nombreRolUsuarios').textContent = rolNombre;
             
-            let contenido = '';
-            
-            if (usuarios.length > 0) {
-                contenido = '<div class="list-group">';
-                usuarios.forEach(function(usuario) {
-                    contenido += `
-                        <div class="list-group-item d-flex justify-content-between align-items-center">
-                            <div>
-                                <strong>${usuario.nombre}</strong>
-                                <br><small class="text-muted">${usuario.email}</small>
-                            </div>
-                            <span class="badge bg-${usuario.estatus === 'A' ? 'success' : 'secondary'}">
-                                ${usuario.estatus === 'A' ? 'Activo' : 'Inactivo'}
-                            </span>
-                        </div>
-                    `;
-                });
-                contenido += '</div>';
-            } else {
-                contenido = '<p class="text-muted text-center">No hay usuarios asignados a este rol.</p>';
-            }
-            
-            document.getElementById('listaUsuariosRol').innerHTML = contenido;
+            // Preparar datos para DataTables (usar arreglo directo si coincide estructura)
+            const dtData = Array.isArray(usuarios) ? usuarios : [];
             
             // Mostrar modal usando Bootstrap con gestión de foco
             const modalElement = document.getElementById('modalUsuariosRol');
@@ -501,22 +477,39 @@ function verUsuariosRol(id) {
             // Gestión de foco específica para modales estáticos
             // Los modales estáticos necesitan su propia gestión ya que modal-handler.js solo maneja dinámicos
             
-            // Manejar foco cuando el modal empieza a cerrarse
-            modalElement.addEventListener('hide.bs.modal', function() {
-                const focusedElement = modalElement.querySelector(':focus');
-                if (focusedElement) {
-                    focusedElement.blur();
-                }
-            }, { once: true });
-
             // Manejar foco cuando el modal se cierra completamente
             modalElement.addEventListener('hidden.bs.modal', function() {
-                // Asegurar que no hay elementos con foco problemático
-                if (document.activeElement && document.activeElement !== document.body) {
-                    document.activeElement.blur();
+                // Destruir DataTable para liberar recursos al cerrar
+                if (typeof $ !== 'undefined' && $.fn && $.fn.DataTable && $.fn.DataTable.isDataTable('#tablaUsuariosRol')) {
+                    $('#tablaUsuariosRol').DataTable().destroy();
                 }
-                // Enfocar el body para evitar conflictos
-                document.body.focus();
+            }, { once: true });
+            
+            // Inicializar DataTable cuando el modal esté visible para calcular bien anchos
+            modalElement.addEventListener('shown.bs.modal', function() {
+                if (typeof initDataTable === 'function') {
+                    const dt = initDataTable('#tablaUsuariosRol', {
+                        data: dtData,
+                        columns: [
+                            { data: 'nombre' },
+                            { data: 'email' },
+                            { data: 'estatus', render: function(val) {
+                                const active = val === 'A';
+                                return `<span class="badge ${active ? 'bg-success' : 'bg-secondary'}">${active ? 'Activo' : 'Inactivo'}</span>`;
+                            }}
+                        ],
+                        pageLength: 25,
+                        lengthMenu: [10, 25, 50, 100],
+                        order: [[0, 'asc']],
+                        deferRender: true,
+                        columnDefs: [
+                            { targets: 2, className: 'text-center', width: '120px' }
+                        ]
+                    });
+                    if (dt && dt.columns) {
+                        dt.columns.adjust();
+                    }
+                }
             }, { once: true });
             
             modal.show();
@@ -526,7 +519,7 @@ function verUsuariosRol(id) {
     })
     .catch(error => {
         console.error('Error en verUsuariosRol:', error);
-        ModalHandler.error('Error al obtener los usuarios del rol');
+        ModalHandler.error(error && error.message ? error.message : 'Error al obtener los usuarios del rol');
     });
 }
 

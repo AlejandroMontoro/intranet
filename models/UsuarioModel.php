@@ -16,7 +16,7 @@
 
 require_once __DIR__ . '/../config/config.php';
 
-class Usuario 
+class UsuarioModel
 {
     private $conn;
 

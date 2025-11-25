@@ -39,7 +39,7 @@ checkMaintenanceMode();
 
 <!-- Modal -->
 <div class="modal fade" id="modalMenu" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalMenuTitle" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-lg">
         <div class="modal-content" id="modalContent">
             <div class="modal-header">
                 <h5 class="modal-title">Nuevo Menú</h5>
@@ -54,7 +54,7 @@ checkMaintenanceMode();
                     </div>
                     <div class="mb-3">
                         <label for="tipoMenu" class="form-label">Tipo</label>
-                        <select class="form-select" id="tipoMenu" name="tipo" required onchange="actualizarVistaPreviaMenu()">
+                        <select class="form-select" id="tipoMenu" name="tipo" required onchange="toggleMenuPadre(); actualizarVistaPreviaMenu()">
                             <option value="">Seleccionar tipo...</option>
                             <option value="principal">Principal</option>
                             <option value="submenu">Submenú</option>
@@ -62,7 +62,7 @@ checkMaintenanceMode();
                     </div>
                     <div class="mb-3" id="grupoPadreMenu">
                         <label for="menuPadre" class="form-label">Menú Padre</label>
-                        <select class="form-select" id="menuPadre" name="menu_padre_id" onchange="actualizarVistaPreviaMenu()">
+                        <select class="form-select" id="menuPadre" name="menu_padre_id" data-current-parent="" onchange="validarMenuPadre(); actualizarVistaPreviaMenu()">
                             <option value="">Sin menú padre</option>
                         </select>
                     </div>

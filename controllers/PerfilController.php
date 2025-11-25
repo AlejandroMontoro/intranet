@@ -7,13 +7,19 @@
 session_start();
 require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../config/config.php';
-require_once __DIR__ . '/../models/Usuario.php';
+require_once __DIR__ . '/../models/UsuarioModel.php';
+require_once __DIR__ . '/../helpers/BitacoraServicio.php';
+require_once __DIR__ . '/../models/BitacoraModel.php';
 
 class PerfilController extends BaseController {
-    private $usuario;
+    private $usuarioModel;
+    private $bitacora;
+    private $bitacoraModel;
     
     public function __construct() {
-        $this->usuario = new Usuario();
+        $this->usuarioModel = new UsuarioModel();
+        $this->bitacora = new BitacoraServicio();
+        $this->bitacoraModel = new BitacoraModel();
     }
     
     /**
@@ -22,11 +28,22 @@ class PerfilController extends BaseController {
     public function procesarPeticion() {
         // Verificar que el usuario esté autenticado
         if (!isset($_SESSION['usuario_id'])) {
+            // Auditoría de acceso denegado
+            $this->bitacora->registrarEvento('PERFIL_ACCESO', 'denegado', [
+                'tipo_recurso' => 'perfil',
+                'descripcion' => 'No autorizado'
+            ]);
             $this->sendErrorResponse('No autorizado', 401);
             return;
         }
         
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            // Auditoría de petición con método no permitido
+            $this->bitacora->registrarEvento('PERFIL_PETICION', 'denegado', [
+                'tipo_recurso' => 'perfil',
+                'id_recurso' => (int)$_SESSION['usuario_id'],
+                'descripcion' => 'Método no permitido'
+            ]);
             $this->sendErrorResponse('Método no permitido', 405);
             return;
         }
@@ -45,8 +62,17 @@ class PerfilController extends BaseController {
             case 'descargar_datos':
                 $this->descargarDatos();
                 break;
+
+            case 'actividad_reciente':
+                $this->actividadRecienteUsuario();
+                break;
                 
             default:
+                $this->bitacora->registrarEvento('PERFIL_PETICION', 'denegado', [
+                    'tipo_recurso' => 'perfil',
+                    'id_recurso' => (int)$_SESSION['usuario_id'],
+                    'descripcion' => 'Acción no válida'
+                ]);
                 http_response_code(400);
                 echo json_encode(['success' => false, 'message' => 'Acción no válida']);
         }
@@ -66,6 +92,11 @@ class PerfilController extends BaseController {
             $errores = $this->validarDatosPerfil($nombres, $apellidos, $email, $usuarioId);
             
             if (!empty($errores)) {
+                $this->bitacora->registrarEvento('PERFIL_ACTUALIZAR', 'denegado', [
+                    'tipo_recurso' => 'perfil',
+                    'id_recurso' => (int)$usuarioId,
+                    'descripcion' => implode(', ', $errores)
+                ]);
                 echo json_encode([
                     'success' => false, 
                     'message' => implode(', ', $errores)
@@ -74,7 +105,7 @@ class PerfilController extends BaseController {
             }
             
             // Actualizar en la base de datos
-            $resultado = $this->usuario->actualizarPerfil($usuarioId, $nombres, $apellidos, $email);
+            $resultado = $this->usuarioModel->actualizarPerfil($usuarioId, $nombres, $apellidos, $email);
             
             if ($resultado) {
                 // Actualizar datos en la sesión
@@ -93,12 +124,24 @@ class PerfilController extends BaseController {
                 
                 // Registrar actividad
                 $this->registrarActividad('Perfil actualizado');
+                // Auditoría de actualización exitosa
+                $this->bitacora->registrarEvento('PERFIL_ACTUALIZAR', 'exito', [
+                    'tipo_recurso' => 'perfil',
+                    'id_recurso' => (int)$usuarioId,
+                    'descripcion' => 'Perfil actualizado correctamente'
+                ]);
                 
                 echo json_encode([
                     'success' => true, 
                     'message' => 'Perfil actualizado correctamente'
                 ]);
             } else {
+                // Auditoría de error al actualizar
+                $this->bitacora->registrarEvento('PERFIL_ACTUALIZAR', 'error', [
+                    'tipo_recurso' => 'perfil',
+                    'id_recurso' => (int)$usuarioId,
+                    'descripcion' => 'Error al actualizar el perfil'
+                ]);
                 echo json_encode([
                     'success' => false, 
                     'message' => 'Error al actualizar el perfil'
@@ -107,6 +150,12 @@ class PerfilController extends BaseController {
             
         } catch (Exception $e) {
             error_log("Error al actualizar perfil: " . $e->getMessage());
+            // Auditoría de excepción
+            $this->bitacora->registrarEvento('PERFIL_ACTUALIZAR', 'error', [
+                'tipo_recurso' => 'perfil',
+                'id_recurso' => (int)($_SESSION['usuario_id'] ?? 0),
+                'descripcion' => 'Excepción al actualizar perfil'
+            ]);
             echo json_encode([
                 'success' => false, 
                 'message' => 'Error interno del servidor'
@@ -124,7 +173,12 @@ class PerfilController extends BaseController {
             $passwordNueva = $_POST['password_nueva'] ?? '';
             
             // Validar contraseña actual
-            if (!$this->usuario->verificarPassword($usuarioId, $passwordActual)) {
+            if (!$this->usuarioModel->verificarPassword($usuarioId, $passwordActual)) {
+                $this->bitacora->registrarEvento('PERFIL_PASSWORD', 'denegado', [
+                    'tipo_recurso' => 'perfil',
+                    'id_recurso' => (int)$usuarioId,
+                    'descripcion' => 'Contraseña actual incorrecta'
+                ]);
                 echo json_encode([
                     'success' => false, 
                     'message' => 'La contraseña actual es incorrecta'
@@ -135,6 +189,11 @@ class PerfilController extends BaseController {
             // Validar nueva contraseña
             $errores = $this->validarPassword($passwordNueva);
             if (!empty($errores)) {
+                $this->bitacora->registrarEvento('PERFIL_PASSWORD', 'denegado', [
+                    'tipo_recurso' => 'perfil',
+                    'id_recurso' => (int)$usuarioId,
+                    'descripcion' => implode(', ', $errores)
+                ]);
                 echo json_encode([
                     'success' => false, 
                     'message' => implode(', ', $errores)
@@ -143,17 +202,27 @@ class PerfilController extends BaseController {
             }
             
             // Actualizar contraseña
-            $resultado = $this->usuario->cambiarPassword($usuarioId, $passwordNueva);
+            $resultado = $this->usuarioModel->cambiarPassword($usuarioId, $passwordNueva);
             
             if ($resultado) {
                 // Registrar actividad
                 $this->registrarActividad('Contraseña cambiada');
+                $this->bitacora->registrarEvento('PERFIL_PASSWORD', 'exito', [
+                    'tipo_recurso' => 'perfil',
+                    'id_recurso' => (int)$usuarioId,
+                    'descripcion' => 'Contraseña cambiada correctamente'
+                ]);
                 
                 echo json_encode([
                     'success' => true, 
                     'message' => 'Contraseña cambiada correctamente'
                 ]);
             } else {
+                $this->bitacora->registrarEvento('PERFIL_PASSWORD', 'error', [
+                    'tipo_recurso' => 'perfil',
+                    'id_recurso' => (int)$usuarioId,
+                    'descripcion' => 'Error al cambiar la contraseña'
+                ]);
                 echo json_encode([
                     'success' => false, 
                     'message' => 'Error al cambiar la contraseña'
@@ -162,6 +231,11 @@ class PerfilController extends BaseController {
             
         } catch (Exception $e) {
             error_log("Error al cambiar contraseña: " . $e->getMessage());
+            $this->bitacora->registrarEvento('PERFIL_PASSWORD', 'error', [
+                'tipo_recurso' => 'perfil',
+                'id_recurso' => (int)($_SESSION['usuario_id'] ?? 0),
+                'descripcion' => 'Excepción al cambiar contraseña'
+            ]);
             echo json_encode([
                 'success' => false, 
                 'message' => 'Error interno del servidor'
@@ -177,9 +251,14 @@ class PerfilController extends BaseController {
             $usuarioId = $_SESSION['usuario_id'];
             
             // Obtener datos del usuario
-            $datosUsuario = $this->usuario->obtenerDatosCompletos($usuarioId);
+            $datosUsuario = $this->usuarioModel->obtenerDatosCompletos($usuarioId);
             
             if (!$datosUsuario) {
+                $this->bitacora->registrarEvento('PERFIL_DESCARGAR', 'error', [
+                    'tipo_recurso' => 'perfil',
+                    'id_recurso' => (int)$usuarioId,
+                    'descripcion' => 'Error al obtener los datos del usuario'
+                ]);
                 echo json_encode([
                     'success' => false, 
                     'message' => 'Error al obtener los datos del usuario'
@@ -211,6 +290,11 @@ class PerfilController extends BaseController {
             
             // Registrar actividad
             $this->registrarActividad('Datos descargados');
+            $this->bitacora->registrarEvento('PERFIL_DESCARGAR', 'exito', [
+                'tipo_recurso' => 'perfil',
+                'id_recurso' => (int)$usuarioId,
+                'descripcion' => 'Descarga de datos de perfil'
+            ]);
             
             // Configurar headers para descarga
             header('Content-Type: application/json');
@@ -222,6 +306,11 @@ class PerfilController extends BaseController {
             
         } catch (Exception $e) {
             error_log("Error al descargar datos: " . $e->getMessage());
+            $this->bitacora->registrarEvento('PERFIL_DESCARGAR', 'error', [
+                'tipo_recurso' => 'perfil',
+                'id_recurso' => (int)($_SESSION['usuario_id'] ?? 0),
+                'descripcion' => 'Excepción al descargar datos'
+            ]);
             echo json_encode([
                 'success' => false, 
                 'message' => 'Error interno del servidor'
@@ -262,7 +351,7 @@ class PerfilController extends BaseController {
             $errores[] = 'El correo electrónico no puede exceder 100 caracteres';
         } else {
             // Verificar que el email no esté en uso por otro usuario
-            if ($this->usuario->emailExiste($email, $usuarioId)) {
+            if ($this->usuarioModel->emailExiste($email, $usuarioId)) {
                 $errores[] = 'El correo electrónico ya está en uso por otro usuario';
             }
         }
@@ -288,9 +377,47 @@ class PerfilController extends BaseController {
      */
     private function registrarActividad($descripcion) {
         try {
-            $this->usuario->registrarActividad($_SESSION['usuario_id'], $descripcion);
+            $this->usuarioModel->registrarActividad($_SESSION['usuario_id'], $descripcion);
         } catch (Exception $e) {
             error_log("Error al registrar actividad: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Retorna actividad reciente del usuario desde bitácora
+     */
+    private function actividadRecienteUsuario() {
+        try {
+            $usuarioId = $_SESSION['usuario_id'] ?? null;
+            if (!$usuarioId) {
+                $this->sendErrorResponse('No autorizado', 401);
+                return;
+            }
+
+            $eventos = $this->bitacoraModel->obtenerEventosPorUsuario((int)$usuarioId, 10);
+            // Mapear a estructura amigable para UI
+            $mapped = array_map(function($e) {
+                // Tipo visual según estado_evento
+                $tipo = 'info';
+                if ($e['estado_evento'] === 'exito') $tipo = 'success';
+                elseif ($e['estado_evento'] === 'error') $tipo = 'danger';
+                elseif ($e['estado_evento'] === 'denegado') $tipo = 'warning';
+
+                return [
+                    'accion' => $e['accion'],
+                    'descripcion' => $e['descripcion'] ?? null,
+                    'fecha' => $e['fecha_hora'] ?? null,
+                    'tipo' => $tipo,
+                    'ruta' => $e['ruta'] ?? null,
+                    'origen' => $e['origen'] ?? null,
+                    'recurso' => $e['tipo_recurso'] ?? null
+                ];
+            }, $eventos);
+
+            $this->sendSuccessResponse($mapped);
+        } catch (Exception $e) {
+            error_log("Error al obtener actividad reciente usuario: " . $e->getMessage());
+            $this->sendErrorResponse('Error al obtener actividad reciente', 500);
         }
     }
     

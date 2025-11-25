@@ -9,13 +9,15 @@ class SessionManager {
         this.warningTimer = null;
         this.checkTimer = null;
         this.isWarningShown = false;
+        const baseRaw = (typeof window !== 'undefined' && window.BASE_URL) ? window.BASE_URL : '/';
+        const base = baseRaw.endsWith('/') ? baseRaw : (baseRaw + '/');
         this.config = {
-            sessionTimeoutMinutes: 30, // Por defecto 30 minutos
-            warningMinutes: 5, // Se calculará dinámicamente
-            checkInterval: 60000, // Se ajustará según duración de sesión
-            keepAliveUrl: '../keep_alive.php',
-            logoutUrl: '../controllers/logout.php',
-            loginUrl: '../views/auth/login.php'
+            sessionTimeoutMinutes: 60,
+            warningMinutes: 5,
+            checkInterval: 60000,
+            keepAliveUrl: base + 'keep_alive.php',
+            logoutUrl: base + 'controllers/logout.php',
+            loginUrl: base + 'views/auth/login.php'
         };
         
         this.init();
@@ -186,7 +188,12 @@ class SessionManager {
     /**
      * Resetea el timer de sesión
      */
-    resetSessionTimer() {
+    resetSessionTimer(force = false) {
+        // Si el modal de advertencia está visible, no reiniciar automáticamente por actividad
+        if (this.isWarningShown && !force) {
+            return;
+        }
+
         // Limpiar timers existentes
         this.clearTimers();
         this.isWarningShown = false;
@@ -261,7 +268,8 @@ class SessionManager {
             });
 
             if (response.ok) {
-                this.resetSessionTimer();
+                // Reiniciar explícitamente el timer aunque el modal esté visible
+                this.resetSessionTimer(true);
                 console.log('✅ Sesión mantenida activa');
                 
                 // Ocultar modal

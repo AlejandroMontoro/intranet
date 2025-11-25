@@ -52,6 +52,24 @@ $systemConfig = getSystemConfig();
                 <!-- Segunda columna -->
                 <div class="col-md-6">
                     <div class="mb-3">
+                        <label for="topbar_theme" class="form-label">Color del menú lateral</label>
+                        <div class="d-flex align-items-center gap-2">
+                        <select class="form-select" id="topbar_theme" name="topbar_theme">
+                            <option value="default">Predeterminado</option>
+                            <option value="dark">Oscuro</option>
+                            <option value="primary">Azul (Primary)</option>
+                            <option value="indigo">Morado (Indigo)</option>
+                            <option value="success">Verde (Success)</option>
+                            <option value="navy">Azul marino</option>
+                            <option value="secondary">Gris (Secondary)</option>
+                            <option value="danger">Rojo (Danger)</option>
+                            <option value="orange">Naranja (Brand)</option>
+                        </select>
+                        <span id="sidebarThemePreview" class="theme-swatch" aria-label="Vista previa" title="Vista previa"></span>
+                        </div>
+                        <div class="form-text">Se aplica solo al menú lateral; la barra superior permanece igual.</div>
+                    </div>
+                    <div class="mb-3">
                         <label class="form-label">Logo del sistema</label>
                         <div class="d-flex align-items-center">
                             <div class="me-3">
@@ -81,12 +99,6 @@ $systemConfig = getSystemConfig();
                                 </div>
                                 <div class="form-text small">Al activar este modo, solo los administradores podrán acceder al sistema</div>
                                 
-                                <!-- Mensaje informativo para recordar guardar -->
-                                <div id="mensaje-recordatorio-mantenimiento" class="alert alert-info alert-dismissible fade mt-2 py-2 d-none" role="alert">
-                                    <small><i class="bi bi-info-circle me-1"></i>
-                                    <strong>Recordatorio:</strong> Modo mantenimiento activado. Haz clic en "Guardar configuración" para aplicar.</small>
-                                    <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert" aria-label="Close"></button>
-                                </div>
                             </div>
 
                             <div class="mb-0">
@@ -177,3 +189,23 @@ $systemConfig = getSystemConfig();
 window.BASE_URL = '<?php echo BASE_URL; ?>';
 </script>
 <script src="<?php echo BASE_URL; ?>assets/js/configuracionSistema.js"></script>
+
+<!-- Toasts informativos (se apilan en el mismo contenedor) -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1060">
+  <div id="theme-change-toast" class="toast align-items-center text-bg-danger border-0 mb-2" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body">
+        Cambiaste el color del menú. Haz clic en "Guardar configuración" para aplicar.
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+  <div id="maintenance-change-toast" class="toast align-items-center text-bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body">
+        Modo mantenimiento cambiado. Haz clic en "Guardar configuración" para aplicar.
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+</div>

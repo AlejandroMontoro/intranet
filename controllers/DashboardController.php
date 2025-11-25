@@ -58,10 +58,6 @@ class DashboardController extends BaseController {
             $stmt->execute();
             $total_roles = $stmt->get_result()->fetch_assoc()['total'];
             
-            // Total de permisos
-            $stmt = $this->conn->prepare("SELECT COUNT(*) as total FROM permisos WHERE estatus != 'B'");
-            $stmt->execute();
-            $total_permisos = $stmt->get_result()->fetch_assoc()['total'];
             
             // Último acceso de usuarios (últimos 7 días)
             $stmt = $this->conn->prepare("SELECT COUNT(*) as total FROM usuarios WHERE ultimo_login >= DATE_SUB(NOW(), INTERVAL 7 DAY) AND estatus = 'A'");
@@ -76,9 +72,6 @@ class DashboardController extends BaseController {
                 ],
                 'roles' => [
                     'total' => (int)$total_roles
-                ],
-                'permisos' => [
-                    'total' => (int)$total_permisos
                 ],
                 'actividad' => [
                     'usuarios_activos_semana' => (int)$usuarios_activos_semana

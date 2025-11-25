@@ -7,7 +7,7 @@ $systemConfig = getSystemConfig();
 checkMaintenanceMode();
 
 if (isset($_SESSION['user_id'])) {
-    redirect('includes/menu.php');
+    redirect('views/partials/menu.php');
     exit();
 }
 ?>
@@ -17,29 +17,29 @@ if (isset($_SESSION['user_id'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo $systemConfig['nombre_sistema'] ?? 'SES Core'; ?> - Login</title>
+    <title><?php echo getSystemNameOrDefault(''); ?> - Login</title>
     
     <!-- Favicon del sistema -->
-    <link rel="icon" type="image/png" href="../../assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_ses.png'; ?>">
-    <link rel="shortcut icon" type="image/png" href="../../assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_ses.png'; ?>">
+    <link rel="icon" type="image/png" href="<?php echo BASE_URL; ?>assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo.png'; ?>">
+    <link rel="shortcut icon" type="image/png" href="<?php echo BASE_URL; ?>assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo.png'; ?>">
     
     <!-- Bootstrap 5 CSS -->
-    <link href="../../assets/libs/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>assets/libs/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="../../assets/libs/bootstrap-icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/libs/bootstrap-icons/bootstrap-icons.css">
     <!-- Estilos personalizados -->
-    <link rel="stylesheet" href="../../assets/css/variables.css">
-    <link rel="stylesheet" href="../../assets/css/auth.css">
-    <link rel="stylesheet" href="../../assets/css/modals.css">
-    <link rel="stylesheet" href="../../assets/css/ui-utilities.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/variables.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/auth.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/modals.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/ui-utilities.css">
 </head>
 
 <body>
     <div class="login-container">
         <div class="login-header">
-            <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? 'logo_ses.png'); ?>" alt="SES Logo">
-            <h2><?php echo $systemConfig['nombre_sistema'] ?? 'SES Core'; ?></h2>
-            <p><?php echo $systemConfig['descripcion_sistema'] ?? 'Sistema de Gestión Empresarial'; ?><br>Ver.<?php echo $systemConfig['version_sistema'] ?? '1.0.0'; ?></p>
+            <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? 'logo.png'); ?>" alt="Logo del Sistema">
+            <h2 class="system-name-title"><?php echo getSystemNameOrDefault(''); ?></h2>
+            <p><?php echo $systemConfig['descripcion_sistema'] ?? ''; ?><br>Ver.<?php echo $systemConfig['version_sistema'] ?? '1.0.0'; ?></p>
         </div>
 
         <!-- Mensajes por parámetros de URL (no-AJAX) -->
@@ -91,7 +91,7 @@ if (isset($_SESSION['user_id'])) {
                 <a href="password-recovery.php">¿Olvidaste tu contraseña?</a>
             </div>
 
-            <button type="submit" class="btn btn-login mb-3" id="loginButton">
+            <button type="submit" class="btn btn-primary w-100 mb-3" id="loginButton">
                 <span id="loginText">Iniciar sesión</span>
                 <span class="spinner-border spinner-border-sm d-none" id="loginSpinner" role="status" aria-hidden="true"></span>
             </button>
@@ -136,9 +136,9 @@ if (isset($_SESSION['user_id'])) {
     </div>
 
     <!-- Bootstrap 5 JS Bundle with Popper -->
-    <script src="../../assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="<?php echo BASE_URL; ?>assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
     <!-- Modal Handler -->
-    <script src="../../assets/js/modal-handler.js"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/modal-handler.js"></script>
     
     <script>
         document.addEventListener('DOMContentLoaded', function() {

@@ -133,6 +133,80 @@ body {
     z-index: 100;
 }
 
+/* Temas de color para el Sidebar (alto contraste) */
+#sidebar.sidebar--default {
+    --sidebar-bg: #2e69f8;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #5a85fa;
+    --sidebar-hover-bg: #4a7bf9;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+#sidebar.sidebar--dark {
+    --sidebar-bg: #343a40;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #495057;
+    --sidebar-hover-bg: #3e444a;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+#sidebar.sidebar--primary {
+    --sidebar-bg: #0d6efd;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #2b7dfd;
+    --sidebar-hover-bg: #1f6fdd;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+#sidebar.sidebar--indigo {
+    --sidebar-bg: #6610f2;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #7a2df3;
+    --sidebar-hover-bg: #5a0fd0;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+#sidebar.sidebar--success {
+    --sidebar-bg: #198754;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #20a16a;
+    --sidebar-hover-bg: #167a4c;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+#sidebar.sidebar--navy {
+    --sidebar-bg: #0b3d91;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #1157c7;
+    --sidebar-hover-bg: #0a347b;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+/* Nuevos temas coherentes con la paleta del sistema */
+#sidebar.sidebar--secondary {
+    --sidebar-bg: #6c757d; /* Bootstrap secondary */
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #7a828a;
+    --sidebar-hover-bg: #5a6268;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+#sidebar.sidebar--danger {
+    --sidebar-bg: #dc3545; /* Bootstrap danger */
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #e05260;
+    --sidebar-hover-bg: #c02c3a;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+#sidebar.sidebar--orange {
+    --sidebar-bg: #ff7b54; /* Brand secondary */
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #ff936f;
+    --sidebar-hover-bg: #e86e4b;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
 .main-content {
     padding: 30px;
 }

@@ -81,6 +81,29 @@ abstract class BaseController {
         }
         return true;
     }
+
+    /**
+     * Autoriza una acción en base a permisos efectivos en sesión
+     * @param string $permissionKey Clave del permiso requerido
+     * @param bool $allowAdmin Si true, el rol administrador (ID=1) siempre está permitido
+     * @return bool True si autorizado, false si no (envía 403)
+     */
+    protected function authorize($permissionKey, $allowAdmin = true) {
+        // Con solo menús por rol, se autoriza a cualquier usuario autenticado
+        return $this->requireAuthentication();
+    }
+
+    /**
+     * Helper para autorizar usando módulo y acción por separado
+     * @param string $modulo Nombre del módulo (ej. 'usuarios')
+     * @param string $accion Verbo de la acción (ej. 'ver')
+     * @param bool $allowAdmin Si true, el administrador siempre está permitido
+     * @return bool True si autorizado, false si no
+     */
+    protected function authorizeModuleAction($modulo, $accion, $allowAdmin = true) {
+        // Sin permisos granulares: solo autenticación
+        return $this->requireAuthentication();
+    }
     
     /**
      * Valida que el método HTTP sea el esperado

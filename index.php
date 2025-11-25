@@ -1,6 +1,6 @@
 <?php
 /**
- * Página principal del sistema SES Nómina
+ * Página principal del sistema Core
  * Versión corregida para evitar problemas de carga infinita
  */
 
@@ -19,7 +19,7 @@ try {
     $systemConfig = getSystemConfig();
     $maintenanceMode = $systemConfig['modo_mantenimiento'] ?? '0';
     
-    // Si está en modo mantenimiento, verificar permisos antes de redirigir
+    // Si está en modo mantenimiento, verificar acceso administrativo antes de redirigir
     if ($maintenanceMode == '1') {
         // Verificar si hay sesión activa
         if (isset($_SESSION['usuario']) && isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])) {
@@ -39,8 +39,8 @@ try {
                 header("Location: views/auth/login.php?maintenance=1");
                 exit();
             }
-            // Si es administrador, continuar al menú
-            header("Location: includes/menu.php");
+            // Si es administrador, continuar al menú unificado
+            header("Location: views/partials/menu.php");
             exit();
         } else {
             // No hay sesión, redirigir al login
@@ -50,8 +50,8 @@ try {
     } else {
         // Modo mantenimiento desactivado, lógica normal
         if (isset($_SESSION['usuario']) && isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])) {
-            // Usuario autenticado, redirige al dashboard
-            header("Location: includes/menu.php");
+            // Usuario autenticado, redirige al menú unificado
+            header("Location: views/partials/menu.php");
             exit();
         } else {
             // Usuario no autenticado, redirige al login

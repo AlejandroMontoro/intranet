@@ -8,6 +8,7 @@ session_start();
 require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../models/AuthModel.php';
+require_once __DIR__ . '/../helpers/BitacoraServicio.php';
 
 /**
  * Clase para manejar la recuperación de contraseñas
@@ -15,11 +16,13 @@ require_once __DIR__ . '/../models/AuthModel.php';
 class RecoveryController extends BaseController 
 {
     private $authModel;
+    private $bitacora;
     
     public function __construct() 
     {
         parent::__construct(); // Inicializa la conexión a la base de datos
         $this->authModel = new AuthModel();
+        $this->bitacora = new BitacoraServicio();
     }
 
     /**
@@ -29,6 +32,11 @@ class RecoveryController extends BaseController
     {
         // Verificar que sea una petición POST
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            // Auditoría: método no permitido
+            $this->bitacora->registrarEvento('RECOVERY_PETICION', 'denegado', [
+                'tipo_recurso' => 'recovery',
+                'descripcion' => 'Método no permitido'
+            ]);
             if ($this->isAjaxRequest()) {
                 $this->sendErrorResponse('Método no permitido', 405);
             } else {
@@ -42,6 +50,10 @@ class RecoveryController extends BaseController
         $usuarioId = $this->validateUsuarioId($_POST['usuario_id'] ?? '');
         
         if (!$usuarioId) {
+            $this->bitacora->registrarEvento('RECOVERY_VALIDACION', 'denegado', [
+                'tipo_recurso' => 'recovery',
+                'descripcion' => 'Número de usuario inválido o no proporcionado'
+            ]);
             if ($this->isAjaxRequest()) {
                 $this->sendErrorResponse('Número de usuario inválido o no proporcionado');
             } else {
@@ -56,6 +68,11 @@ class RecoveryController extends BaseController
             $userData = $this->authModel->obtenerUsuarioPorId($usuarioId);
             
             if (!$userData || $userData['estatus'] !== 'A') {
+                $this->bitacora->registrarEvento('RECOVERY_USUARIO', 'denegado', [
+                    'tipo_recurso' => 'recovery',
+                    'id_recurso' => (int)$usuarioId,
+                    'descripcion' => 'Usuario no encontrado o inactivo'
+                ]);
                 if ($this->isAjaxRequest()) {
                     $this->sendErrorResponse('Usuario no encontrado o inactivo');
                 } else {
@@ -66,7 +83,12 @@ class RecoveryController extends BaseController
             }
             
             // Procesar recuperación con los datos del usuario
-            $this->processPasswordRecovery($userData);
+            $ok = $this->processPasswordRecovery($userData);
+            $this->bitacora->registrarEvento('RECOVERY_SOLICITUD', $ok ? 'exito' : 'error', [
+                'tipo_recurso' => 'recovery',
+                'id_recurso' => (int)$usuarioId,
+                'descripcion' => $ok ? 'Recuperación procesada: contraseña actualizada y email enviado' : 'Recuperación procesada con problemas'
+            ]);
             
             // Log del intento de recuperación
             error_log("Solicitud de recuperación - Usuario ID: $usuarioId, Email: " . $userData['email'] . ", IP: " . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
@@ -80,6 +102,11 @@ class RecoveryController extends BaseController
             
         } catch (Exception $e) {
             error_log("Error en RecoveryController::procesarPeticion(): " . $e->getMessage());
+            $this->bitacora->registrarEvento('RECOVERY_PETICION', 'error', [
+                'tipo_recurso' => 'recovery',
+                'id_recurso' => (int)($usuarioId ?? 0),
+                'descripcion' => 'Excepción en solicitud de recuperación'
+            ]);
             if ($this->isAjaxRequest()) {
                 $this->sendErrorResponse('Error interno del servidor', 500);
             } else {
@@ -105,8 +132,20 @@ class RecoveryController extends BaseController
             $hashedPassword = $this->authModel->hashPassword($newPassword);
             if (!$this->actualizarPasswordUsuario($userData['id_usuario'], $hashedPassword)) {
                 error_log("Error al actualizar contraseña para usuario ID: " . $userData['id_usuario']);
+                // Auditoría: fallo al actualizar contraseña
+                $this->bitacora->registrarEvento('RECOVERY_PASSWORD', 'error', [
+                    'tipo_recurso' => 'recovery',
+                    'id_recurso' => (int)$userData['id_usuario'],
+                    'descripcion' => 'Error al actualizar contraseña temporal'
+                ]);
                 return false;
             }
+            // Auditoría: contraseña actualizada
+            $this->bitacora->registrarEvento('RECOVERY_PASSWORD', 'exito', [
+                'tipo_recurso' => 'recovery',
+                'id_recurso' => (int)$userData['id_usuario'],
+                'descripcion' => 'Contraseña temporal establecida'
+            ]);
             
             // Enviar email de recuperación (EmailService obtiene automáticamente los emails de la BD)
             $emailService = new EmailService();
@@ -114,8 +153,20 @@ class RecoveryController extends BaseController
             
             if (!$resultado['success']) {
                 error_log("Error al enviar email de recuperación: " . $resultado['message']);
+                $this->bitacora->registrarEvento('RECOVERY_EMAIL', 'error', [
+                    'tipo_recurso' => 'recovery',
+                    'id_recurso' => (int)$userData['id_usuario'],
+                    'descripcion' => 'Error al enviar email: ' . $resultado['message']
+                ]);
                 // Aunque falle el email, la contraseña ya fue cambiada
                 // Se podría considerar revertir el cambio o notificar de otra manera
+            }
+            if ($resultado['success']) {
+                $this->bitacora->registrarEvento('RECOVERY_EMAIL', 'exito', [
+                    'tipo_recurso' => 'recovery',
+                    'id_recurso' => (int)$userData['id_usuario'],
+                    'descripcion' => 'Email de recuperación enviado'
+                ]);
             }
             
             // Log del proceso completo
@@ -126,6 +177,11 @@ class RecoveryController extends BaseController
             
         } catch (Exception $e) {
             error_log("Error en processPasswordRecovery: " . $e->getMessage());
+            $this->bitacora->registrarEvento('RECOVERY_SOLICITUD', 'error', [
+                'tipo_recurso' => 'recovery',
+                'id_recurso' => (int)$userData['id_usuario'],
+                'descripcion' => 'Excepción en el proceso de recuperación'
+            ]);
             return false;
         }
     }

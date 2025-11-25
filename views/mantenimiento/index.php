@@ -13,8 +13,8 @@ if (strpos($_SERVER['REQUEST_URI'], '/views/') !== false) {
     $base_path = './';
 }
 ?>
-<link href="<?php echo $base_path; ?>assets/libs/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="<?php echo $base_path; ?>assets/libs/bootstrap-icons/bootstrap-icons.css">
+<link href="<?php echo BASE_URL; ?>assets/libs/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/libs/bootstrap-icons/bootstrap-icons.css">
 
 <style>
     html, body {
@@ -144,4 +144,4 @@ if (strpos($_SERVER['REQUEST_URI'], '/views/') !== false) {
     </div>
 </div>
 
-<script src="../../assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="<?php echo BASE_URL; ?>assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>

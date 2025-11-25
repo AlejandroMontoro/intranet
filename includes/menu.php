@@ -6,7 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/../config/config.php';
 $systemConfig = getSystemConfig();
 require_once __DIR__ . '/../models/MenuModel.php';
-require_once __DIR__ . '/avatar-render.php';
+require_once __DIR__ . '/AvatarRender.php';
 
 // Verificar modo mantenimiento
 checkMaintenanceMode();
@@ -54,7 +54,7 @@ foreach ($menus as $menu) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo $systemConfig['nombre_sistema'] ?? 'SES Core'; ?></title>
+    <title><?php echo getSystemNameOrDefault('Core'); ?></title>
     
     <!-- Favicon del sistema -->
     <link rel="icon" type="image/png" href="<?php echo BASE_URL; ?>assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_ses.png'; ?>">
@@ -72,12 +72,19 @@ foreach ($menus as $menu) {
 
 </head>
 
-<body data-session-timeout="<?php echo ($systemConfig['session_timeout_minutos'] ?? 30) * 60; ?>">
+<body data-session-timeout="<?php echo ($systemConfig['session_timeout_minutos'] ?? SESSION_TIMEOUT_DEFAULT) * 60; ?>">
+
+    <?php 
+        // Tema para menú lateral (usa campo topbar_theme como selector de color del sidebar)
+        $sidebarTheme = isset($systemConfig['topbar_theme']) ? strtolower($systemConfig['topbar_theme']) : 'default';
+        $sidebarTheme = in_array($sidebarTheme, ['default','dark','primary','indigo','success','navy','secondary','danger','orange']) ? $sidebarTheme : 'default';
+        $sidebarClass = 'sidebar--' . $sidebarTheme;
+    ?>
 
     <!-- Sidebar -->
-    <nav id="sidebar">
+    <nav id="sidebar" class="<?php echo $sidebarClass; ?>">
         <div class="sidebar-header">
-            <h5><?php echo $systemConfig['nombre_sistema'] ?? 'SES Core'; ?></h5>
+            <h5><?php echo getSystemNameOrDefault('Core'); ?></h5>
             <div class="brand-subtitle"><?php echo $systemConfig['descripcion_sistema'] ?? 'Sistema de Gestión Empresarial'; ?><br>Ver.<?php echo $systemConfig['version_sistema'] ?? '1.0.0'; ?></div>
         </div>
 
@@ -131,7 +138,7 @@ foreach ($menus as $menu) {
                 <!-- Logo del sistema centrado -->
                 <div class="d-flex justify-content-center align-items-center flex-grow-1">
                     <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? APP_LOGO); ?>" 
-                         alt="<?php echo $systemConfig['nombre_sistema'] ?? 'SES Nómina'; ?>" 
+                         alt="<?php echo getSystemNameOrDefault('Core'); ?>" 
                          class="max-h-50 max-w-200 h-auto obj-contain">
                 </div>
 
@@ -186,7 +193,7 @@ foreach ($menus as $menu) {
                             <li>
                                 <hr class="dropdown-divider">
                             </li>
-                            <li><a class="dropdown-item text-danger" href="../controllers/logout.php"><i class="bi bi-box-arrow-right me-2"></i> Cerrar sesión</a></li>
+                        <li><a class="dropdown-item text-danger" href="<?php echo BASE_URL; ?>controllers/logout.php"><i class="bi bi-box-arrow-right me-2"></i> Cerrar sesión</a></li>
                         </ul>
                     </div>
                 </div>
@@ -212,7 +219,7 @@ foreach ($menus as $menu) {
                 </div>
                 <div class="modal-footer">
                     <button type="button" id="keepSessionAlive" class="btn btn-success" data-bs-dismiss="modal">Seguir conectado</button>
-                    <a href="../controllers/logout.php" class="btn btn-danger">Salir</a>
+                    <a href="<?php echo BASE_URL; ?>controllers/logout.php" class="btn btn-danger">Salir</a>
                 </div>
             </div>
         </div>
@@ -220,17 +227,59 @@ foreach ($menus as $menu) {
 
     <!-- Scripts -->
     <script>
+        const BASE_URL = '<?php echo BASE_URL; ?>';
+        const DEFAULT_DASHBOARD_URL = '<?php
+            $nombreSistema = trim($systemConfig['nombre_sistema'] ?? '');
+            $descripcionSistema = trim($systemConfig['descripcion_sistema'] ?? '');
+            $sinNombre = ($nombreSistema === '' || strcasecmp($nombreSistema, 'Por definir') === 0);
+            // Tratar descripciones placeholder como "no definidas"
+            $descLower = strtolower($descripcionSistema);
+            $sinDescripcion = ($descLower === ''
+                || $descLower === 'por definir'
+                || $descLower === 'infraestructura crítica del sistema.'
+                || $descLower === 'infraestructura critica del sistema.'
+            );
+            $isCoreMode = ($sinNombre && $sinDescripcion);
+            echo $isCoreMode ? 'views/dashboard_core.php' : 'views/dashboard.php';
+        ?>';
+        const IS_CORE_MODE = <?php
+            $nombreSistema2 = trim($systemConfig['nombre_sistema'] ?? '');
+            $descripcionSistema2 = trim($systemConfig['descripcion_sistema'] ?? '');
+            $sinNombre2 = ($nombreSistema2 === '' || strcasecmp($nombreSistema2, 'Por definir') === 0);
+            $descLower2 = strtolower($descripcionSistema2);
+            $sinDescripcion2 = ($descLower2 === ''
+                || $descLower2 === 'por definir'
+                || $descLower2 === 'infraestructura crítica del sistema.'
+                || $descLower2 === 'infraestructura critica del sistema.'
+            );
+            $isCoreMode2 = ($sinNombre2 && $sinDescripcion2);
+            echo $isCoreMode2 ? 'true' : 'false';
+        ?>;
+
+        function resolveUrl(url) {
+            if (!url) return '';
+            const original = String(url);
+            if (/^https?:\/\//i.test(original)) return original;
+            const clean = original.replace(/^\/+/, '').replace(/^(\.\.\/+)+/, '').replace(/^\.\//, '');
+            try {
+                return new URL(clean, BASE_URL).toString();
+            } catch (e) {
+                return BASE_URL + clean;
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
             const contenedor = document.querySelector('.main-content .container-fluid');
 
             function cargarVista(url) {
-                fetch(url, {
+                const resolved = resolveUrl(url);
+                fetch(resolved, {
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest'
                     }
                 })
                     .then(res => {
-                        if (!res.ok) throw new Error('No se pudo cargar la vista: ' + url);
+                        if (!res.ok) throw new Error('No se pudo cargar la vista: ' + resolved);
                         
                         // Verificar si la respuesta es JSON (modo mantenimiento)
                         const contentType = res.headers.get('content-type');
@@ -252,7 +301,7 @@ foreach ($menus as $menu) {
                     })
                     .catch(err => {
                         console.error('Error:', err);
-                        contenedor.innerHTML = '<div class="alert alert-danger">Error al cargar la vista: ' + url + '</div>';
+                        contenedor.innerHTML = '<div class="alert alert-danger">Error al cargar la vista: ' + resolved + '</div>';
                     });
             }
 
@@ -261,33 +310,26 @@ foreach ($menus as $menu) {
                 scripts.forEach(script => {
                     const nuevoScript = document.createElement('script');
                     if (script.src) {
+                        // Volver a cargar scripts externos siempre (comportamiento original)
                         nuevoScript.src = script.src;
                     } else {
+                        // Re-ejecutar scripts inline de la vista
                         nuevoScript.textContent = script.textContent;
                     }
                     document.head.appendChild(nuevoScript);
                 });
                 
-                // Re-registrar event listeners después de cargar contenido dinámico
+                // Re-registrar event listeners solamente para "Mi perfil" y recargar su timeline
                 setTimeout(() => {
-                    // Llamar a las funciones específicas de cada vista si existen
                     if (typeof registrarEventListenersPerfil === 'function' && document.getElementById('btnEditarPerfil')) {
-                        console.log('Re-registrando event listeners del perfil...');
                         registrarEventListenersPerfil();
                     }
-                    
-                    if (typeof registrarEventListenersUsuarios === 'function' && document.getElementById('btnNuevoUsuario')) {
-                        console.log('Re-registrando event listeners de usuarios...');
-                        registrarEventListenersUsuarios();
-                    }
-                    
-                    if (typeof registrarEventListenersRoles === 'function' && document.getElementById('btnNuevoRol')) {
-                        console.log('Re-registrando event listeners de roles...');
-                        registrarEventListenersRoles();
-                    }
-                    
 
-                }, 100); // Pequeño delay para asegurar que los scripts se ejecuten primero
+                    const timelineEl = document.getElementById('actividadRecienteTimeline');
+                    if (timelineEl && typeof cargarActividadReciente === 'function') {
+                        try { cargarActividadReciente(); } catch (_) {}
+                    }
+                }, 100);
             }
 
             // Manejar clics en enlaces del menú
@@ -297,7 +339,19 @@ foreach ($menus as $menu) {
                     e.preventDefault();
                     const url = enlace.getAttribute('data-url');
                     if (url && url !== '#') {
-                        cargarVista(url);
+                        let targetUrl = url;
+                        if (IS_CORE_MODE) {
+                            const cleanUrl = String(url)
+                                .replace(/^\/+/, '')
+                                .replace(/^(\.\.\/+)+/, '')
+                                .replace(/^\.\//, '');
+                            const isDashboardPrincipal = /views\/dashboard\.php$/i.test(cleanUrl);
+                            if (isDashboardPrincipal) {
+                                targetUrl = 'views/dashboard_core.php';
+                            }
+                        }
+
+                        cargarVista(targetUrl);
                         
                         // Actualizar estado activo
                         document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
@@ -306,8 +360,8 @@ foreach ($menus as $menu) {
                 }
             });
 
-            // Cargar vista inicial
-            cargarVista('../views/dashboard.php');
+            // Cargar vista inicial según modo (Core o Principal)
+            cargarVista(DEFAULT_DASHBOARD_URL);
         });
 
         // Toggle sidebar
@@ -329,7 +383,7 @@ foreach ($menus as $menu) {
                         <div class="modal-body">
                             <div class="row">
                                 <div class="col-sm-4"><strong>Sistema:</strong></div>
-                                <div class="col-sm-8"><?php echo $systemConfig['nombre_sistema'] ?? 'SES Nómina'; ?></div>
+                                <div class="col-sm-8"><?php echo getSystemNameOrDefault('Core'); ?></div>
                             </div>
                             <div class="row mt-2">
                                 <div class="col-sm-4"><strong>Versión:</strong></div>
@@ -397,8 +451,18 @@ foreach ($menus as $menu) {
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/datatables-custom.css">
     <!-- jQuery (Local) -->
     <script src="<?php echo BASE_URL; ?>assets/libs/jquery/jquery-3.7.1.min.js"></script>
-    <!-- DataTables JS (Local) -->
+    <!-- DataTables JS (Local). Si no está presente, se cargará CDN más abajo -->
     <script src="<?php echo BASE_URL; ?>assets/libs/datatables/js/jquery.dataTables.min.js"></script>
+    <!-- Carga condicional de DataTables (CDN) si la versión local no existe -->
+    <script>
+        (function(){
+            if (typeof $ === 'undefined' || typeof $.fn === 'undefined' || typeof $.fn.DataTable === 'undefined') {
+                var s = document.createElement('script');
+                s.src = 'https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js';
+                document.head.appendChild(s);
+            }
+        })();
+    </script>
     <script>
         window.BASE_URL = '<?php echo BASE_URL; ?>';
     </script>
@@ -406,7 +470,5 @@ foreach ($menus as $menu) {
     <script src="<?php echo BASE_URL; ?>assets/js/session-manager.js"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/modal-handler.js"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/datatables-init.js"></script>
-    <!-- Chart.js -->
-    <script src="<?php echo BASE_URL; ?>assets/libs/chartjs/chart.js"></script>
 </body>
 </html>

@@ -20,7 +20,7 @@ checkMaintenanceMode();
                 </div>
             </div>
             
-            <p class="text-muted mb-4">Administra los roles del sistema y controla los permisos de acceso de los usuarios.</p>
+            <p class="text-muted mb-4">Administra los roles del sistema y controla los menús de acceso de los usuarios.</p>
 
                 <!-- Lista de roles -->
                 <div class="card">
@@ -103,7 +103,7 @@ checkMaintenanceMode();
                     <p>¿Está seguro que desea eliminar el rol <strong id="nombreRolEliminar"></strong>?</p>
                     <div class="alert alert-warning">
                         <i class="bi bi-exclamation-triangle"></i>
-                        Esta acción no se puede deshacer. Los usuarios asignados a este rol perderán sus permisos.
+                        Esta acción no se puede deshacer. Los usuarios asignados a este rol perderán acceso a sus menús.
                     </div>
                     <input type="hidden" id="idRolEliminar">
                 </div>
@@ -121,7 +121,7 @@ checkMaintenanceMode();
 
     <!-- Modal para ver usuarios del rol -->
     <div class="modal fade" id="modalUsuariosRol" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalUsuariosRolTitle" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="modalUsuariosRolTitle">
@@ -129,10 +129,19 @@ checkMaintenanceMode();
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body">
-                    <div id="listaUsuariosRol">
-                        <!-- Se carga dinámicamente -->
-                    </div>
+                <div class="modal-body" style="max-height: 70vh; overflow: auto;">
+                    <table id="tablaUsuariosRol" class="table table-striped table-hover table-bordered w-100">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Correo</th>
+                                <th>Estatus</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Filas generadas dinámicamente -->
+                        </tbody>
+                    </table>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">
@@ -160,9 +169,9 @@ checkMaintenanceMode();
                             <ul class="list-unstyled">
                                 <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Visualizar todos los roles del sistema y sus características</li>
                                 <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Consultar estadísticas de usuarios asignados por rol</li>
-                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Revisar los permisos específicos de cada rol</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Revisar los menús asignados a cada rol</li>
                                 <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Analizar la distribución de roles en el sistema</li>
-                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Crear nuevos roles con permisos personalizados</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Crear nuevos roles con menús personalizados</li>
                             </ul>
                         </div>
                     </div>

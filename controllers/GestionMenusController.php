@@ -8,17 +8,20 @@ session_start();
 require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../models/MenuModel.php';
+require_once __DIR__ . '/../helpers/BitacoraServicio.php';
 
 /**
  * Clase para manejar la gestión de menús
  */
 class GestionMenusController extends BaseController 
 {
-    private $model;
+    private $menuModel;
+    private $bitacora;
     
     public function __construct() 
     {
-        $this->model = new MenuModel();
+        $this->menuModel = new MenuModel();
+        $this->bitacora = new BitacoraServicio();
     }
     
     /**
@@ -66,6 +69,10 @@ class GestionMenusController extends BaseController
                 case 'validar_orden':
                     $this->validarOrdenMenu();
                     break;
+                
+                case 'sugerir_orden':
+                    $this->sugerirOrden();
+                    break;
                     
                 default:
                     $this->sendErrorResponse('Acción no válida');
@@ -83,7 +90,7 @@ class GestionMenusController extends BaseController
     private function obtenerMenus() 
     {
         $id = isset($_POST['id']) ? intval($_POST['id']) : 0;
-        $resultado = $id > 0 ? $this->model->getMenuById($id) : $this->model->getAllMenus();
+        $resultado = $id > 0 ? $this->menuModel->getMenuById($id) : $this->menuModel->getAllMenus();
         $this->sendSuccessResponse($resultado);
     }
 
@@ -108,7 +115,7 @@ class GestionMenusController extends BaseController
 
         if (empty($_POST['id'])) {
             // Crear nuevo menú
-            $result = $this->model->insertMenu($data);
+            $result = $this->menuModel->insertMenu($data);
             
             // Establecer código de estado HTTP apropiado
             if (!$result['success']) {
@@ -118,25 +125,43 @@ class GestionMenusController extends BaseController
                     case 'INVALID_ORDER':
                     case 'DUPLICATE_ORDER':
                     case 'PARENT_NOT_FOUND':
+                        $this->bitacora->registrarEvento('MENU_CREAR', 'denegado', [
+                            'tipo_recurso' => 'menu',
+                            'descripcion' => $result['message']
+                        ]);
                         $this->sendErrorResponse($result['message'], 400);
                         return;
                     case 'DB_ERROR':
                     case 'EXCEPTION':
+                        $this->bitacora->registrarEvento('MENU_CREAR', 'error', [
+                            'tipo_recurso' => 'menu',
+                            'descripcion' => $result['message']
+                        ]);
                         $this->sendErrorResponse($result['message'], 500);
                         return;
                 }
             }
             
+            $this->bitacora->registrarEvento('MENU_CREAR', 'exito', [
+                'tipo_recurso' => 'menu',
+                'id_recurso' => $result['id'] ?? null,
+                'descripcion' => 'Menú creado exitosamente'
+            ]);
             $this->sendSuccessResponse(['id' => $result['id']], $result['message']);
         } else {
             // Actualizar menú existente
-            $result = $this->model->updateMenu(intval($_POST['id']), $data);
+            $result = $this->menuModel->updateMenu(intval($_POST['id']), $data);
             
             // Establecer código de estado HTTP apropiado
             if (!$result['success']) {
                 switch ($result['code']) {
                     case 'DUPLICATE_CONFIRMATION_REQUIRED':
                         // Caso especial: requiere confirmación de duplicado
+                        $this->bitacora->registrarEvento('MENU_ACTUALIZAR', 'denegado', [
+                            'tipo_recurso' => 'menu',
+                            'id_recurso' => intval($_POST['id']),
+                            'descripcion' => $result['message']
+                        ]);
                         $this->sendConfirmationResponse($result['message'], $result);
                         return;
                     case 'INVALID_ID':
@@ -145,15 +170,30 @@ class GestionMenusController extends BaseController
                     case 'ALREADY_EXISTS':
                     case 'DUPLICATE_ORDER':
                     case 'CIRCULAR_REFERENCE':
+                        $this->bitacora->registrarEvento('MENU_ACTUALIZAR', 'denegado', [
+                            'tipo_recurso' => 'menu',
+                            'id_recurso' => intval($_POST['id']),
+                            'descripcion' => $result['message']
+                        ]);
                         $this->sendErrorResponse($result['message'], 400);
                         return;
                     case 'DB_ERROR':
                     case 'EXCEPTION':
+                        $this->bitacora->registrarEvento('MENU_ACTUALIZAR', 'error', [
+                            'tipo_recurso' => 'menu',
+                            'id_recurso' => intval($_POST['id']),
+                            'descripcion' => $result['message']
+                        ]);
                         $this->sendErrorResponse($result['message'], 500);
                         return;
                 }
             }
             
+            $this->bitacora->registrarEvento('MENU_ACTUALIZAR', 'exito', [
+                'tipo_recurso' => 'menu',
+                'id_recurso' => intval($_POST['id']),
+                'descripcion' => $result['message'] ?? 'Menú actualizado exitosamente'
+            ]);
             $this->sendSuccessResponse(null, $result['message']);
         }
     }
@@ -164,27 +204,52 @@ class GestionMenusController extends BaseController
     private function eliminarMenu() 
     {
         if (!isset($_POST['id']) || !is_numeric($_POST['id'])) {
+            $this->bitacora->registrarEvento('MENU_ELIMINAR', 'denegado', [
+                'tipo_recurso' => 'menu',
+                'descripcion' => 'ID de menú no proporcionado o inválido'
+            ]);
             $this->sendErrorResponse('ID de menú no proporcionado o inválido');
             return;
         }
 
-        $result = $this->model->deleteMenu(intval($_POST['id']));
+        $idMenu = intval($_POST['id']);
+        $result = $this->menuModel->deleteMenu($idMenu);
         
         if ($result['success']) {
+            $this->bitacora->registrarEvento('MENU_ELIMINAR', 'exito', [
+                'tipo_recurso' => 'menu',
+                'id_recurso' => $idMenu,
+                'descripcion' => $result['message'] ?? 'Menú eliminado exitosamente'
+            ]);
             $this->sendSuccessResponse(null, $result['message']);
         } else {
             switch ($result['code']) {
                 case 'INVALID_ID':
                 case 'NOT_FOUND':
                 case 'HAS_CHILDREN':
+                    $this->bitacora->registrarEvento('MENU_ELIMINAR', 'denegado', [
+                        'tipo_recurso' => 'menu',
+                        'id_recurso' => $idMenu,
+                        'descripcion' => $result['message']
+                    ]);
                     $this->sendErrorResponse($result['message'], 400);
                     return;
                 case 'DB_ERROR':
                 case 'NO_CHANGES':
                 case 'EXCEPTION':
+                    $this->bitacora->registrarEvento('MENU_ELIMINAR', 'error', [
+                        'tipo_recurso' => 'menu',
+                        'id_recurso' => $idMenu,
+                        'descripcion' => $result['message']
+                    ]);
                     $this->sendErrorResponse($result['message'], 500);
                     return;
                 default:
+                    $this->bitacora->registrarEvento('MENU_ELIMINAR', 'error', [
+                        'tipo_recurso' => 'menu',
+                        'id_recurso' => $idMenu,
+                        'descripcion' => 'Error desconocido'
+                    ]);
                     $this->sendErrorResponse('Error desconocido', 500);
                     return;
             }
@@ -211,7 +276,7 @@ class GestionMenusController extends BaseController
         }
 
         // Verificar si el nombre ya existe
-        $existe = $this->model->existeNombreMenu($nombreMenu, $idExcluir);
+        $existe = $this->menuModel->existeNombreMenu($nombreMenu, $idExcluir);
         
         if ($existe) {
             $this->sendErrorResponse('Ya existe un menú con este nombre');
@@ -241,13 +306,39 @@ class GestionMenusController extends BaseController
         }
 
         // Verificar si el orden ya existe en el mismo nivel
-        $existe = $this->model->validarOrdenUnico($orden, $menuPadreId, $idExcluir);
+        $existe = $this->menuModel->validarOrdenUnico($orden, $menuPadreId, $idExcluir);
         
         if ($existe) {
             $this->sendSuccessResponse(['disponible' => true], 'Orden disponible');
         } else {
             $tipoMenu = $menuPadreId ? 'submenú' : 'menú principal';
             $this->sendErrorResponse("Ya existe un {$tipoMenu} con este orden");
+        }
+    }
+
+    /**
+     * Sugiere el siguiente número de orden según el nivel
+     * - Si no se envía `menu_padre_id`, calcula para menús principales
+     * - Si se envía `menu_padre_id`, calcula para submenús de ese padre
+     */
+    private function sugerirOrden()
+    {
+        // Sólo POST
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->sendErrorResponse('Método no permitido', 405);
+            return;
+        }
+
+        $menuPadreId = isset($_POST['menu_padre_id']) && $_POST['menu_padre_id'] !== ''
+            ? intval($_POST['menu_padre_id'])
+            : null;
+
+        try {
+            $next = $this->menuModel->getNextOrder($menuPadreId);
+            $this->sendSuccessResponse(['next_order' => $next], 'Sugerencia de orden calculada');
+        } catch (Exception $e) {
+            error_log("Error en sugerirOrden: " . $e->getMessage());
+            $this->sendErrorResponse('Error al calcular la sugerencia de orden', 500);
         }
     }
 

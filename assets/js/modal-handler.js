@@ -2,18 +2,14 @@
  * Modal Handler - Sistema de modales para SES-Nomina
  * Este script maneja la creación y gestión de modales dinámicos
  * 
- * ⚠️ DEPRECATED: Para nuevos desarrollos, usar modales estáticos según UI_STANDARDS.md
- * Las funciones de este archivo están marcadas como deprecated y solo deben usarse
- * para mantener compatibilidad con código existente.
- * 
- * Usar en su lugar:
- * - Modales estáticos en HTML
- * - new bootstrap.Modal(element).show()
- * 
- * Ver: UI_STANDARDS.md > Estándares de Modales
+ * Uso: utilidades dinámicas de modales para compatibilidad con código existente.
+ * Para nuevos desarrollos, preferir modales estáticos en HTML y
+ * `new bootstrap.Modal(element).show()` según UI_STANDARDS.md.
  */
 
-const ModalHandler = {
+// Evitar redeclaración cuando la vista se carga dinámicamente varias veces
+// Usa el espacio global para hacer la inicialización idempotente
+window.ModalHandler = window.ModalHandler || {
     /**
      * Muestra un modal con el mensaje especificado
      * @param {string} title - Título del modal
@@ -286,7 +282,7 @@ const ModalHandler = {
         }
 
         // Mensaje de advertencia por defecto
-        const defaultWarning = 'Esta acción no se puede deshacer. Los usuarios asignados a este rol perderán sus permisos.';
+        const defaultWarning = 'Esta acción no se puede deshacer. Los usuarios asignados a este rol perderán acceso a sus menús.';
         const finalWarningMessage = warningMessage || defaultWarning;
 
         // Crear el modal dinámicamente
@@ -540,32 +536,26 @@ const ModalHandler = {
  * @param {object} options - Opciones del fetch (method, body, headers, etc.)
  * @returns {Promise} - Promise que resuelve con la respuesta JSON
  */
-window.standardFetch = function(url, options = {}) {
+window.standardFetch = async function(url, options = {}) {
     // Configuración por defecto
     const defaultOptions = {
         credentials: 'include',
         ...options
     };
 
-    return fetch(url, defaultOptions)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            return response.json();
-        })
-        .catch(error => {
-            console.error('Fetch error:', error);
-            
-            // Re-lanzar el error con información adicional
-            if (error.message.includes('JSON')) {
-                throw new Error('Error en la respuesta del servidor');
-            } else if (error.message.includes('HTTP error')) {
-                throw new Error('Error de conexión: ' + error.message);
-            } else {
-                throw error;
-            }
-        });
+    try {
+        const response = await fetch(url, defaultOptions);
+        let data = null;
+        try { data = await response.json(); } catch(e) {}
+        if (!response.ok) {
+            const msg = (data && data.message) ? data.message : `Error ${response.status}`;
+            throw new Error(msg);
+        }
+        return data;
+    } catch(error) {
+        console.error('Fetch error:', error);
+        throw new Error(error.message || 'Error de conexión');
+    }
 };
 
 /**

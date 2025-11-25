@@ -1,8 +1,8 @@
-# 🚀 Guía Rápida de Git para SES-Nómina
+# Guía Rápida de Git para SES-Nómina
 
 Esta guía te ayudará a usar los estándares de commit implementados en el proyecto SES-Nómina.
 
-## 📋 Comandos Básicos Configurados
+## Comandos Básicos Configurados
 
 ### Aliases Disponibles
 ```bash
@@ -110,7 +110,7 @@ git show HEAD~1          # Ver commit anterior
 git diff HEAD~1          # Comparar con commit anterior
 ```
 
-## 🛠️ Comandos Útiles
+## Comandos Útiles
 
 ### Deshacer Cambios
 ```bash
@@ -194,4 +194,4 @@ git push
 
 ---
 
-**¡Recuerda!** Los estándares de commit ayudan a mantener un historial limpio y facilitan la colaboración en equipo. 🚀
+**¡Recuerda!** Los estándares de commit ayudan a mantener un historial limpio y facilitan la colaboración en equipo.

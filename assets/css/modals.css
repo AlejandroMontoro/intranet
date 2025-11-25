@@ -166,3 +166,9 @@
 .text-truncate {
     cursor: help;
 }
+/* Modales */
+
+/* Ajuste leve: ampliar modales grandes para evitar amontonamiento */
+.modal-lg {
+  --bs-modal-width: 900px;
+}

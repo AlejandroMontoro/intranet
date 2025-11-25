@@ -8,17 +8,20 @@ session_start();
 require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../models/ConfiguracionSistemaModel.php';
+require_once __DIR__ . '/../helpers/BitacoraServicio.php';
 
 /**
  * Clase para manejar la configuración del sistema
  */
 class ConfiguracionSistemaController extends BaseController 
 {
-    private $configModel;
+    private $configuracionSistemaModel;
+    private $bitacora;
     
     public function __construct() 
     {
-        $this->configModel = new ConfiguracionSistemaModel();
+        $this->configuracionSistemaModel = new ConfiguracionSistemaModel();
+        $this->bitacora = new BitacoraServicio();
     }
     
     /**
@@ -28,12 +31,23 @@ class ConfiguracionSistemaController extends BaseController
     {
         // Verificar que el usuario esté autenticado
         if (!isset($_SESSION['user_id'])) {
+            // Auditoría: acceso denegado
+            $this->bitacora->registrarEvento('CONFIG_ACCESO', 'denegado', [
+                'tipo_recurso' => 'config',
+                'descripcion' => 'No autorizado'
+            ]);
             $this->sendErrorResponse('No autorizado', 401);
             return;
         }
         
         // Solo acepta peticiones POST para modificar configuración
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            // Auditoría: método no permitido
+            $this->bitacora->registrarEvento('CONFIG_PETICION', 'denegado', [
+                'tipo_recurso' => 'config',
+                'id_recurso' => (int)$_SESSION['user_id'],
+                'descripcion' => 'Método no permitido'
+            ]);
             $this->sendErrorResponse('Método no permitido', 405);
             return;
         }
@@ -41,6 +55,11 @@ class ConfiguracionSistemaController extends BaseController
         $accion = $this->validateInput($_POST['accion'] ?? '');
         
         if (empty($accion)) {
+            $this->bitacora->registrarEvento('CONFIG_PETICION', 'denegado', [
+                'tipo_recurso' => 'config',
+                'id_recurso' => (int)$_SESSION['user_id'],
+                'descripcion' => 'Acción no especificada'
+            ]);
             $this->sendErrorResponse('Acción no especificada');
             return;
         }
@@ -56,11 +75,21 @@ class ConfiguracionSistemaController extends BaseController
                     break;
                     
                 default:
+                    $this->bitacora->registrarEvento('CONFIG_PETICION', 'denegado', [
+                        'tipo_recurso' => 'config',
+                        'id_recurso' => (int)$_SESSION['user_id'],
+                        'descripcion' => 'Acción no válida'
+                    ]);
                     $this->sendErrorResponse('Acción no válida');
                     break;
             }
         } catch (Exception $e) {
             error_log("Error en ConfiguracionSistemaController: " . $e->getMessage());
+            $this->bitacora->registrarEvento('CONFIG_PETICION', 'error', [
+                'tipo_recurso' => 'config',
+                'id_recurso' => (int)($_SESSION['user_id'] ?? 0),
+                'descripcion' => 'Excepción en procesamiento de petición'
+            ]);
             $this->sendErrorResponse('Error interno del servidor', 500);
         }
     }
@@ -70,7 +99,12 @@ class ConfiguracionSistemaController extends BaseController
      */
     private function obtenerConfiguracion() 
     {
-        $configuracion = $this->configModel->obtenerConfiguracion();
+        $configuracion = $this->configuracionSistemaModel->obtenerConfiguracion();
+        $this->bitacora->registrarEvento('CONFIG_CONSULTAR', 'exito', [
+            'tipo_recurso' => 'config',
+            'id_recurso' => (int)$_SESSION['user_id'],
+            'descripcion' => 'Consulta configuración actual'
+        ]);
         $this->sendSuccessResponse($configuracion);
     }
     
@@ -83,6 +117,11 @@ class ConfiguracionSistemaController extends BaseController
         $validationResult = $this->validateConfigurationData();
         
         if (!$validationResult['success']) {
+            $this->bitacora->registrarEvento('CONFIG_ACTUALIZAR', 'denegado', [
+                'tipo_recurso' => 'config',
+                'id_recurso' => (int)$_SESSION['user_id'],
+                'descripcion' => $validationResult['message']
+            ]);
             $this->sendErrorResponse($validationResult['message'], 400);
             return;
         }
@@ -93,30 +132,56 @@ class ConfiguracionSistemaController extends BaseController
         $logoResult = $this->processLogoUpload();
         if ($logoResult['success'] && $logoResult['filename']) {
             $datos['logo_sistema'] = $logoResult['filename'];
+            // Auditoría: logo actualizado
+            $this->bitacora->registrarEvento('CONFIG_LOGO_SUBIR', 'exito', [
+                'tipo_recurso' => 'config',
+                'id_recurso' => (int)$_SESSION['user_id'],
+                'descripcion' => 'Logo del sistema actualizado'
+            ]);
         } elseif (!$logoResult['success'] && $logoResult['error']) {
+            $this->bitacora->registrarEvento('CONFIG_LOGO_SUBIR', 'denegado', [
+                'tipo_recurso' => 'config',
+                'id_recurso' => (int)$_SESSION['user_id'],
+                'descripcion' => $logoResult['error']
+            ]);
             $this->sendErrorResponse($logoResult['error'], 400);
             return;
         }
         
         // Verificar si se está activando el modo mantenimiento
-        $modoMantenimientoAnterior = $this->configModel->obtenerConfiguracionPorClave('modo_mantenimiento');
+        $modoMantenimientoAnterior = $this->configuracionSistemaModel->obtenerConfiguracionPorClave('modo_mantenimiento');
         $activandoMantenimiento = ($modoMantenimientoAnterior != '1' && $datos['modo_mantenimiento'] == 1);
         
         // Actualizar configuración
-        $resultado = $this->configModel->actualizarConfiguracion($datos);
+        $resultado = $this->configuracionSistemaModel->actualizarConfiguracion($datos);
         
         if ($resultado) {
             // Si se está activando el modo mantenimiento, cerrar sesiones de usuarios no admin
             if ($activandoMantenimiento) {
+                $this->bitacora->registrarEvento('CONFIG_MANTENIMIENTO_ACTIVADO', 'exito', [
+                    'tipo_recurso' => 'config',
+                    'id_recurso' => (int)$_SESSION['user_id'],
+                    'descripcion' => 'Modo mantenimiento activado'
+                ]);
                 $this->cerrarSesionesNoAdmin();
             }
             
             // Log de la actualización
             $usuario = $_SESSION['usuario'] ?? 'unknown';
             error_log("Configuración actualizada por usuario: $usuario");
+            $this->bitacora->registrarEvento('CONFIG_ACTUALIZAR', 'exito', [
+                'tipo_recurso' => 'config',
+                'id_recurso' => (int)$_SESSION['user_id'],
+                'descripcion' => 'Configuración del sistema actualizada exitosamente'
+            ]);
             
             $this->sendSuccessResponse(null, 'Configuración del sistema actualizada exitosamente');
         } else {
+            $this->bitacora->registrarEvento('CONFIG_ACTUALIZAR', 'error', [
+                'tipo_recurso' => 'config',
+                'id_recurso' => (int)$_SESSION['user_id'],
+                'descripcion' => 'No se pudo actualizar la configuración del sistema'
+            ]);
             $this->sendErrorResponse('No se pudo actualizar la configuración del sistema. Verifique los datos e intente nuevamente', 500);
         }
     }
@@ -136,6 +201,11 @@ class ConfiguracionSistemaController extends BaseController
             // Si no podemos acceder al directorio de sesiones, registrar el evento
             if (!is_dir($sessionPath) || !is_readable($sessionPath)) {
                 error_log("No se puede acceder al directorio de sesiones para cerrar sesiones no admin");
+                $this->bitacora->registrarEvento('CONFIG_MANTENIMIENTO_SESIONES', 'error', [
+                    'tipo_recurso' => 'config',
+                    'id_recurso' => (int)$_SESSION['user_id'],
+                    'descripcion' => 'No se puede acceder al directorio de sesiones'
+                ]);
                 return;
             }
             
@@ -168,9 +238,19 @@ class ConfiguracionSistemaController extends BaseController
             }
             
             error_log("Modo mantenimiento activado: $sesionesEliminadas sesiones de usuarios no admin cerradas");
+            $this->bitacora->registrarEvento('CONFIG_MANTENIMIENTO_SESIONES', 'exito', [
+                'tipo_recurso' => 'config',
+                'id_recurso' => (int)$_SESSION['user_id'],
+                'descripcion' => "Sesiones no admin cerradas: $sesionesEliminadas"
+            ]);
             
         } catch (Exception $e) {
             error_log("Error cerrando sesiones no admin: " . $e->getMessage());
+            $this->bitacora->registrarEvento('CONFIG_MANTENIMIENTO_SESIONES', 'error', [
+                'tipo_recurso' => 'config',
+                'id_recurso' => (int)$_SESSION['user_id'],
+                'descripcion' => 'Excepción al cerrar sesiones no admin'
+            ]);
         }
     }
     
@@ -291,6 +371,11 @@ class ConfiguracionSistemaController extends BaseController
             'email_administrador' => $emailAdmin,
             'email_cc' => $emailsCC
         ];
+
+        // Validar tema de topbar (paleta segura)
+$allowedThemes = ['default','dark','primary','indigo','success','navy','secondary','danger','orange'];
+        $topbarThemeInput = strtolower($this->validateInput($_POST['topbar_theme'] ?? 'default', 20));
+        $datos['topbar_theme'] = in_array($topbarThemeInput, $allowedThemes) ? $topbarThemeInput : 'default';
         
         return [
             'success' => true,

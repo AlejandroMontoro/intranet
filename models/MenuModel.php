@@ -639,6 +639,45 @@ class MenuModel
     }
     
     /**
+     * Obtiene el siguiente orden disponible en el mismo nivel jerárquico
+     * @param int|null $menuPadreId ID del menú padre o null para menús principales
+     * @return int Siguiente número de orden (>= 1)
+     */
+    public function getNextOrder($menuPadreId = null)
+    {
+        try {
+            if ($menuPadreId === null) {
+                $sql = "SELECT MAX(orden) AS max_orden FROM menus WHERE estatus = 'A' AND (menu_padre_id IS NULL OR menu_padre_id = 0)";
+                $stmt = mysqli_prepare($this->conn, $sql);
+                if (!$stmt) {
+                    error_log("Error preparando consulta getNextOrder (principal): " . $this->conn->error);
+                    return 1;
+                }
+            } else {
+                $sql = "SELECT MAX(orden) AS max_orden FROM menus WHERE estatus = 'A' AND menu_padre_id = ?";
+                $stmt = mysqli_prepare($this->conn, $sql);
+                if (!$stmt) {
+                    error_log("Error preparando consulta getNextOrder (submenu): " . $this->conn->error);
+                    return 1;
+                }
+                mysqli_stmt_bind_param($stmt, "i", $menuPadreId);
+            }
+            
+            mysqli_stmt_execute($stmt);
+            $result = mysqli_stmt_get_result($stmt);
+            $row = mysqli_fetch_assoc($result);
+            mysqli_stmt_close($stmt);
+            
+            $max = isset($row['max_orden']) && $row['max_orden'] !== null ? intval($row['max_orden']) : 0;
+            return $max > 0 ? $max + 1 : 1;
+            
+        } catch (Exception $e) {
+            error_log("Error al obtener siguiente orden: " . $e->getMessage());
+            return 1; // fallback seguro
+        }
+    }
+    
+    /**
      * Destructor - cierra la conexión si fue creada por esta clase
      */
     public function __destruct() 

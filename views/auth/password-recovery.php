@@ -15,24 +15,24 @@ checkMaintenanceMode();
     <title><?php echo $systemConfig['nombre_sistema'] ?? 'SES Core'; ?> - Recuperar Contraseña</title>
     
     <!-- Favicon del sistema -->
-    <link rel="icon" type="image/png" href="../../assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_ses.png'; ?>">
-    <link rel="shortcut icon" type="image/png" href="../../assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_ses.png'; ?>">
+    <link rel="icon" type="image/png" href="<?php echo BASE_URL; ?>assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_ses.png'; ?>">
+    <link rel="shortcut icon" type="image/png" href="<?php echo BASE_URL; ?>assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_ses.png'; ?>">
     
     <!-- Bootstrap 5 CSS -->
-    <link href="../../assets/libs/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>assets/libs/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="../../assets/libs/bootstrap-icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/libs/bootstrap-icons/bootstrap-icons.css">
     <!-- Estilos personalizados -->
-    <link rel="stylesheet" href="../../assets/css/variables.css">
-    <link rel="stylesheet" href="../../assets/css/auth.css">
-    <link rel="stylesheet" href="../../assets/css/modals.css">
-    <link rel="stylesheet" href="../../assets/css/ui-utilities.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/variables.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/auth.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/modals.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/ui-utilities.css">
 </head>
 
 <body>
     <div class="recovery-container">
         <div class="recovery-header">
-            <img class="max-w-120 h-auto" src="../../assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_sistema.png'; ?>" alt="<?php echo $systemConfig['nombre_sistema'] ?? 'Sistema'; ?> Logo">
+            <img class="max-w-120 h-auto" src="<?php echo BASE_URL; ?>assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_sistema.png'; ?>" alt="<?php echo $systemConfig['nombre_sistema'] ?? 'Sistema'; ?> Logo">
             <h2>Recuperar Contraseña</h2>
             <p>Ingresa tu número de usuario registrado</p>
         </div>
@@ -49,7 +49,7 @@ checkMaintenanceMode();
                 <div class="invalid-feedback">El número de usuario es obligatorio y debe contener solo números</div>
             </div>
 
-            <button type="submit" class="btn btn-recovery" id="recoveryButton">
+            <button type="submit" class="btn btn-primary w-100" id="recoveryButton">
                 <span id="recoveryText">Enviar credenciales</span>
                 <span class="spinner-border spinner-border-sm" id="recoverySpinner" role="status" aria-hidden="true"></span>
             </button>
@@ -61,9 +61,9 @@ checkMaintenanceMode();
     </div>
 
     <!-- Bootstrap 5 JS Bundle with Popper -->
-    <script src="../../assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="<?php echo BASE_URL; ?>assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
     <!-- Modal Handler -->
-    <script src="../../assets/js/modal-handler.js"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/modal-handler.js"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {

@@ -8,6 +8,7 @@ session_start();
 require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../models/AuthModel.php';
+require_once __DIR__ . '/../helpers/BitacoraServicio.php';
 
 /**
  * Clase para manejar la autenticación de usuarios
@@ -26,8 +27,14 @@ class AuthController extends BaseController
      */
     public function login() 
     {
+        $bitacora = new BitacoraServicio();
         // Verificar que sea una petición POST
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            // Auditoría: método no permitido
+            $bitacora->registrarEvento('LOGIN_FALLIDO', 'denegado', [
+                'tipo_recurso' => 'autenticacion',
+                'descripcion' => 'Método no permitido para login'
+            ]);
             if ($this->isAjaxRequest()) {
                 $this->sendErrorResponse('Método no permitido', 405);
             } else {
@@ -42,6 +49,11 @@ class AuthController extends BaseController
         $password = $_POST['password'] ?? '';
         
         if (empty($usuario) || empty($password)) {
+            // Auditoría: credenciales incompletas
+            $bitacora->registrarEvento('LOGIN_FALLIDO', 'denegado', [
+                'tipo_recurso' => 'autenticacion',
+                'descripcion' => 'Credenciales incompletas'
+            ]);
             if ($this->isAjaxRequest()) {
                 $this->sendErrorResponse('Usuario y contraseña son requeridos');
             } else {
@@ -53,6 +65,11 @@ class AuthController extends BaseController
         
         // Validar longitud de credenciales
         if (strlen($usuario) > 50 || strlen($password) > 255) {
+            // Auditoría: credenciales inválidas
+            $bitacora->registrarEvento('LOGIN_FALLIDO', 'denegado', [
+                'tipo_recurso' => 'autenticacion',
+                'descripcion' => 'Credenciales inválidas (longitud)'
+            ]);
             if ($this->isAjaxRequest()) {
                 $this->sendErrorResponse('Credenciales inválidas');
             } else {
@@ -81,6 +98,13 @@ class AuthController extends BaseController
                         
                         // Si no es administrador, no permitir login durante mantenimiento
                         if (!$isAdmin) {
+                            // Auditoría: login denegado por mantenimiento
+                            $bitacora->registrarEvento('LOGIN_DENEGADO_MANTENIMIENTO', 'denegado', [
+                                'tipo_recurso' => 'sistema',
+                                'id_usuario' => $usuarioValido['id_usuario'] ?? null,
+                                'id_rol' => $usuarioConRol['rol_id'] ?? null,
+                                'descripcion' => 'Acceso denegado por modo mantenimiento'
+                            ]);
                             if ($this->isAjaxRequest()) {
                                 $this->sendErrorResponse('Sistema en mantenimiento. Solo administradores pueden acceder.');
                             } else {
@@ -91,6 +115,11 @@ class AuthController extends BaseController
                         }
                     } else {
                         // Si no se pueden obtener los datos del rol, denegar acceso por seguridad
+                        $bitacora->registrarEvento('LOGIN_DENEGADO_MANTENIMIENTO', 'denegado', [
+                            'tipo_recurso' => 'sistema',
+                            'id_usuario' => $usuarioValido['id_usuario'] ?? null,
+                            'descripcion' => 'Acceso denegado: rol no disponible durante mantenimiento'
+                        ]);
                         if ($this->isAjaxRequest()) {
                             $this->sendErrorResponse('Sistema en mantenimiento. Solo administradores pueden acceder.');
                         } else {
@@ -103,6 +132,11 @@ class AuthController extends BaseController
                 
                 $this->handleSuccessfulLogin($usuarioValido, $usuario);
             } else {
+                // Auditoría: usuario o contraseña incorrectos
+                $bitacora->registrarEvento('LOGIN_FALLIDO', 'denegado', [
+                    'tipo_recurso' => 'autenticacion',
+                    'descripcion' => 'Usuario o contraseña incorrectos'
+                ]);
                 if ($this->isAjaxRequest()) {
                     $this->sendErrorResponse('Usuario o contraseña incorrectos');
                 } else {
@@ -113,6 +147,11 @@ class AuthController extends BaseController
             
         } catch (Exception $e) {
             error_log("Error en AuthController::login(): " . $e->getMessage());
+            // Auditoría: error interno del servidor
+            $bitacora->registrarEvento('LOGIN_ERROR', 'error', [
+                'tipo_recurso' => 'autenticacion',
+                'descripcion' => 'Error interno del servidor en login'
+            ]);
             if ($this->isAjaxRequest()) {
                 $this->sendErrorResponse('Error interno del servidor', 500);
             } else {
@@ -133,16 +172,37 @@ class AuthController extends BaseController
         // Guardar datos en sesión
         $_SESSION['user_id'] = $usuarioData['id_usuario'];
         $_SESSION['usuario_id'] = $usuarioData['id_usuario']; // <-- Añadido para compatibilidad con otros controladores
+        // Intentar obtener y guardar el rol del usuario para auditoría consistente
+        try {
+            if (!isset($_SESSION['rol_id'])) {
+                $usuarioConRol = $this->authModel->obtenerUsuarioConRol($usuarioData['id_usuario']);
+                if ($usuarioConRol && isset($usuarioConRol['rol_id'])) {
+                    $_SESSION['rol_id'] = $usuarioConRol['rol_id'];
+                }
+            }
+        } catch (Exception $e) {
+            // No bloquear el login por fallas al obtener rol; se registra solo si está disponible
+            error_log('AuthController::handleSuccessfulLogin - No se pudo obtener rol del usuario: ' . $e->getMessage());
+        }
         $_SESSION['usuario'] = $usuario;
         $_SESSION['last_activity'] = time();
         $_SESSION['login_time'] = time();
         // Log del login exitoso
         error_log("Login exitoso - Usuario: $usuario, IP: " . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+
+        // Auditoría: login exitoso
+        $bitacora = new BitacoraServicio();
+        $bitacora->registrarEvento('LOGIN_EXITO', 'exito', [
+            'tipo_recurso' => 'usuario',
+            'id_usuario' => $usuarioData['id_usuario'] ?? null,
+            'id_recurso' => $usuarioData['id_usuario'] ?? null,
+            'descripcion' => 'Inicio de sesión exitoso'
+        ]);
         
         if ($this->isAjaxRequest()) {
-            $this->sendSuccessResponse(['redirect' => BASE_URL . 'includes/menu.php'], 'Inicio de sesión exitoso');
+            $this->sendSuccessResponse(['redirect' => BASE_URL . 'views/partials/menu.php'], 'Inicio de sesión exitoso');
         } else {
-            header("Location: " . BASE_URL . "includes/menu.php");
+            header("Location: " . BASE_URL . "views/partials/menu.php");
             exit();
         }
     }

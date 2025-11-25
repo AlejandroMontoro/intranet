@@ -8,14 +8,17 @@ session_start();
 require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../models/RolMenuModel.php';
+require_once __DIR__ . '/../helpers/BitacoraServicio.php';
 
 class RolMenuController extends BaseController
 {
-    private $model;
+    private $rolMenuModel;
+    private $bitacora;
     
     public function __construct()
     {
-        $this->model = new RolMenuModel();
+        $this->rolMenuModel = new RolMenuModel();
+        $this->bitacora = new BitacoraServicio();
     }
     
     /**
@@ -159,7 +162,7 @@ class RolMenuController extends BaseController
      */
     private function getRoles()
     {
-        $roles = $this->model->getAllRoles();
+        $roles = $this->rolMenuModel->getAllRoles();
         $this->sendSuccessResponse($roles);
     }
     
@@ -168,7 +171,7 @@ class RolMenuController extends BaseController
      */
     private function getMenus()
     {
-        $menus = $this->model->getAllMenus();
+        $menus = $this->rolMenuModel->getAllMenus();
         $this->sendSuccessResponse($menus);
     }
     
@@ -180,11 +183,20 @@ class RolMenuController extends BaseController
         $rolId = $_GET['rol_id'] ?? null;
         
         if (!$rolId) {
+            $this->bitacora->registrarEvento('ROL_MENU_CONSULTAR', 'denegado', [
+                'tipo_recurso' => 'rol_menu',
+                'descripcion' => 'ID de rol requerido'
+            ]);
             $this->sendErrorResponse('ID de rol requerido');
             return;
         }
         
-        $menus = $this->model->getMenusByRole($rolId);
+        $menus = $this->rolMenuModel->getMenusByRole($rolId);
+        $this->bitacora->registrarEvento('ROL_MENU_CONSULTAR', 'exito', [
+            'tipo_recurso' => 'rol_menu',
+            'id_recurso' => (int)$rolId,
+            'descripcion' => 'Consulta menús por rol'
+        ]);
         $this->sendSuccessResponse($menus);
     }
     
@@ -196,11 +208,20 @@ class RolMenuController extends BaseController
         $menuId = $_GET['menu_id'] ?? null;
         
         if (!$menuId) {
+            $this->bitacora->registrarEvento('ROL_MENU_CONSULTAR', 'denegado', [
+                'tipo_recurso' => 'rol_menu',
+                'descripcion' => 'ID de menú requerido'
+            ]);
             $this->sendErrorResponse('ID de menú requerido');
             return;
         }
         
-        $roles = $this->model->getRolesByMenu($menuId);
+        $roles = $this->rolMenuModel->getRolesByMenu($menuId);
+        $this->bitacora->registrarEvento('ROL_MENU_CONSULTAR', 'exito', [
+            'tipo_recurso' => 'rol_menu',
+            'id_recurso' => (int)$menuId,
+            'descripcion' => 'Consulta roles por menú'
+        ]);
         $this->sendSuccessResponse($roles);
     }
     
@@ -209,7 +230,7 @@ class RolMenuController extends BaseController
      */
     private function getStats()
     {
-        $stats = $this->model->getAssignmentStats();
+        $stats = $this->rolMenuModel->getAssignmentStats();
         $this->sendSuccessResponse($stats);
     }
     
@@ -218,7 +239,7 @@ class RolMenuController extends BaseController
      */
     private function getAssignmentsList()
     {
-        $assignments = $this->model->getAllAssignments();
+        $assignments = $this->rolMenuModel->getAllAssignments();
         $this->sendSuccessResponse($assignments);
     }
 
@@ -228,9 +249,9 @@ class RolMenuController extends BaseController
     private function getAssignmentData()
     {
         $data = [
-            'roles' => $this->model->getAllRoles(),
-            'menus' => $this->model->getAllMenus(),
-            'stats' => $this->model->getAssignmentStats()
+            'roles' => $this->rolMenuModel->getAllRoles(),
+            'menus' => $this->rolMenuModel->getAllMenus(),
+            'stats' => $this->rolMenuModel->getAssignmentStats()
         ];
         
         $this->sendSuccessResponse($data);
@@ -247,24 +268,37 @@ class RolMenuController extends BaseController
         $menuId = $input['menu_id'] ?? null;
         
         if (!$rolId || !$menuId) {
+            $this->bitacora->registrarEvento('ROL_MENU_ASIGNAR', 'denegado', [
+                'tipo_recurso' => 'rol_menu',
+                'descripcion' => 'ID de rol y menú requeridos'
+            ]);
             $this->sendErrorResponse('ID de rol y menú requeridos');
             return;
         }
         
         // Validación: si el menú es submenú, verificar que el menú padre esté asignado
-        $menu = $this->model->getMenuById($menuId);
+        $menu = $this->rolMenuModel->getMenuById($menuId);
         if ($menu && $menu['menu_padre_id']) {
             // Verificar si el menú padre está asignado al rol
-            if (!$this->model->isMenuAssignedToRole($rolId, $menu['menu_padre_id'])) {
+            if (!$this->rolMenuModel->isMenuAssignedToRole($rolId, $menu['menu_padre_id'])) {
+                $this->bitacora->registrarEvento('ROL_MENU_ASIGNAR', 'denegado', [
+                    'tipo_recurso' => 'rol_menu',
+                    'descripcion' => 'Submenú sin padre asignado'
+                ]);
                 $this->sendErrorResponse('No se puede asignar un submenú sin que el menú padre esté asignado');
                 return;
             }
         }
         $usuarioRegistra = $_SESSION['user_id'];
-        $result = $this->model->assignMenuToRole($rolId, $menuId, $usuarioRegistra);
+        $result = $this->rolMenuModel->assignMenuToRole($rolId, $menuId, $usuarioRegistra);
         
         // El modelo ahora devuelve un array con información específica
         if ($result['success']) {
+            $this->bitacora->registrarEvento('ROL_MENU_ASIGNAR', 'exito', [
+                'tipo_recurso' => 'rol_menu',
+                'descripcion' => $result['message'],
+                'id_recurso' => (int)$menuId
+            ]);
             $this->sendSuccessResponse(null, $result['message']);
         } else {
             // Determinar el código de estado HTTP según el tipo de error
@@ -272,6 +306,12 @@ class RolMenuController extends BaseController
             if ($result['code'] === 'EXCEPTION' || $result['code'] === 'DB_ERROR') {
                 $httpCode = 500; // Internal Server Error
             }
+            $estado = ($httpCode === 500) ? 'error' : 'denegado';
+            $this->bitacora->registrarEvento('ROL_MENU_ASIGNAR', $estado, [
+                'tipo_recurso' => 'rol_menu',
+                'descripcion' => $result['message'],
+                'id_recurso' => (int)$menuId
+            ]);
             
             $this->sendErrorResponse($result['message'], $httpCode);
         }
@@ -288,16 +328,30 @@ class RolMenuController extends BaseController
         $menuIds = $input['menu_ids'] ?? [];
         
         if (!$rolId) {
+            $this->bitacora->registrarEvento('ROL_MENU_ACTUALIZAR', 'denegado', [
+                'tipo_recurso' => 'rol_menu',
+                'descripcion' => 'ID de rol requerido'
+            ]);
             $this->sendErrorResponse('ID de rol requerido');
             return;
         }
         
         $usuarioRegistra = $_SESSION['user_id'];
-        $result = $this->model->updateRoleMenus($rolId, $menuIds, $usuarioRegistra);
+        $result = $this->rolMenuModel->updateRoleMenus($rolId, $menuIds, $usuarioRegistra);
         
         if ($result) {
+            $this->bitacora->registrarEvento('ROL_MENU_ACTUALIZAR', 'exito', [
+                'tipo_recurso' => 'rol_menu',
+                'id_recurso' => (int)$rolId,
+                'descripcion' => 'Menús actualizados correctamente'
+            ]);
             $this->sendSuccessResponse(null, 'Menús actualizados correctamente');
         } else {
+            $this->bitacora->registrarEvento('ROL_MENU_ACTUALIZAR', 'error', [
+                'tipo_recurso' => 'rol_menu',
+                'id_recurso' => (int)$rolId,
+                'descripcion' => 'Error al actualizar menús'
+            ]);
             $this->sendErrorResponse('Error al actualizar menús');
         }
     }
@@ -314,6 +368,10 @@ class RolMenuController extends BaseController
         $action = $input['assignment_action'] ?? null; // 'add' o 'remove'
         
         if (!$rolId || !$menuId || !$action) {
+            $this->bitacora->registrarEvento('ROL_MENU_ACTUALIZAR', 'denegado', [
+                'tipo_recurso' => 'rol_menu',
+                'descripcion' => 'Datos incompletos'
+            ]);
             $this->sendErrorResponse('Datos incompletos');
             return;
         }
@@ -321,22 +379,47 @@ class RolMenuController extends BaseController
         $usuarioRegistra = $_SESSION['user_id'];
         
         if ($action === 'add') {
-            $result = $this->model->assignMenuToRole($rolId, $menuId, $usuarioRegistra);
+            $result = $this->rolMenuModel->assignMenuToRole($rolId, $menuId, $usuarioRegistra);
             // El modelo ahora devuelve un array con información específica
             if ($result['success']) {
+                $this->bitacora->registrarEvento('ROL_MENU_ASIGNAR', 'exito', [
+                    'tipo_recurso' => 'rol_menu',
+                    'id_recurso' => (int)$menuId,
+                    'descripcion' => $result['message']
+                ]);
                 $this->sendSuccessResponse(null, $result['message']);
             } else {
                 $httpCode = ($result['code'] === 'EXCEPTION' || $result['code'] === 'DB_ERROR') ? 500 : 400;
+                $estado = ($httpCode === 500) ? 'error' : 'denegado';
+                $this->bitacora->registrarEvento('ROL_MENU_ASIGNAR', $estado, [
+                    'tipo_recurso' => 'rol_menu',
+                    'id_recurso' => (int)$menuId,
+                    'descripcion' => $result['message']
+                ]);
                 $this->sendErrorResponse($result['message'], $httpCode);
             }
         } else if ($action === 'remove') {
-            $result = $this->model->removeMenuFromRole($rolId, $menuId);
+            $result = $this->rolMenuModel->removeMenuFromRole($rolId, $menuId);
             if ($result) {
+                $this->bitacora->registrarEvento('ROL_MENU_REMOVER', 'exito', [
+                    'tipo_recurso' => 'rol_menu',
+                    'id_recurso' => (int)$menuId,
+                    'descripcion' => 'Menú removido correctamente'
+                ]);
                 $this->sendSuccessResponse(null, 'Menú removido correctamente');
             } else {
+                $this->bitacora->registrarEvento('ROL_MENU_REMOVER', 'error', [
+                    'tipo_recurso' => 'rol_menu',
+                    'id_recurso' => (int)$menuId,
+                    'descripcion' => 'Error al remover menú'
+                ]);
                 $this->sendErrorResponse('Error al remover menú');
             }
         } else {
+            $this->bitacora->registrarEvento('ROL_MENU_ACTUALIZAR', 'denegado', [
+                'tipo_recurso' => 'rol_menu',
+                'descripcion' => 'Acción no válida'
+            ]);
             $this->sendErrorResponse('Acción no válida');
             return;
         }
@@ -353,15 +436,29 @@ class RolMenuController extends BaseController
         $menuId = $input['menu_id'] ?? null;
         
         if (!$rolId || !$menuId) {
+            $this->bitacora->registrarEvento('ROL_MENU_REMOVER', 'denegado', [
+                'tipo_recurso' => 'rol_menu',
+                'descripcion' => 'ID de rol y menú requeridos'
+            ]);
             $this->sendErrorResponse('ID de rol y menú requeridos');
             return;
         }
         
-        $result = $this->model->removeMenuFromRole($rolId, $menuId);
+        $result = $this->rolMenuModel->removeMenuFromRole($rolId, $menuId);
         
         if ($result) {
+            $this->bitacora->registrarEvento('ROL_MENU_REMOVER', 'exito', [
+                'tipo_recurso' => 'rol_menu',
+                'id_recurso' => (int)$menuId,
+                'descripcion' => 'Menú removido correctamente'
+            ]);
             $this->sendSuccessResponse(null, 'Menú removido correctamente');
         } else {
+            $this->bitacora->registrarEvento('ROL_MENU_REMOVER', 'error', [
+                'tipo_recurso' => 'rol_menu',
+                'id_recurso' => (int)$menuId,
+                'descripcion' => 'Error al remover menú'
+            ]);
             $this->sendErrorResponse('Error al remover menú');
         }
     }

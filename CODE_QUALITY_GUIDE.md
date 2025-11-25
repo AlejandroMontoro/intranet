@@ -78,6 +78,21 @@ Esta guía establece estándares de calidad para el backend (PHP), frontend (JS/
 - Rate limiting y auditoría: registrar eventos críticos (login, recuperación, cambios).
 - Modo mantenimiento: restringir acceso a no admin; cerrar sesiones no admin al activarlo.
 
+### Bitácora de eventos (auditoría)
+- Uso estándar: `BitacoraServicio::registrarEvento(accion, estado, ctx)`.
+- Estados permitidos: `exito`, `denegado`, `error`.
+- Contexto mínimo recomendado:
+  - `tipo_recurso` (ej. `usuario`, `menu`, `rol_menu`, `perfil`, `config`, `recovery`, `sesion`, `sistema`, `autenticacion`).
+  - `id_recurso` (ID del recurso afectado cuando aplique).
+  - `descripcion` clara y breve.
+  - El servicio completa automáticamente: `id_usuario`, `id_rol` (si existe en sesión), `direccion_ip`, `agente_usuario`, `id_sesion`, `id_solicitud`, `origen`, `metodo_http`, `ruta`.
+- Normalización defensiva (modelo):
+  - `tipo_recurso` vacío/"0"/numérico → `NULL`; válido en minúsculas y recortado.
+  - `id_rol`/`id_recurso` → enteros si numéricos, en otro caso `NULL`.
+  - `descripcion` vacía → `NULL`.
+- No registrar datos sensibles (contraseñas, tokens, secretos).
+- Esquema: usar `tools/migrate_bitacora_eventos.php` para crear/actualizar la tabla.
+
 ## Calidad, Revisiones y Herramientas
 - Revisiones de código: checklist mínimo
   - ¿Controlador valida entradas y usa modelos?
@@ -118,4 +133,4 @@ Esta guía establece estándares de calidad para el backend (PHP), frontend (JS/
 - Documentar endpoints AJAX y contratos de respuesta.
 
 ---
-Última actualización: automatizada durante auditoría general de calidad.
+Última actualización: auditoría de eventos y normalización de bitácora.

@@ -114,7 +114,7 @@ $systemConfig = getSystemConfig();
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="usuarioEstatus" class="form-label">Estado</label>
+                                    <label for="usuarioEstatus" class="form-label">Estatus</label>
                                     <select class="form-select" id="usuarioEstatus" name="estatus">
                                         <option value="A">Activo</option>
                                         <option value="D">Desactivado</option>
@@ -152,7 +152,7 @@ $systemConfig = getSystemConfig();
                         </div>
                         
                         <div class="mb-3">
-                            <label class="form-label">Roles del Usuario</label>
+                            <label class="form-label">Rol del Usuario</label>
                             <div id="usuarioRoles" class="border rounded p-3 max-h-200 overflow-y-auto">
                                 <!-- Los roles se cargarán dinámicamente -->
                                 <div class="text-center text-muted">
@@ -162,7 +162,7 @@ $systemConfig = getSystemConfig();
                                     <p class="mt-2 mb-0">Cargando roles disponibles...</p>
                                 </div>
                             </div>
-                            <div class="form-text">Selecciona uno o más roles para el usuario</div>
+                            <div class="form-text">Selecciona un único rol para el usuario</div>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -196,7 +196,7 @@ $systemConfig = getSystemConfig();
                             <h6 class="text-info mb-3"><i class="bi bi-person-plus me-2"></i>Funcionalidades disponibles:</h6>
                             <ul class="list-unstyled">
                                 <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Crear y gestionar cuentas de usuario del sistema</li>
-                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Asignar roles y permisos específicos a cada usuario</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Asignar roles a cada usuario y sus menús de acceso</li>
                                 <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Monitorear la actividad y último acceso de los usuarios</li>
                                 <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Activar o desactivar cuentas según sea necesario</li>
                                 <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Filtrar y buscar usuarios por diferentes criterios</li>
@@ -270,7 +270,7 @@ $systemConfig = getSystemConfig();
                                         <div class="col-sm-6">
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="bi bi-activity text-muted me-2"></i>
-                                                <small class="text-muted fw-bold">Estado</small>
+                                                <small class="text-muted fw-bold">Estatus</small>
                                             </div>
                                             <p id="estadoTextoDetalle" class="mb-0 fw-semibold"></p>
                                         </div>
@@ -289,6 +289,10 @@ $systemConfig = getSystemConfig();
                             <div id="rolesDetalle" class="d-flex flex-wrap gap-2"></div>
                         </div>
                     </div>
+
+                    <!-- Sección de permisos por rol eliminada -->
+
+                    
                 </div>
                 <div class="modal-footer border-0 bg-light">
                     <button type="button" class="btn btn-secondary btn-sm px-4 me-2" data-bs-dismiss="modal">

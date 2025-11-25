@@ -1,3 +1,9 @@
+// Normalizar BASE_URL para asegurar barra final y evitar rutas incorrectas
+if (typeof window !== 'undefined') {
+    var __baseRaw = window.BASE_URL || '/';
+    window.BASE_URL = __baseRaw.endsWith('/') ? __baseRaw : (__baseRaw + '/');
+}
+
 // Variables globales (solo si no existen)
 if (typeof window.assignmentsTable === 'undefined') {
     window.assignmentsTable = undefined;
@@ -30,54 +36,22 @@ if (document.readyState === 'loading') {
 
 function cargarDatos() {
     return Promise.all([
-        cargarEstadisticas(),
         cargarAsignaciones(),
         cargarRoles(),
         cargarMenus()
     ]);
 }
 
-function cargarEstadisticas() {
-    const formData = new FormData();
-    formData.append('accion', 'stats');
 
-    return fetch(getControllerPath(), {
-        method: 'POST',
-        body: formData,
-        credentials: 'include'
-    })
-    .then(res => res.json())
-    .then(response => {
-        if (response.success) {
-            const stats = response.data;
-            const totalRolesEl = document.getElementById('totalRoles');
-            const totalMenusEl = document.getElementById('totalMenus');
-            const totalAssignmentsEl = document.getElementById('totalAssignments');
-            const coverageEl = document.getElementById('coveragePercentage');
-            if (totalRolesEl) totalRolesEl.textContent = stats.total_roles || 0;
-            if (totalMenusEl) totalMenusEl.textContent = stats.total_menus || 0;
-            if (totalAssignmentsEl) totalAssignmentsEl.textContent = stats.total_assignments || 0;
-            if (coverageEl) {
-                const coverage = stats.total_roles > 0 ? Math.round((stats.total_assignments / stats.total_roles) * 100) : 0;
-                coverageEl.textContent = coverage + '%';
-            }
-        }
-    })
-    .catch(error => {
-        console.error('Error al cargar estadísticas:', error);
-    });
-}
 
 function cargarAsignaciones() {
     const formData = new FormData();
     formData.append('accion', 'list');
 
-    return fetch(getControllerPath(), {
+    return standardFetch(getControllerPath(), {
         method: 'POST',
-        body: formData,
-        credentials: 'include'
+        body: formData
     })
-    .then(res => res.json())
     .then(response => {
         if (!response.success || !Array.isArray(response.data)) {
             throw new Error('Respuesta no válida');
@@ -129,12 +103,10 @@ function cargarRoles() {
     const formData = new FormData();
     formData.append('accion', 'roles');
 
-    return fetch(getControllerPath(), {
+    return standardFetch(getControllerPath(), {
         method: 'POST',
-        body: formData,
-        credentials: 'include'
+        body: formData
     })
-    .then(res => res.json())
     .then(response => {
         if (response.success) {
             allRoles = response.data;
@@ -169,12 +141,10 @@ function cargarMenus() {
     const formData = new FormData();
     formData.append('accion', 'menus');
 
-    return fetch(getControllerPath(), {
+    return standardFetch(getControllerPath(), {
         method: 'POST',
-        body: formData,
-        credentials: 'include'
+        body: formData
     })
-    .then(res => res.json())
     .then(response => {
         if (response.success) {
             allMenus = response.data;
@@ -365,15 +335,13 @@ function guardarAsignacion(e) {
         menu_id: menuSelect.value
     };
     
-    fetch(getControllerPath(), {
+    standardFetch(getControllerPath(), {
         method: 'POST',
         body: JSON.stringify(data),
         headers: {
             'Content-Type': 'application/json'
-        },
-        credentials: 'include'
+        }
     })
-    .then(res => res.json())
     .then(response => {
         // Restaurar botón
         if (submitBtn) {
@@ -417,7 +385,7 @@ function guardarAsignacion(e) {
         
         // Mostrar mensaje de error usando ModalHandler
         if (typeof ModalHandler !== 'undefined') {
-            ModalHandler.error('Error de conexión al guardar la asignación');
+            ModalHandler.error(error && error.message ? error.message : 'Error de conexión al guardar la asignación');
         }
     });
 }
@@ -449,27 +417,18 @@ function ejecutarEliminacion(rolId, menuId) {
 
     console.log('Ejecutando eliminación:', data);
 
-    fetch(getControllerPath() + '?accion=remove', {
+    standardFetch(getControllerPath() + '?accion=remove', {
         method: 'DELETE',
         headers: {
             'Content-Type': 'application/json',
         },
-        body: JSON.stringify(data),
-        credentials: 'include'
-    })
-    .then(response => {
-        console.log('Respuesta del servidor:', response);
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        return response.json();
+        body: JSON.stringify(data)
     })
     .then(response => {
         console.log('Datos de respuesta:', response);
         if (response.success) {
-            // Recargar datos
+            // Recargar datos (sin estadísticas)
             cargarAsignaciones();
-            cargarEstadisticas();
             
             if (typeof ModalHandler !== 'undefined') {
                 ModalHandler.success('Asignación eliminada correctamente');
@@ -487,9 +446,9 @@ function ejecutarEliminacion(rolId, menuId) {
     .catch(error => {
         console.error('Error al eliminar asignación:', error);
         if (typeof ModalHandler !== 'undefined') {
-            ModalHandler.error('Error al eliminar la asignación: ' + error.message);
+            ModalHandler.error(error && error.message ? ('Error al eliminar la asignación: ' + error.message) : 'Error al eliminar la asignación');
         } else {
-            alert('Error al eliminar la asignación: ' + error.message);
+            alert(error && error.message ? ('Error al eliminar la asignación: ' + error.message) : 'Error al eliminar la asignación');
         }
     });
 }

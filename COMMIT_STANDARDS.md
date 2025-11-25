@@ -2,7 +2,7 @@
 
 Este documento establece las convenciones para los mensajes de commit en el proyecto SES-Nómina, siguiendo las mejores prácticas de desarrollo colaborativo.
 
-## 📋 Formato General
+## Formato General
 
 ```
 <tipo>(<ámbito>): <descripción>
@@ -30,6 +30,14 @@ Este documento establece las convenciones para los mensajes de commit en el proy
 - **ui**: Cambios en interfaz de usuario
 - **api**: Cambios en endpoints o API
 - **config**: Cambios en configuración del sistema
+
+#### Convenciones para Auditoría (Bitácora)
+- Documentación y guías de auditoría se etiquetan como `docs(audit)`.
+- Cambios de código que afectan registros de bitácora se etiquetan según el área, p. ej.:
+  - `fix(controllers): corregir tipo_recurso en registrarEvento`
+  - `refactor(models): normalizar id_rol/id_recurso en BitacoraModel`
+  - `perf(helpers): optimizar BitacoraServicio para menor overhead`
+ - Referencias de contexto: mencionar `README.md` y `CODE_QUALITY_GUIDE.md` cuando se actualicen.
 
 ## 🎯 Ámbitos (Scope)
 
@@ -92,6 +100,7 @@ refactor(config): optimizar funciones de base de datos
 docs: agregar README completo del proyecto
 docs(api): documentar endpoints de autenticación
 docs(setup): actualizar guía de instalación
+docs(audit): actualizar sección de Bitácora y convenciones de eventos
 ```
 
 ## ❌ Ejemplos de Commits a Evitar
@@ -167,7 +176,7 @@ git commit
 - **Contexto suficiente**: incluir información relevante en el cuerpo
 - **Referencias**: vincular con issues o tareas cuando sea apropiado
 
-## 🛠️ Herramientas Útiles
+## Herramientas Útiles
 
 ### Configuración de Git
 ```bash

@@ -96,7 +96,7 @@ define('APP_DEBUG', env('APP_DEBUG', false));
 // =====================
 // Configuración de sesiones (técnica desde .env)
 // =====================
-define('SESSION_TIMEOUT_DEFAULT', env('SESSION_TIMEOUT_DEFAULT', 30));
+define('SESSION_TIMEOUT_DEFAULT', env('SESSION_TIMEOUT_DEFAULT', 60));
 
 // Nota: APP_NAME, APP_DESCRIPTION, APP_VERSION, SESSION_TIMEOUT_MINUTES
 // se obtienen dinámicamente de la base de datos via getSystemConfig()
@@ -116,7 +116,7 @@ define('ASSETS_PATH', ROOT_PATH . '/assets');
 define('CONFIG_PATH', ROOT_PATH . '/config');
 
 // URL base (para enlaces en el navegador)
-$base_url_path = env('BASE_URL_PATH', '/ses-core');
+ $base_url_path = env('BASE_URL_PATH', '/ses-nomina');
 $http_host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
 $base_url = 'http://' . $http_host . $base_url_path . '/';
 define('BASE_URL', $base_url);
@@ -197,13 +197,28 @@ function getSystemConfig($forceRefresh = false)
     }
 
     // Consulta optimizada con campos específicos
-    $sql = "SELECT id, nombre_sistema, descripcion_sistema, logo_sistema, 
-                   session_timeout_minutos, modo_mantenimiento, mensaje_mantenimiento, 
-                   version_sistema, email_administrador, email_cc 
+    // Incluir opcionalmente 'topbar_theme' si la columna existe
+    $columns = "id, nombre_sistema, descripcion_sistema, logo_sistema, 
+                session_timeout_minutos, modo_mantenimiento, mensaje_mantenimiento, 
+                version_sistema, email_administrador, email_cc";
+
+    // Verificar existencia de columna topbar_theme de forma segura
+    $colStmt = $conn->prepare("SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'configuracion_sistema' AND COLUMN_NAME = 'topbar_theme' LIMIT 1");
+    if ($colStmt) {
+        $dbName = DB_NAME;
+        $colStmt->bind_param('s', $dbName);
+        $colStmt->execute();
+        $colResult = $colStmt->get_result();
+        if ($colResult && $colResult->num_rows > 0) {
+            $columns .= ", topbar_theme";
+        }
+        $colStmt->close();
+    }
+
+    $sql = "SELECT $columns 
             FROM configuracion_sistema 
             WHERE id = 1 AND estatus = 'A' 
             LIMIT 1";
-    
     $stmt = $conn->prepare($sql);
     
     if (!$stmt) {
@@ -218,15 +233,17 @@ function getSystemConfig($forceRefresh = false)
     if ($result && $result->num_rows > 0) {
         $config = $result->fetch_assoc();
         
+        // Sin fallback a archivo: el tema se lee exclusivamente desde BD
+
         // Aplicar valores por defecto "Por definir" para campos vacíos
         $defaultFields = [
-            'nombre_sistema' => 'Por definir',
-            'descripcion_sistema' => 'Por definir',
-            'logo_sistema' => 'logo_ses.png',
+            'nombre_sistema' => '',
+            'descripcion_sistema' => 'Infraestructura crítica del sistema.',
+            'logo_sistema' => 'logo.png',
             'session_timeout_minutos' => SESSION_TIMEOUT_DEFAULT,
             'modo_mantenimiento' => '0',
             'mensaje_mantenimiento' => 'Por definir',
-            'version_sistema' => 'Por definir'
+            'version_sistema' => '1.0.0'
         ];
         
         foreach ($defaultFields as $field => $defaultValue) {
@@ -252,6 +269,9 @@ function getSystemConfig($forceRefresh = false)
             define('SESSION_TIMEOUT_MINUTES', $config['session_timeout_minutos']);
             define('SESSION_TIMEOUT', SESSION_TIMEOUT_MINUTES * 60); // En segundos
         }
+        if (!defined('APP_TOPBAR_THEME')) {
+            define('APP_TOPBAR_THEME', isset($config['topbar_theme']) ? $config['topbar_theme'] : 'default');
+        }
         
         // Actualizar cache
         $configCache = $config;
@@ -260,6 +280,27 @@ function getSystemConfig($forceRefresh = false)
 
     $stmt->close();
     return $config;
+}
+
+/**
+ * Obtiene el nombre del sistema con fallback configurable.
+ * Retorna 'Core' si no hay nombre definido o si es 'Por definir'.
+ */
+function getSystemNameOrDefault($default = 'Core') {
+    // Asegurar que la configuración esté cargada y constantes definidas
+    $config = getSystemConfig();
+    $name = null;
+    if (defined('APP_NAME')) {
+        $name = APP_NAME;
+    } elseif (is_array($config) && isset($config['nombre_sistema'])) {
+        $name = $config['nombre_sistema'];
+    }
+    if (!$name) return $default;
+    $trimmed = trim($name);
+    if ($trimmed === '' || strcasecmp($trimmed, 'Por definir') === 0) {
+        return $default;
+    }
+    return $trimmed;
 }
 
 // =====================
@@ -579,6 +620,10 @@ if (isset($_SESSION['user_id'])) {
     if ($user) {
         define('ROL_ID', $user['rol_id']);
         define('ROL_NOMBRE', $user['nombre_rol']);
+
+        
+        unset($_SESSION['permissions']);
+        unset($_SESSION['permissions_timestamp']);
     }
 }
 
@@ -593,67 +638,11 @@ if (isset($_SESSION['user_id'])) {
  * @param bool $forceRefresh Forzar actualización del cache
  * @return array Lista de menús del usuario
  */
-function getUserMenus($rol_id = null, $forceRefresh = false)
-{
-    // Usar rol de la sesión si no se especifica
-    if ($rol_id === null) {
-        $rol_id = defined('ROL_ID') ? ROL_ID : null;
-    }
-    
-    if (!$rol_id) {
-        return [];
-    }
-    
-    // Cache por rol en sesión
-    $cacheKey = "user_menus_$rol_id";
-    if (!$forceRefresh && isset($_SESSION[$cacheKey]) && !empty($_SESSION[$cacheKey])) {
-        $cacheTime = $_SESSION[$cacheKey . '_timestamp'] ?? 0;
-        if ((time() - $cacheTime) < 600) { // 10 minutos de cache
-            return $_SESSION[$cacheKey];
-        }
-    }
-    
-    $conn = getDbConnection();
-    if (!$conn) {
-        return [];
-    }
-    
-    // Consulta optimizada con índices
-    $sql = "SELECT m.id, m.nombre_menu, m.icono, m.data_url, m.orden, 
-                   m.menu_padre_id, m.es_submenu
-            FROM menus m 
-            INNER JOIN menu_roles mr ON m.id = mr.menu_id 
-            WHERE mr.rol_id = ? AND m.estatus = 'A'
-            ORDER BY m.orden ASC, m.nombre_menu ASC";
 
-    $stmt = $conn->prepare($sql);
-    if (!$stmt) {
-        error_log("Error preparando consulta en getUserMenus(): " . $conn->error);
-        return [];
-    }
-    
-    $stmt->bind_param("i", $rol_id);
-    $stmt->execute();
-    $result = $stmt->get_result();
-
-    $menus = [];
-    if ($result) {
-        while ($row = $result->fetch_assoc()) {
-            $menus[] = $row;
-        }
-        
-        // Guardar en cache de sesión
-        $_SESSION[$cacheKey] = $menus;
-        $_SESSION[$cacheKey . '_timestamp'] = time();
-    }
-
-    $stmt->close();
-    return $menus;
-}
 
 /**
  * Limpia el cache de menús del usuario
- * Útil después de cambios en permisos o menús
+ * Útil después de cambios en roles o menús
  */
 function clearUserMenusCache($rol_id = null) {
     if ($rol_id === null) {

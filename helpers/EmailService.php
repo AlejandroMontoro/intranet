@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/config.php';
 /**
  * Servicio de Email para el Sistema SES Nómina
  * 
@@ -34,7 +35,7 @@ class EmailService {
         ];
         
         $this->fromEmail = $_ENV['MAIL_FROM_ADDRESS'] ?? 'noreply@ses-nomina.com';
-        $this->fromName = $_ENV['MAIL_FROM_NAME'] ?? 'SES Nómina';
+        $this->fromName = $_ENV['MAIL_FROM_NAME'] ?? getSystemNameOrDefault('Core');
     }
     
     /**
@@ -134,7 +135,7 @@ class EmailService {
             }
             
             // Preparar contenido del email
-            $subject = 'Recuperación de Contraseña - SES Nómina';
+            $subject = 'Recuperación de Contraseña - ' . getSystemNameOrDefault('Core');
             $htmlBody = $this->generarHtmlRecuperacion($userData, $newPassword);
             $textBody = $this->generarTextoRecuperacion($userData, $newPassword);
             
@@ -237,7 +238,7 @@ class EmailService {
     private function prepararHeaders($toName, $ccEmails = []) {
         $headers = "From: {$this->fromName} <{$this->fromEmail}>\r\n";
         $headers .= "Reply-To: {$this->fromEmail}\r\n";
-        $headers .= "X-Mailer: SES Nomina EmailService\r\n";
+        $headers .= "X-Mailer: {$this->fromName} EmailService\r\n";
         $headers .= "MIME-Version: 1.0\r\n";
         
         // Agregar CC si hay emails
@@ -274,6 +275,8 @@ class EmailService {
      * Genera el contenido HTML para el email de recuperación
      */
     private function generarHtmlRecuperacion($userData, $newPassword) {
+        $systemName = getSystemNameOrDefault('Core');
+        $systemDescription = defined('APP_DESCRIPTION') ? APP_DESCRIPTION : 'Sistema de Gestión';
         $nombreCompleto = trim($userData['nombres'] . ' ' . ($userData['apellidos'] ?? ''));
         $fechaActual = date('d/m/Y H:i');
         
@@ -297,14 +300,14 @@ class EmailService {
         <body>
             <div class='container'>
                 <div class='header'>
-                    <h1>SES Nómina</h1>
+                    <h1>{$systemName}</h1>
                     <h2>Recuperación de Contraseña</h2>
                 </div>
                 
                 <div class='content'>
                     <p>Estimado/a <strong>{$nombreCompleto}</strong>,</p>
                     
-                    <p>Hemos recibido una solicitud para restablecer la contraseña de su cuenta en el sistema SES Nómina.</p>
+                    <p>Hemos recibido una solicitud para restablecer la contraseña de su cuenta en el sistema {$systemName}.</p>
                     
                     <div class='password-box'>
                         <h3>Su nueva contraseña temporal es:</h3>
@@ -321,14 +324,14 @@ class EmailService {
                         </ul>
                     </div>
                     
-                    <p>Para acceder al sistema, visite: <a href='http://localhost/ses-nomina/'>http://localhost/ses-nomina/</a></p>
+                    <p>Para acceder al sistema, visite: <a href='" . BASE_URL . "'>" . BASE_URL . "</a></p>
                     
                     <p>Si tiene alguna pregunta o necesita asistencia, no dude en contactar al equipo de soporte.</p>
                 </div>
                 
                 <div class='footer'>
                     <p>Este email fue enviado automáticamente el {$fechaActual}</p>
-                    <p>SES Nómina - Sistema de Gestión de Nóminas</p>
+                    <p>{$systemName} - {$systemDescription}</p>
                     <p>Por favor, no responda a este email.</p>
                 </div>
             </div>
@@ -342,13 +345,16 @@ class EmailService {
     private function generarTextoRecuperacion($userData, $newPassword) {
         $nombreCompleto = trim($userData['nombres'] . ' ' . ($userData['apellidos'] ?? ''));
         $fechaActual = date('d/m/Y H:i');
+        $systemName = getSystemNameOrDefault('Core');
+        $systemDescription = defined('APP_DESCRIPTION') ? APP_DESCRIPTION : 'Sistema de Gestión';
+        $systemNameUpper = mb_strtoupper($systemName, 'UTF-8');
         
         return "
-SES NÓMINA - RECUPERACIÓN DE CONTRASEÑA
+{$systemNameUpper} - RECUPERACIÓN DE CONTRASEÑA
 
 Estimado/a {$nombreCompleto},
 
-Hemos recibido una solicitud para restablecer la contraseña de su cuenta en el sistema SES Nómina.
+Hemos recibido una solicitud para restablecer la contraseña de su cuenta en el sistema {$systemName}.
 
 SU NUEVA CONTRASEÑA TEMPORAL ES: {$newPassword}
 
@@ -358,13 +364,13 @@ IMPORTANTE:
 - Puede cambiar su contraseña desde su perfil de usuario
 - Si no solicitó este cambio, contacte al administrador del sistema
 
-Para acceder al sistema, visite: http://localhost/ses-nomina/
+Para acceder al sistema, visite: " . BASE_URL . "
 
 Si tiene alguna pregunta o necesita asistencia, no dude en contactar al equipo de soporte.
 
 ---
 Este email fue enviado automáticamente el {$fechaActual}
-SES Nómina - Sistema de Gestión de Nóminas
+{$systemName} - {$systemDescription}
 Por favor, no responda a este email.
         ";
     }
