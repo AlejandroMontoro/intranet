@@ -38,7 +38,7 @@ class RecoveryController extends BaseController
                 'descripcion' => 'Método no permitido'
             ]);
             if ($this->isAjaxRequest()) {
-                $this->sendErrorResponse('Método no permitido', 405);
+                $this->sendErrorResponse('Método no permitido', 405, 'METHOD_NOT_ALLOWED');
             } else {
                 header("Location: " . BASE_URL . "views/auth/password-recovery.php?error=1");
                 exit();
@@ -55,7 +55,7 @@ class RecoveryController extends BaseController
                 'descripcion' => 'Número de usuario inválido o no proporcionado'
             ]);
             if ($this->isAjaxRequest()) {
-                $this->sendErrorResponse('Número de usuario inválido o no proporcionado');
+                $this->sendErrorResponse('Número de usuario inválido o no proporcionado', 400, 'INVALID_USER_ID');
             } else {
                 header("Location: " . BASE_URL . "views/auth/password-recovery.php?error=1");
                 exit();
@@ -74,7 +74,7 @@ class RecoveryController extends BaseController
                     'descripcion' => 'Usuario no encontrado o inactivo'
                 ]);
                 if ($this->isAjaxRequest()) {
-                    $this->sendErrorResponse('Usuario no encontrado o inactivo');
+                    $this->sendErrorResponse('Usuario no encontrado o inactivo', 404, 'USER_NOT_FOUND_OR_INACTIVE');
                 } else {
                     header("Location: " . BASE_URL . "views/auth/password-recovery.php?error=1");
                     exit();
@@ -108,7 +108,7 @@ class RecoveryController extends BaseController
                 'descripcion' => 'Excepción en solicitud de recuperación'
             ]);
             if ($this->isAjaxRequest()) {
-                $this->sendErrorResponse('Error interno del servidor', 500);
+                $this->sendErrorResponse('Error interno del servidor', 500, 'SERVER_ERROR');
             } else {
                 header("Location: " . BASE_URL . "views/auth/password-recovery.php?server_error=1");
                 exit();

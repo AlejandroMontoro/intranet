@@ -7,6 +7,7 @@
 session_start();
 require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../config/messages.php';
 require_once __DIR__ . '/../models/MenuModel.php';
 require_once __DIR__ . '/../helpers/BitacoraServicio.php';
 
@@ -31,20 +32,20 @@ class GestionMenusController extends BaseController
     {
         // Verificar que el usuario esté autenticado
         if (!isset($_SESSION['user_id'])) {
-            $this->sendErrorResponse('No autorizado', 401);
+            $this->sendErrorResponse(getMsg('common.notAuthorized', 'No autorizado'), 401, 'NOT_AUTHORIZED');
             return;
         }
         
         // Verificar que sea una petición POST
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->sendErrorResponse('Método no permitido', 405);
+            $this->sendErrorResponse(getMsg('common.methodNotAllowed', 'Método no permitido'), 405, 'METHOD_NOT_ALLOWED');
             return;
         }
         
         $accion = isset($_POST['accion']) ? $_POST['accion'] : '';
         
         if (empty($accion)) {
-            $this->sendErrorResponse('Acción no especificada');
+            $this->sendErrorResponse(getMsg('common.invalidRequest', 'Acción no especificada'), 400, 'INVALID_REQUEST');
             return;
         }
         
@@ -74,13 +75,13 @@ class GestionMenusController extends BaseController
                     $this->sugerirOrden();
                     break;
                     
-                default:
-                    $this->sendErrorResponse('Acción no válida');
+                    default:
+                    $this->sendErrorResponse(getMsg('common.invalidAction', 'Acción no válida'), 400, 'INVALID_ACTION');
                     break;
             }
         } catch (Exception $e) {
             error_log("Error en GestionMenusController: " . $e->getMessage());
-            $this->sendErrorResponse('Error interno del servidor');
+            $this->sendErrorResponse(getMsg('common.serverError', 'Error interno del servidor'), 500, 'SERVER_ERROR');
         }
     }
 
@@ -129,7 +130,7 @@ class GestionMenusController extends BaseController
                             'tipo_recurso' => 'menu',
                             'descripcion' => $result['message']
                         ]);
-                        $this->sendErrorResponse($result['message'], 400);
+                        $this->sendErrorResponse($result['message'], 400, $result['code']);
                         return;
                     case 'DB_ERROR':
                     case 'EXCEPTION':
@@ -137,7 +138,7 @@ class GestionMenusController extends BaseController
                             'tipo_recurso' => 'menu',
                             'descripcion' => $result['message']
                         ]);
-                        $this->sendErrorResponse($result['message'], 500);
+                        $this->sendErrorResponse($result['message'], 500, $result['code']);
                         return;
                 }
             }
@@ -175,7 +176,7 @@ class GestionMenusController extends BaseController
                             'id_recurso' => intval($_POST['id']),
                             'descripcion' => $result['message']
                         ]);
-                        $this->sendErrorResponse($result['message'], 400);
+                        $this->sendErrorResponse($result['message'], 400, $result['code']);
                         return;
                     case 'DB_ERROR':
                     case 'EXCEPTION':
@@ -184,7 +185,7 @@ class GestionMenusController extends BaseController
                             'id_recurso' => intval($_POST['id']),
                             'descripcion' => $result['message']
                         ]);
-                        $this->sendErrorResponse($result['message'], 500);
+                        $this->sendErrorResponse($result['message'], 500, $result['code']);
                         return;
                 }
             }
@@ -208,7 +209,7 @@ class GestionMenusController extends BaseController
                 'tipo_recurso' => 'menu',
                 'descripcion' => 'ID de menú no proporcionado o inválido'
             ]);
-            $this->sendErrorResponse('ID de menú no proporcionado o inválido');
+            $this->sendErrorResponse('ID de menú no proporcionado o inválido', 400, 'INVALID_ID');
             return;
         }
 
@@ -232,7 +233,7 @@ class GestionMenusController extends BaseController
                         'id_recurso' => $idMenu,
                         'descripcion' => $result['message']
                     ]);
-                    $this->sendErrorResponse($result['message'], 400);
+                    $this->sendErrorResponse($result['message'], 400, $result['code']);
                     return;
                 case 'DB_ERROR':
                 case 'NO_CHANGES':
@@ -242,7 +243,7 @@ class GestionMenusController extends BaseController
                         'id_recurso' => $idMenu,
                         'descripcion' => $result['message']
                     ]);
-                    $this->sendErrorResponse($result['message'], 500);
+                    $this->sendErrorResponse($result['message'], 500, $result['code']);
                     return;
                 default:
                     $this->bitacora->registrarEvento('MENU_ELIMINAR', 'error', [
@@ -250,7 +251,7 @@ class GestionMenusController extends BaseController
                         'id_recurso' => $idMenu,
                         'descripcion' => 'Error desconocido'
                     ]);
-                    $this->sendErrorResponse('Error desconocido', 500);
+                    $this->sendErrorResponse('Error desconocido', 500, 'UNKNOWN_ERROR');
                     return;
             }
         }
@@ -262,7 +263,7 @@ class GestionMenusController extends BaseController
     private function validarNombreMenu() 
     {
         if (!isset($_POST['nombre_menu']) || empty(trim($_POST['nombre_menu']))) {
-            $this->sendErrorResponse('Nombre de menú requerido');
+            $this->sendErrorResponse('Nombre de menú requerido', 400, 'REQUIRED_FIELD');
             return;
         }
 
@@ -271,7 +272,7 @@ class GestionMenusController extends BaseController
 
         // Validar longitud mínima
         if (strlen($nombreMenu) < 2) {
-            $this->sendErrorResponse('El nombre del menú debe tener al menos 2 caracteres');
+            $this->sendErrorResponse('El nombre del menú debe tener al menos 2 caracteres', 400, 'NAME_TOO_SHORT');
             return;
         }
 
@@ -279,7 +280,7 @@ class GestionMenusController extends BaseController
         $existe = $this->menuModel->existeNombreMenu($nombreMenu, $idExcluir);
         
         if ($existe) {
-            $this->sendErrorResponse('Ya existe un menú con este nombre');
+            $this->sendErrorResponse('Ya existe un menú con este nombre', 409, 'ALREADY_EXISTS');
         } else {
             $this->sendSuccessResponse(['disponible' => true], 'Nombre disponible');
         }
@@ -291,7 +292,7 @@ class GestionMenusController extends BaseController
     private function validarOrdenMenu() 
     {
         if (!isset($_POST['orden']) || !is_numeric($_POST['orden'])) {
-            $this->sendErrorResponse('Orden requerido');
+            $this->sendErrorResponse('Orden requerido', 400, 'REQUIRED_FIELD');
             return;
         }
 
@@ -301,7 +302,7 @@ class GestionMenusController extends BaseController
 
         // Validar que el orden sea positivo
         if ($orden <= 0) {
-            $this->sendErrorResponse('El orden debe ser un número positivo');
+            $this->sendErrorResponse('El orden debe ser un número positivo', 400, 'ORDER_POSITIVE');
             return;
         }
 
@@ -312,7 +313,7 @@ class GestionMenusController extends BaseController
             $this->sendSuccessResponse(['disponible' => true], 'Orden disponible');
         } else {
             $tipoMenu = $menuPadreId ? 'submenú' : 'menú principal';
-            $this->sendErrorResponse("Ya existe un {$tipoMenu} con este orden");
+            $this->sendErrorResponse("Ya existe un {$tipoMenu} con este orden", 409, 'DUPLICATE_ORDER');
         }
     }
 
@@ -325,7 +326,7 @@ class GestionMenusController extends BaseController
     {
         // Sólo POST
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->sendErrorResponse('Método no permitido', 405);
+            $this->sendErrorResponse('Método no permitido', 405, 'METHOD_NOT_ALLOWED');
             return;
         }
 
@@ -338,7 +339,7 @@ class GestionMenusController extends BaseController
             $this->sendSuccessResponse(['next_order' => $next], 'Sugerencia de orden calculada');
         } catch (Exception $e) {
             error_log("Error en sugerirOrden: " . $e->getMessage());
-            $this->sendErrorResponse('Error al calcular la sugerencia de orden', 500);
+            $this->sendErrorResponse('Error al calcular la sugerencia de orden', 500, 'SERVER_ERROR');
         }
     }
 
@@ -347,11 +348,12 @@ class GestionMenusController extends BaseController
      */
     private function sendConfirmationResponse($message, $data = null) 
     {
-        header('Content-Type: application/json');
+        header('Content-Type: application/json; charset=utf-8');
         
         $response = [
             'success' => false,
             'message' => $message,
+            'data' => $data !== null ? $data : null,
             'requires_confirmation' => true,
             'error_code' => 409 // Conflict
         ];

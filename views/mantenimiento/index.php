@@ -22,7 +22,6 @@ if (strpos($_SERVER['REQUEST_URI'], '/views/') !== false) {
         padding: 0;
         height: 100%;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        overflow: hidden;
     }
 
     .maintenance-wrapper {
@@ -110,7 +109,7 @@ if (strpos($_SERVER['REQUEST_URI'], '/views/') !== false) {
     }
 </style>
 
-<div class="maintenance-wrapper">
+<div class="maintenance-wrapper overflow-hidden">
     <div class="maintenance-container">
         <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? 'logo_ses.png'); ?>" alt="<?php echo $systemConfig['nombre_sistema'] ?? 'SES Core'; ?>" class="logo">
         <div class="maintenance-icon">

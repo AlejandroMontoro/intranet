@@ -7,6 +7,7 @@
 session_start();
 require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../config/messages.php';
 require_once __DIR__ . '/../helpers/BitacoraServicio.php';
 
 class BitacoraUsuariosController extends BaseController {
@@ -25,32 +26,32 @@ class BitacoraUsuariosController extends BaseController {
             return;
         }
 
-        // Permitir POST y GET para flexibilidad
-        $action = $_POST['action'] ?? $_GET['action'] ?? '';
-        if ($action === '') {
-            $action = 'listar';
+        // Permitir POST y GET para flexibilidad. Canónico: 'accion'
+        $accion = $_POST['accion'] ?? $_GET['accion'] ?? '';
+        if ($accion === '') {
+            $accion = 'listar';
         }
 
         try {
-            switch ($action) {
+            switch ($accion) {
                 case 'listar':
                     $this->listarEventos();
                     break;
                 default:
                     $this->bitacora->registrarEvento('BITACORA_USUARIOS_CONSULTAR', 'denegado', [
                         'tipo_recurso' => 'bitacora',
-                        'descripcion' => 'Acción no válida'
+                        'descripcion' => getMsg('common.invalidAction', 'Acción no válida')
                     ]);
-                    $this->sendErrorResponse('Acción no válida');
+                    $this->sendErrorResponse(getMsg('common.invalidAction', 'Acción no válida'), 400, 'INVALID_ACTION');
                     break;
             }
         } catch (Exception $e) {
             error_log('Error en BitacoraUsuariosController: ' . $e->getMessage());
             $this->bitacora->registrarEvento('BITACORA_USUARIOS_CONSULTAR', 'error', [
                 'tipo_recurso' => 'bitacora',
-                'descripcion' => 'Excepción procesando petición'
+                'descripcion' => getMsg('common.serverError', 'Excepción procesando petición')
             ]);
-            $this->sendErrorResponse('Error interno del servidor', 500);
+            $this->sendErrorResponse(getMsg('common.serverError', 'Error interno del servidor'), 500, 'SERVER_ERROR');
         }
     }
 
@@ -128,7 +129,7 @@ class BitacoraUsuariosController extends BaseController {
 
         $stmt = $this->conn->prepare($sql);
         if (!$stmt) {
-            $this->sendErrorResponse('Error preparando consulta');
+            $this->sendErrorResponse(getMsg('common.errorPreparingQuery', 'Error preparando consulta'), 500, 'ERROR_PREPARING_QUERY');
             return;
         }
 

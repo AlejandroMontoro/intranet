@@ -63,12 +63,12 @@ function guardarPerfil() {
 
     // Validar email
     if (!email) {
-        mostrarErrorCampo('email', 'El correo electrónico es obligatorio');
+      mostrarErrorCampo('email', MESSAGES.perfil.email.required);
         return;
     }
 
     if (!validarEmail(email)) {
-        mostrarErrorCampo('email', 'Ingrese un correo electrónico válido');
+      mostrarErrorCampo('email', MESSAGES.perfil.email.invalid);
         return;
     }
 
@@ -79,7 +79,7 @@ function guardarPerfil() {
     const nombres = nombresElement ? nombresElement.textContent.trim() : '';
     const apellidos = apellidosElement ? apellidosElement.textContent.trim() : '';
 
-    formData.append('action', 'actualizar_perfil');
+    formData.append('accion', 'actualizar_perfil');
     formData.append('nombres', nombres);
     formData.append('apellidos', apellidos);
     formData.append('email', email);
@@ -87,7 +87,8 @@ function guardarPerfil() {
     // Mostrar loading
     const btnGuardar = document.getElementById('btnGuardarPerfil');
     const textoOriginal = btnGuardar.innerHTML;
-    btnGuardar.innerHTML = '<i class="spinner-border spinner-border-sm me-1"></i>Guardando...';
+  const prog = (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.progresoGuardando) || 'Guardando...';
+  btnGuardar.innerHTML = `<i class="spinner-border spinner-border-sm me-1"></i>${prog}`;
     btnGuardar.disabled = true;
 
     standardFetch(window.BASE_URL + 'controllers/PerfilController.php', {
@@ -96,7 +97,7 @@ function guardarPerfil() {
     })
     .then(data => {
         if (data.success) {
-            mostrarMensaje('Email actualizado correctamente', 'success');
+    mostrarMensaje(MESSAGES.perfil.email.actualizar.success, 'success');
             
             // Actualizar datos originales
             datosOriginales.email = email;
@@ -111,12 +112,12 @@ function guardarPerfil() {
                 cancelarEdicion();
             }, 100);
         } else {
-            mostrarMensaje(data.message || 'Error al actualizar el email', 'error');
+    mostrarMensaje((data && data.message) ? data.message : MESSAGES.perfil.email.actualizar.error, 'error');
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        mostrarMensaje((error && error.message) ? ('Error: ' + error.message) : 'Error de conexión', 'error');
+    mostrarMensaje((error && error.message) ? ('Error: ' + error.message) : MESSAGES.generales.errorNetwork, 'error');
     })
     .finally(() => {
         btnGuardar.innerHTML = textoOriginal;
@@ -184,12 +185,12 @@ function cambiarPassword() {
 
     // Validaciones
     if (!passwordActual || !passwordNueva || !passwordConfirmar) {
-        mostrarMensaje('Todos los campos de contraseña son obligatorios', 'error');
+  mostrarMensaje(MESSAGES.perfil.password.requiredAll, 'error');
         return;
     }
 
     if (passwordNueva !== passwordConfirmar) {
-        mostrarMensaje('Las contraseñas nuevas no coinciden', 'error');
+  mostrarMensaje(MESSAGES.perfil.password.mismatch, 'error');
         return;
     }
 
@@ -202,7 +203,7 @@ function cambiarPassword() {
     btnCambiar.disabled = true;
 
     const formData = new FormData();
-    formData.append('action', 'cambiar_password');
+    formData.append('accion', 'cambiar_password');
     formData.append('password_actual', passwordActual);
     formData.append('password_nueva', passwordNueva);
 
@@ -212,19 +213,19 @@ function cambiarPassword() {
     })
     .then(data => {
         if (data.success) {
-            mostrarMensaje('Contraseña cambiada correctamente', 'success');
+  mostrarMensaje(MESSAGES.perfil.password.cambiar.success, 'success');
             
             // Limpiar campos
             document.getElementById('passwordActual').value = '';
             document.getElementById('passwordNueva').value = '';
             document.getElementById('passwordConfirmar').value = '';
         } else {
-            mostrarMensaje(data.message || 'Error al cambiar la contraseña', 'error');
+  mostrarMensaje((data && data.message) ? data.message : MESSAGES.perfil.password.cambiar.error, 'error');
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        mostrarMensaje((error && error.message) ? ('Error: ' + error.message) : 'Error de conexión', 'error');
+  mostrarMensaje((error && error.message) ? ('Error: ' + error.message) : MESSAGES.generales.errorNetwork, 'error');
     })
     .finally(() => {
         btnCambiar.innerHTML = textoOriginal;
@@ -236,7 +237,7 @@ function cambiarPassword() {
  * Ver historial de sesiones
  */
 function verHistorialSesiones() {
-    mostrarMensaje('Funcionalidad en desarrollo', 'info');
+  mostrarMensaje(MESSAGES.perfil.general.enDesarrollo, 'info');
 }
 
 /**
@@ -298,9 +299,12 @@ function mostrarMensaje(mensaje, tipo = 'info') {
     const modal = new bootstrap.Modal(modalElement);
     modal.show();
     } else {
-        // Fallback en caso de que los modales no estén disponibles
+        // Si los modales estáticos no están disponibles, usar ModalHandler como respaldo
         console.error(`Modal ${modalId} o elemento ${mensajeId} no encontrado`);
-        alert(mensaje); // Fallback básico
+        if (typeof ModalHandler !== 'undefined') {
+            const tipoMetodo = (['success','error','warning','info'].includes(tipo)) ? tipo : 'info';
+            ModalHandler[tipoMetodo](mensaje);
+        }
     }
 }
 
@@ -377,7 +381,7 @@ function registrarEventListenersPerfil() {
 function validarEmailTiempoReal() {
     if (modoEdicion && this.value.trim()) {
         if (!validarEmail(this.value.trim())) {
-            mostrarErrorCampo('email', 'Ingrese un correo electrónico válido');
+  mostrarErrorCampo('email', MESSAGES.perfil.email.invalid);
         } else {
             // Limpiar error si el email es válido
             this.classList.remove('is-invalid');
@@ -432,7 +436,7 @@ function cargarActividadReciente() {
     timeline.innerHTML = '<div class="text-muted small">Cargando actividad...</div>';
 
     const formData = new FormData();
-    formData.append('action', 'actividad_reciente');
+    formData.append('accion', 'actividad_reciente');
 
     standardFetch(window.BASE_URL + 'controllers/PerfilController.php', {
         method: 'POST',
@@ -440,13 +444,13 @@ function cargarActividadReciente() {
     })
     .then(resp => {
         if (!resp || !resp.success) {
-            throw new Error(resp && resp.message ? resp.message : 'Error al obtener actividad');
+  throw new Error(resp && resp.message ? resp.message : MESSAGES.perfil.actividad.errorObtener);
         }
         renderActividadReciente(resp.data || []);
     })
     .catch(err => {
         console.error('Error actividad reciente:', err);
-        timeline.innerHTML = '<div class="text-danger small">No se pudo cargar la actividad reciente.</div>';
+  timeline.innerHTML = '<div class="text-danger small">' + MESSAGES.perfil.actividad.errorCargar + '</div>';
     });
 }
 
@@ -458,7 +462,7 @@ function renderActividadReciente(eventos) {
     if (!timeline) return;
 
     if (!Array.isArray(eventos) || eventos.length === 0) {
-        timeline.innerHTML = '<div class="text-muted small">Sin actividad reciente.</div>';
+  timeline.innerHTML = '<div class="text-muted small">' + MESSAGES.perfil.actividad.sinDatos + '</div>';
         return;
     }
 

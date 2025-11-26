@@ -317,7 +317,9 @@ function mostrarModal(modalId) {
 3. **Responsividad**: Los modales usan `modal-lg` para mejor legibilidad
 4. **Iconografía**: Usar Bootstrap Icons de manera consistente
 5. **Colores**: Header del modal siempre `bg-info text-white`
-6. **Modales**: **SIEMPRE usar modales estáticos** para nuevos desarrollos
+6. **Utilidades Bootstrap**: Preferir utilidades nativas (`d-none`, `h-auto`, etc.) en lugar de redefinirlas
+7. **Evitar sobrescrituras globales**: No redefinir `.bg-*` globales; para encabezados de modales usar `.modal-header.bg-*`
+8. **Modales**: **SIEMPRE usar modales estáticos** para nuevos desarrollos
 
 ---
 
@@ -326,12 +328,12 @@ function mostrarModal(modalId) {
 
 ## 🧰 Utilidades CSS (UI Utilities)
 
-Para asegurar consistencia y evitar estilos inline, usa las utilidades CSS provistas en `assets/css/ui-utilities.css` junto con clases de Bootstrap.
+Para asegurar consistencia y evitar estilos inline, usa las utilidades CSS provistas en `assets/css/ui-utilities.css` junto con utilidades nativas de Bootstrap.
 
 ### Tamaños y ajuste
 - `max-h-50`, `max-h-60`, `max-h-200`, `max-h-300`: alturas máximas
 - `max-w-120`, `max-w-200`: anchos máximos
-- `h-auto`: altura automática
+- `h-auto` (Bootstrap): altura automática
 - `obj-contain`: `object-fit: contain` (ideal para logos/imágenes)
 
 Ejemplo — Logo del sistema:
@@ -357,7 +359,7 @@ Ejemplo — Mensaje recordatorio:
 ```
 
 ### Tipografía
-- `font-12`, `font-14`, `font-18`: tamaños de fuente consistentes
+- Usa utilidades nativas de Bootstrap: `small` para texto menor y `fs-*` (escala 1–6) para tamaños tipográficos.
 - Colores: `text-dark`, `text-white`, `text-warning`, `text-danger`
 
 ### Layout y espaciado
@@ -374,14 +376,14 @@ Ejemplo — Leyendas de calendario:
 ```html
 <div class="d-flex align-items-center mb-1">
   <span class="square-15 bg-warning rounded-1 me-2"></span>
-  <span class="font-12">Evento programado</span>
+  <span class="small">Evento programado</span>
 </div>
 ```
 
 ## ✅ Buenas prácticas
 - Evita estilos inline en vistas; usa utilidades y clases Bootstrap.
-- Si falta una utilidad, agrégala en `assets/css/ui-utilities.css` manteniendo el patrón y nomenclatura.
-- Prefiere tamaños tipográficos `font-*` para texto en lugar de `style="font-size:..."`.
+- Antes de crear utilidades custom, usa las nativas (`fs-*`, `small`, `py-*`, `px-*`, `overflow-auto`, `bg-*`). Solo añade utilidades en `assets/css/ui-utilities.css` si Bootstrap no las cubre y no duplican funcionalidades.
+- Prefiere `small`/`fs-*` para tamaños tipográficos en lugar de clases personalizadas.
 - Para imágenes/logos, usa siempre `obj-contain` y limita tamaño con `max-h-*` y `max-w-*`.
 - Mantén consistencia visual entre vistas refactorizadas y nuevas.
 

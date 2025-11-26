@@ -10,6 +10,9 @@
         window.BASE_URL = __baseRaw.endsWith('/') ? __baseRaw : (__baseRaw + '/');
     }
 
+    // Estatus centralizados, disponibles en todo el módulo
+    const EST = (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.estatus) || {};
+
 // Solo ejecutar inicializarTablaRoles si estamos en la página de roles
 if (document.getElementById('tablaRoles')) {
     inicializarTablaRoles();
@@ -32,7 +35,7 @@ function registrarEventListenersRoles() {
 // Inicializar DataTable
 function inicializarTablaRoles() {
     const formData = new FormData();
-    formData.append('action', 'listar');
+    formData.append('accion', 'listar');
     
     standardFetch(window.BASE_URL + 'controllers/RolController.php', {
         method: 'POST',
@@ -40,18 +43,20 @@ function inicializarTablaRoles() {
     })
     .then(response => {
         const roles = Array.isArray(response.data) ? response.data : [];
+        const H = (window.MESSAGES && MESSAGES.roles && MESSAGES.roles.table && MESSAGES.roles.table.headers) || {};
+        const EST = (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.estatus) || {};
         let html = `
             <div class="table-responsive">
                 <table class="table table-hover" id="tablaRolesTable">
                     <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Nombre del Rol</th>
-                            <th>Descripción</th>
-                            <th>Usuarios</th>
-                            <th class="text-center">Estatus</th>
-                            <th>Fecha Creación</th>
-                            <th>Acciones</th>
+                            <th>${H.id || 'ID'}</th>
+                            <th>${H.nombreRol || 'Nombre del Rol'}</th>
+                            <th>${H.descripcion || 'Descripción'}</th>
+                            <th>${H.usuarios || 'Usuarios'}</th>
+                            <th class="text-center">${H.estatus || 'Estatus'}</th>
+                            <th>${H.fechaCreacion || 'Fecha Creación'}</th>
+                            <th>${H.acciones || 'Acciones'}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -64,32 +69,32 @@ function inicializarTablaRoles() {
                 case 'A':
                     estadoIndicador = `
                         <div class="d-flex align-items-center">
-                            <span class="status-dot status-dot--active" title="Activo"></span>
-                            <span class="status-dot__label text-success fw-semibold small">Activo</span>
+                            <span class="status-dot status-dot--active" title="${EST.activo || 'Activo'}"></span>
+                            <span class="status-dot__label text-success fw-semibold small">${EST.activo || 'Activo'}</span>
                         </div>
                     `;
                     break;
                 case 'D':
                     estadoIndicador = `
                         <div class="d-flex align-items-center">
-                            <span class="status-dot status-dot--disabled" title="Desactivado"></span>
-                            <span class="status-dot__label text-warning fw-semibold small">Desactivado</span>
+                            <span class="status-dot status-dot--disabled" title="${EST.desactivado || 'Desactivado'}"></span>
+                            <span class="status-dot__label text-warning fw-semibold small">${EST.desactivado || 'Desactivado'}</span>
                         </div>
                     `;
                     break;
                 case 'B':
                     estadoIndicador = `
                         <div class="d-flex align-items-center">
-                            <span class="status-dot status-dot--inactive" title="Eliminado"></span>
-                            <span class="status-dot__label text-danger fw-semibold small">Eliminado</span>
+                            <span class="status-dot status-dot--inactive" title="${EST.eliminado || 'Eliminado'}"></span>
+                            <span class="status-dot__label text-danger fw-semibold small">${EST.eliminado || 'Eliminado'}</span>
                         </div>
                     `;
                     break;
                 default:
                     estadoIndicador = `
                         <div class="d-flex align-items-center">
-                            <span class="status-dot status-dot--inactive" title="Desconocido"></span>
-                            <span class="status-dot__label text-muted fw-semibold small">Desconocido</span>
+                            <span class="status-dot status-dot--inactive" title="${EST.desconocido || 'Desconocido'}"></span>
+                            <span class="status-dot__label text-muted fw-semibold small">${EST.desconocido || 'Desconocido'}</span>
                         </div>
                     `;
                     break;
@@ -98,7 +103,7 @@ function inicializarTablaRoles() {
                         <tr>
                             <td>${rol.id}</td>
                             <td><strong>${rol.nombre}</strong></td>
-                            <td>${rol.descripcion || 'Sin descripción'}</td>
+                            <td>${rol.descripcion || ((window.MESSAGES && MESSAGES.generales && MESSAGES.generales.noDisponible) || 'Sin descripción')}</td>
                             <td class="text-center">${rol.total_usuarios || 0}</td>
                             <td>${estadoIndicador}</td>
                             <td>${formatearFecha(rol.fecha_creacion)}</td>
@@ -168,7 +173,7 @@ function nuevoRol() {
 // Editar rol
 function editarRol(id) {
     const formData = new FormData();
-    formData.append('action', 'obtener');
+    formData.append('accion', 'obtener');
     formData.append('id', id);
 
     standardFetch(window.BASE_URL + 'controllers/RolController.php', {
@@ -220,7 +225,7 @@ function guardarRol(event) {
     }
     const rolId = document.getElementById('rolId').value;
     
-    formData.append('action', rolId ? 'actualizar' : 'crear');
+    formData.append('accion', rolId ? 'actualizar' : 'crear');
     if (rolId) {
         formData.append('id', rolId);
     }
@@ -262,25 +267,20 @@ function guardarRol(event) {
 function confirmarEliminarRol(id) {
     if (typeof ModalHandler !== 'undefined') {
         ModalHandler.confirm(
-            'Confirmar Eliminación',
-            '¿Estás seguro de que deseas eliminar este rol?<br><small class="text-muted">Esta acción no se puede deshacer. Los usuarios asignados a este rol perderán acceso a sus menús.</small>',
+            MESSAGES.roles.eliminar.confirmTitle,
+            MESSAGES.roles.eliminar.confirmBody,
             'warning',
             function() {
                 eliminarRol(id);
             }
         );
-    } else {
-        // Fallback simple
-        if (confirm('¿Estás seguro de que deseas eliminar este rol?')) {
-            eliminarRol(id);
-        }
     }
 }
 
 // Eliminar rol
 function eliminarRol(id) {
     const formData = new FormData();
-    formData.append('action', 'eliminar');
+    formData.append('accion', 'eliminar');
     formData.append('id', id);
 
     standardFetch(window.BASE_URL + 'controllers/RolController.php', {
@@ -289,45 +289,33 @@ function eliminarRol(id) {
     })
     .then(response => {
         if (response.success) {
-            if (typeof ModalHandler !== 'undefined') {
-                ModalHandler.success(response.message || 'Rol eliminado correctamente');
-            } else {
-                alert(response.message || 'Rol eliminado correctamente');
-            }
+            ModalHandler.success(response.message || MESSAGES.roles.eliminar.success);
             inicializarTablaRoles();
         } else {
-            if (typeof ModalHandler !== 'undefined') {
-                ModalHandler.error(response.message || 'Error al eliminar el rol');
-            } else {
-                alert(response.message || 'Error al eliminar el rol');
-            }
+            ModalHandler.error(response.message || MESSAGES.roles.eliminar.error);
         }
     })
     .catch(error => {
         console.error('Error en eliminarRol:', error);
-        const msg = (error && error.message) ? error.message : 'Error al eliminar el rol';
-        if (typeof ModalHandler !== 'undefined') {
-            ModalHandler.error(msg);
-        } else {
-            alert(msg);
-        }
+        const msg = (error && error.message) ? error.message : MESSAGES.roles.eliminar.error;
+        ModalHandler.error(msg);
     });
 }
 
 // Cambiar estado del rol usando icono toggle
 function cambiarEstadoRol(id, triggerEl, nuevoEstado) {
     const estadoAnterior = nuevoEstado === 1 ? 0 : 1;
-    const estadoTexto = nuevoEstado === 1 ? 'activar' : 'desactivar';
+    const estadoTexto = nuevoEstado === 1 ? MESSAGES.generales.activar : MESSAGES.generales.desactivar;
     const botonTexto = nuevoEstado === 1 ? 'Activar' : 'Desactivar';
 
     if (typeof ModalHandler !== 'undefined') {
         ModalHandler.confirm(
-            'Confirmar Cambio de Estado',
-            `¿Estás seguro de que deseas ${estadoTexto} este rol?`,
+            MESSAGES.roles.estado.confirmTitle,
+            formatMsg(MESSAGES.roles.estado.confirmBody, { accion: estadoTexto }),
             'warning',
             function() {
                 const formData = new FormData();
-                formData.append('action', 'cambiar_estado');
+    formData.append('accion', 'cambiar_estado');
                 formData.append('id', id);
                 formData.append('activo', nuevoEstado);
 
@@ -369,7 +357,7 @@ function cambiarEstadoRol(id, triggerEl, nuevoEstado) {
                             triggerEl.onclick = function() { cambiarEstadoRol(id, this, 1); };
                         }
 
-                        ModalHandler.success(response.message);
+                        ModalHandler.success(response.message || MESSAGES.roles.estado.success);
                     } else {
                         // Mantener icono en estado anterior si hay error
                         if (estadoAnterior === 1) {
@@ -383,7 +371,7 @@ function cambiarEstadoRol(id, triggerEl, nuevoEstado) {
                             triggerEl.title = 'Activar';
                             triggerEl.onclick = function() { cambiarEstadoRol(id, this, 1); };
                         }
-                        ModalHandler.error(response.message || 'Error al cambiar el estado del rol');
+                        ModalHandler.error(response.message || MESSAGES.roles.estado.error);
                     }
                 })
                 .catch(error => {
@@ -400,7 +388,7 @@ function cambiarEstadoRol(id, triggerEl, nuevoEstado) {
                         triggerEl.title = 'Activar';
                         triggerEl.onclick = function() { cambiarEstadoRol(id, this, 1); };
                     }
-                    ModalHandler.error(error && error.message ? error.message : 'Error al cambiar el estado del rol');
+                    ModalHandler.error(error && error.message ? error.message : MESSAGES.roles.estado.error);
                 });
             },
             function() {
@@ -408,9 +396,6 @@ function cambiarEstadoRol(id, triggerEl, nuevoEstado) {
             },
             botonTexto
         );
-    } else {
-        // Sin ModalHandler: no realizar acción destructiva
-        alert(`Confirma que deseas ${estadoTexto} este rol.`);
     }
 }
 
@@ -421,7 +406,7 @@ function cancelarRol(id) {
         'Esta acción no se puede deshacer. El rol quedará marcado como cancelado permanentemente.',
         () => {
             const formData = new FormData();
-            formData.append('action', 'cancelar');
+    formData.append('accion', 'cancelar');
             formData.append('id', id);
 
             standardFetch(window.BASE_URL + 'controllers/RolController.php', {
@@ -448,7 +433,7 @@ function cancelarRol(id) {
 // Ver usuarios del rol
 function verUsuariosRol(id) {
     const formData = new FormData();
-    formData.append('action', 'obtener_usuarios');
+    formData.append('accion', 'obtener_usuarios');
     formData.append('id', id);
 
     standardFetch(window.BASE_URL + 'controllers/RolController.php', {
@@ -495,7 +480,8 @@ function verUsuariosRol(id) {
                             { data: 'email' },
                             { data: 'estatus', render: function(val) {
                                 const active = val === 'A';
-                                return `<span class="badge ${active ? 'bg-success' : 'bg-secondary'}">${active ? 'Activo' : 'Inactivo'}</span>`;
+                                const badgeText = active ? (EST.activo || 'Activo') : (EST.inactivo || 'Inactivo');
+                                return `<span class="badge ${active ? 'bg-success' : 'bg-secondary'}">${badgeText}</span>`;
                             }}
                         ],
                         pageLength: 25,

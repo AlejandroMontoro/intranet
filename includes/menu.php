@@ -227,6 +227,25 @@ foreach ($menus as $menu) {
 
     <!-- Scripts -->
     <script>
+        // Flag global de depuración y supresión de logs en producción
+        // Activa temporalmente con: window.DEBUG = true
+        window.DEBUG = window.DEBUG === true ? true : false;
+        if (!window.DEBUG && typeof window !== 'undefined') {
+            (function(){
+                var noop = function(){};
+                try {
+                    if (window.console) {
+                        console.log = noop;
+                        console.debug = noop;
+                        console.info = noop;
+                        // Mantener warnings/errores visibles
+                        console.warn = console.warn || noop;
+                        console.error = console.error || noop;
+                    }
+                } catch (e) {}
+            })();
+        }
+
         const BASE_URL = '<?php echo BASE_URL; ?>';
         const DEFAULT_DASHBOARD_URL = '<?php
             $nombreSistema = trim($systemConfig['nombre_sistema'] ?? '');
@@ -468,6 +487,9 @@ foreach ($menus as $menu) {
     </script>
     <!-- Session Manager - Debe cargarse antes que otros scripts -->
     <script src="<?php echo BASE_URL; ?>assets/js/session-manager.js"></script>
+    <!-- Utilidades HTTP compartidas -->
+    <script src="<?php echo BASE_URL; ?>assets/js/http-utils.js"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/messages.js"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/modal-handler.js"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/datatables-init.js"></script>
 </body>

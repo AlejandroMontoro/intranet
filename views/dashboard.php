@@ -86,7 +86,7 @@ if (!isAuthenticated()) {
                             <h3>Bases</h3>
                             <div class="base-item">1. Debes contar con al menos 3 meses de antigüedad en la empresa.</div>
                             <div class="base-item">2. El referido debe ser contratado, y cumplir un período de 3 meses con buenos resultados</div>
-                            <p class="mt-3 font-14">
+                            <p class="mt-3 small">
                                 <i class="bi bi-star-fill text-warning"></i>
                                 Por cada referido con cumplimiento se otorgarán: <strong>$800.00</strong>
                             </p>
@@ -99,7 +99,7 @@ if (!isAuthenticated()) {
                 </div>
                 
                 <div class="bg-light rounded-3 p-3 mt-4">
-                    <p class="mb-0 font-14 text-dark">
+                    <p class="mb-0 small text-dark">
                         <strong>¡Invita a tus conocidos y familiares a formar parte de esta gran empresa!</strong><br>
                         El programa de referidos se aplica a aquellos colaboradores interesados en los puestos de Gerente, Jefe de Mostrador, Vendedor, Operador, Cajera, Chofer de Motocicleta y Auxiliar de Refacciones.
                     </p>
@@ -108,7 +108,7 @@ if (!isAuthenticated()) {
                 <div class="d-flex gap-2 mt-3 align-items-center">
                     <i class="bi bi-telephone text-danger"></i>
                     <i class="bi bi-envelope text-danger"></i>
-                    <span class="font-14">En caso de tener un referido, comunícate con Ernesto Urbina al 55 4806 6474 o al número corto 492.</span>
+                    <span class="small">En caso de tener un referido, comunícate con Ernesto Urbina al 55 4806 6474 o al número corto 492.</span>
                 </div>
             </div>
 
@@ -221,7 +221,7 @@ if (!isAuthenticated()) {
                     <div class="calendario-dia normal"></div>
                 </div>
                 
-                <div class="mt-4 font-12">
+                <div class="mt-4 small">
                     <div class="d-flex align-items-center mb-1">
                         <div class="square-15 bg-warning rounded-1 me-2"></div>
                         <span>Día de Prenómina</span>
@@ -240,7 +240,7 @@ if (!isAuthenticated()) {
                 <div class="navegacion-content">
                     <div class="text-center mb-4">
                         <div class="bg-gradient-blue text-white p-4 rounded-3 d-inline-block">
-                            <h4 class="mb-0 font-18">GUÍA DE NAVEGACIÓN</h4>
+                            <h4 class="mb-0">GUÍA DE NAVEGACIÓN</h4>
                         </div>
                     </div>
                     
@@ -270,10 +270,8 @@ if (!isAuthenticated()) {
 
 <!-- Scripts básicos del dashboard -->
 <script>
-    // Definir BASE_URL para las llamadas AJAX
-    window.BASE_URL = '<?php echo BASE_URL; ?>';
-    
     // Mensaje de consola para confirmar que el dashboard está cargado
     console.log('📋 Dashboard nuevo diseño cargado correctamente');
     console.log('🎨 Diseño basado en la imagen proporcionada');
+    // BASE_URL provisto por el contenedor includes/menu.php
 </script>

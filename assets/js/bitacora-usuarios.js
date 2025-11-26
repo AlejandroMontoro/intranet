@@ -13,6 +13,9 @@
     window.BASE_URL = __baseRaw.endsWith('/') ? __baseRaw : (__baseRaw + '/');
   }
 
+  // Headers de tabla centralizados desde MESSAGES, disponibles para todas las funciones
+  const H = (window.MESSAGES && MESSAGES.bitacora && MESSAGES.bitacora.table && MESSAGES.bitacora.table.headers) || {};
+
   // Inicialización inmediata para vistas cargadas dinámicamente (sin DOMContentLoaded)
   (function initIfPresent() {
     const contenedor = document.getElementById('tablaBitacoraUsuarios');
@@ -57,26 +60,8 @@
    * Muestra modal informativo: ¿Qué puedes hacer aquí?
    */
   function mostrarAyudaBitacora() {
-    const contenido = `
-      <div class="text-start">
-        <p class="mb-2">En la Bitácora de usuarios puedes:</p>
-        <ul class="mb-2">
-          <li>Buscar rápido con la barra de búsqueda de la tabla.</li>
-          <li>Filtrar por <strong>Usuario (ID)</strong>, <strong>Estado</strong> y <strong>rango de fechas</strong>.</li>
-          <li>Exportar resultados filtrados a <strong>CSV</strong> y <strong>Copiar</strong>.</li>
-          <li>Ordenar por columnas y paginar los resultados.</li>
-        </ul>
-        <p class="text-muted small mb-0">Consejo: escribe el ID de usuario y el filtro se aplica automáticamente.</p>
-      </div>`;
-    try {
-      if (typeof ModalHandler !== 'undefined' && ModalHandler.show) {
-        ModalHandler.show('¿Qué puedes hacer aquí?', contenido, 'info');
-      } else {
-        alert('Bitácora: buscar, filtrar (usuario, estado, fechas), exportar y ordenar.');
-      }
-    } catch (_) {
-      alert('Bitácora: buscar, filtrar (usuario, estado, fechas), exportar y ordenar.');
-    }
+    const contenido = MESSAGES.bitacora.ayuda.html;
+    ModalHandler.show(MESSAGES.bitacora.ayuda.title, contenido, 'info');
   }
   /**
    * Handler: limpiar filtros
@@ -170,7 +155,7 @@
 
     // Construir FormData con filtros activos
     const formData = new FormData();
-    formData.append('action', 'listar');
+    formData.append('accion', 'listar');
 
     const usuarioId = (document.getElementById('filtroUsuario') || {}).value || '';
     const estado = (document.getElementById('filtroEstado') || {}).value || '';
@@ -199,7 +184,7 @@
       contenedor.innerHTML = `
         <div class="alert alert-danger" role="alert">
           <i class="bi bi-x-circle me-2"></i>
-          ${error.message || 'Error al cargar eventos de bitácora'}
+          ${error.message || (window.MESSAGES && MESSAGES.bitacora && MESSAGES.bitacora.cargar && MESSAGES.bitacora.cargar.error) || (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.errorNetwork) || 'Error de conexión'}
         </div>
       `;
     });
@@ -217,7 +202,7 @@
       contenedor.innerHTML = `
         <div class="alert alert-info" role="alert">
           <i class="bi bi-info-circle me-2"></i>
-          No se encontraron eventos para los filtros seleccionados.
+          ${(window.MESSAGES && MESSAGES.bitacora && MESSAGES.bitacora.sinResultados) || 'No hay datos'}
         </div>
       `;
       return;
@@ -242,26 +227,27 @@
     const toolbarHeaderHTML = `
       <span id="bitacoraExportToolbar" class="float-end">
         <div class="btn-group btn-group-sm" role="group" aria-label="Exportación">
-          <button type="button" class="btn btn-outline-secondary" id="expCopy" data-bs-toggle="tooltip" title="Copiar"><i class="bi bi-clipboard"></i></button>
+          <button type="button" class="btn btn-outline-secondary" id="expCopy" data-bs-toggle="tooltip" title="${(window.MESSAGES && MESSAGES.bitacora && MESSAGES.bitacora.toolbar && MESSAGES.bitacora.toolbar.copiarTitle) || 'Copiar'}"><i class="bi bi-clipboard"></i></button>
           <button type="button" class="btn btn-outline-secondary" id="expCsv" data-bs-toggle="tooltip" title="CSV"><i class="bi bi-filetype-csv"></i></button>
         </div>
       </span>
     `;
 
     // Plantilla de tabla
+    const H = (window.MESSAGES && MESSAGES.bitacora && MESSAGES.bitacora.table && MESSAGES.bitacora.table.headers) || {};
     const tablaHTML = `
       <table class="table table-bordered table-hover table-sm align-middle" id="bitacoraTable">
         <thead>
           <tr>
-            <th>Fecha</th>
-            <th>Usuario</th>
-            <th>Acción</th>
-            <th>Estado</th>
-            <th>Descripción</th>
-            <th>Recurso</th>
-            <th>Ruta</th>
-            <th>Origen</th>
-            <th>IP</th>
+            <th>${H.fecha || 'Fecha'}</th>
+            <th>${H.usuario || 'Usuario'}</th>
+            <th>${H.accion || 'Acción'}</th>
+            <th>${H.estado || 'Estado'}</th>
+            <th>${H.descripcion || 'Descripción'}</th>
+            <th>${H.recurso || 'Recurso'}</th>
+            <th>${H.ruta || 'Ruta'}</th>
+            <th>${H.origen || 'Origen'}</th>
+            <th>${H.ip || 'IP'}</th>
           </tr>
         </thead>
         <tbody>
@@ -312,7 +298,7 @@
     
 
     // Construir filas como texto plano
-    const headers = ['Fecha','Usuario','Acción','Estado','Descripción','Recurso','Ruta','Origen','IP'];
+    const headers = [H.fecha || 'Fecha', H.usuario || 'Usuario', H.accion || 'Acción', H.estado || 'Estado', H.descripcion || 'Descripción', H.recurso || 'Recurso', H.ruta || 'Ruta', H.origen || 'Origen', H.ip || 'IP'];
     const rows = eventos.map(e => [
       formatearFecha(e.fecha),
       (e.usuario||''),
@@ -356,7 +342,7 @@
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(text);
             if (typeof ModalHandler !== 'undefined' && ModalHandler.success) {
-              ModalHandler.success('Copiado al portapapeles');
+              ModalHandler.success(MESSAGES.bitacora.copiar.success);
             }
           } else {
             const ta = document.createElement('textarea');

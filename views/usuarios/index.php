@@ -21,22 +21,22 @@ $systemConfig = getSystemConfig();
             <div class="col-12">
                 <div class="page-header">
                     <div class="page-header-left">
-                        <h2 class="mb-0 me-2"><i class="bi bi-person-plus"></i> Gestión de Usuarios</h2>
-                        <button type="button" class="btn btn-link p-0 text-info" data-bs-toggle="modal" data-bs-target="#infoModalUsers" title="¿Qué puedes hacer aquí?">
+                        <h2 class="mb-0 me-2"><i class="bi bi-person-plus"></i> <?php echo getMsg('views.usuarios.index.pageTitle'); ?></h2>
+                        <button type="button" class="btn btn-link p-0 text-info" data-bs-toggle="modal" data-bs-target="#infoModalUsers" title="<?php echo getMsg('views.usuarios.index.info.title'); ?>">
                             <i class="bi bi-info-circle fs-5"></i>
                         </button>
                         <button type="button" class="btn btn-primary" onclick="nuevoUsuario()">
-                            <i class="bi bi-person-plus me-2"></i>Nuevo Usuario
+                            <i class="bi bi-person-plus me-2"></i><?php echo getMsg('views.usuarios.index.newButton'); ?>
                         </button>
                     </div>
                 </div>
                 
-                <p class="text-muted mb-4">Administra los usuarios del sistema, controla sus accesos y mantén actualizada la información de cada miembro del equipo.</p>
+                <p class="text-muted mb-4"><?php echo getMsg('views.usuarios.index.subheader'); ?></p>
 
                 <!-- Lista de usuarios -->
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="card-title mb-0">Lista de Usuarios</h5>
+                        <h5 class="card-title mb-0"><?php echo getMsg('views.usuarios.index.listTitle'); ?></h5>
                     </div>
                     <div class="card-body">
                         <!-- Contenedor para la tabla de usuarios -->
@@ -44,9 +44,9 @@ $systemConfig = getSystemConfig();
                             <!-- La tabla se cargará dinámicamente via JavaScript -->
                             <div class="text-center py-4">
                                 <div class="spinner-border text-primary" role="status">
-                                    <span class="visually-hidden">Cargando...</span>
+                                    <span class="visually-hidden"><?php echo getMsg('views.usuarios.index.loadingAria'); ?></span>
                                 </div>
-                                <p class="mt-2 text-muted">Cargando usuarios...</p>
+                                <p class="mt-2 text-muted"><?php echo getMsg('views.usuarios.index.loadingUsersText'); ?></p>
                             </div>
                         </div>
                     </div>
@@ -61,7 +61,7 @@ $systemConfig = getSystemConfig();
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="modalUsuarioTitle">
-                        <i class="bi bi-person-plus me-2"></i>Nuevo Usuario
+                        <i class="bi bi-person-plus me-2"></i><?php echo getMsg('views.usuarios.index.modalUsuario.titleNew'); ?>
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -80,9 +80,9 @@ $systemConfig = getSystemConfig();
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="usuarioEmail" class="form-label">Email <span class="text-danger">*</span></label>
+                                    <label for="usuarioEmail" class="form-label"><?php echo getMsg('views.usuarios.index.form.labelEmail'); ?> <span class="text-danger">*</span></label>
                                     <input type="email" class="form-control" id="usuarioEmail" name="email" required maxlength="100">
-                                    <div class="invalid-feedback">El email es obligatorio y debe tener un formato válido</div>
+                                    <div class="invalid-feedback"><?php echo getMsg('views.usuarios.index.form.invalidEmail'); ?></div>
                                 </div>
                             </div>
                         </div>
@@ -90,16 +90,16 @@ $systemConfig = getSystemConfig();
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="usuarioNombres" class="form-label">Nombres <span class="text-danger">*</span></label>
+                                    <label for="usuarioNombres" class="form-label"><?php echo getMsg('views.usuarios.index.form.labelNombres'); ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="usuarioNombres" name="nombres" required minlength="2" maxlength="50" pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+">
-                                    <div class="invalid-feedback">Los nombres son obligatorios (mínimo 2 caracteres, solo letras)</div>
+                                    <div class="invalid-feedback"><?php echo getMsg('views.usuarios.index.form.invalidNombres'); ?></div>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="usuarioApellidos" class="form-label">Apellidos <span class="text-danger">*</span></label>
+                                    <label for="usuarioApellidos" class="form-label"><?php echo getMsg('views.usuarios.index.form.labelApellidos'); ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="usuarioApellidos" name="apellidos" required minlength="2" maxlength="50" pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+">
-                                    <div class="invalid-feedback">Los apellidos son obligatorios (mínimo 2 caracteres, solo letras)</div>
+                                    <div class="invalid-feedback"><?php echo getMsg('views.usuarios.index.form.invalidApellidos'); ?></div>
                                 </div>
                             </div>
                         </div>
@@ -107,17 +107,17 @@ $systemConfig = getSystemConfig();
                         <div class="row">
                             <div class="col-md-6" id="passwordGroup">
                                 <div class="mb-3">
-                                    <label for="usuarioPassword" class="form-label">Contraseña <span class="text-danger">*</span></label>
+                                    <label for="usuarioPassword" class="form-label"><?php echo getMsg('views.usuarios.index.form.labelPassword'); ?> <span class="text-danger">*</span></label>
                                     <input type="password" class="form-control" id="usuarioPassword" name="password" required maxlength="255">
-                                    <div class="invalid-feedback">La contraseña es obligatoria</div>
+                                    <div class="invalid-feedback"><?php echo getMsg('views.usuarios.index.form.invalidPassword'); ?></div>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="usuarioEstatus" class="form-label">Estatus</label>
+                                    <label for="usuarioEstatus" class="form-label"><?php echo getMsg('views.usuarios.index.form.labelEstatus'); ?></label>
                                     <select class="form-select" id="usuarioEstatus" name="estatus">
-                                        <option value="A">Activo</option>
-                                        <option value="D">Desactivado</option>
+                                        <option value="A"><?php echo getMsg('views.usuarios.index.form.estatusActivo'); ?></option>
+                                        <option value="D"><?php echo getMsg('views.usuarios.index.form.estatusDesactivado'); ?></option>
                                     </select>
                                 </div>
                             </div>
@@ -129,21 +129,21 @@ $systemConfig = getSystemConfig();
                                 <div class="card border-warning mb-3">
                                     <div class="card-header bg-warning bg-opacity-10">
                                         <h6 class="card-title mb-0">
-                                            <i class="bi bi-key me-2"></i>Cambiar Contraseña
+                                            <i class="bi bi-key me-2"></i><?php echo getMsg('views.usuarios.index.form.changePasswordTitle'); ?>
                                         </h6>
                                     </div>
                                     <div class="card-body">
                                         <div class="form-check mb-3">
                                             <input class="form-check-input" type="checkbox" id="cambiarPassword">
                                             <label class="form-check-label" for="cambiarPassword">
-                                                Cambiar contraseña del usuario
+                                                <?php echo getMsg('views.usuarios.index.form.changePasswordCheckbox'); ?>
                                             </label>
                                         </div>
                                         <div id="nuevaPasswordGroup" class="d-none">
                                             <div class="mb-3">
-                                                <label for="nuevaPassword" class="form-label">Nueva Contraseña</label>
+                                                <label for="nuevaPassword" class="form-label"><?php echo getMsg('views.usuarios.index.form.labelNuevaPassword'); ?></label>
                                                 <input type="password" class="form-control" id="nuevaPassword" name="nueva_password" maxlength="255">
-                                                <div class="form-text">Deja en blanco si no deseas cambiar la contraseña</div>
+                                                <div class="form-text"><?php echo getMsg('views.usuarios.index.form.formTextNuevaPassword'); ?></div>
                                             </div>
                                         </div>
                                     </div>
@@ -152,25 +152,25 @@ $systemConfig = getSystemConfig();
                         </div>
                         
                         <div class="mb-3">
-                            <label class="form-label">Rol del Usuario</label>
-                            <div id="usuarioRoles" class="border rounded p-3 max-h-200 overflow-y-auto">
+                            <label class="form-label"><?php echo getMsg('views.usuarios.index.form.labelRolUsuario'); ?></label>
+                            <div id="usuarioRoles" class="border rounded p-3 max-h-200 overflow-auto">
                                 <!-- Los roles se cargarán dinámicamente -->
-                                <div class="text-center text-muted">
+                                    <div class="text-center text-muted">
                                     <div class="spinner-border spinner-border-sm" role="status">
-                                        <span class="visually-hidden">Cargando roles...</span>
+                                        <span class="visually-hidden"><?php echo getMsg('views.usuarios.index.rolesLoadingAria'); ?></span>
                                     </div>
-                                    <p class="mt-2 mb-0">Cargando roles disponibles...</p>
+                                    <p class="mt-2 mb-0"><?php echo getMsg('views.usuarios.index.rolesLoadingText'); ?></p>
                                 </div>
                             </div>
-                            <div class="form-text">Selecciona un único rol para el usuario</div>
+                            <div class="form-text"><?php echo getMsg('views.usuarios.index.form.formTextRolUsuario'); ?></div>
                         </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary btn-sm px-4 me-2" data-bs-dismiss="modal">
-                            <i class="bi bi-x-circle me-1"></i>Cancelar
+                            <i class="bi bi-x-circle me-1"></i><?php echo getMsg('views.usuarios.index.modalUsuario.btnCancelar'); ?>
                         </button>
                         <button type="submit" class="btn btn-primary btn-sm px-4">
-                            <i class="bi bi-save me-1"></i>Guardar Usuario
+                            <i class="bi bi-save me-1"></i><?php echo getMsg('views.usuarios.index.modalUsuario.btnGuardar'); ?>
                         </button>
                     </div>
                 </form>
@@ -186,27 +186,16 @@ $systemConfig = getSystemConfig();
             <div class="modal-content">
                 <div class="modal-header bg-info text-white">
                     <h5 class="modal-title" id="infoModalUsersLabel">
-                        <i class="bi bi-info-circle me-2"></i>¿Qué puedes hacer aquí?
+                        <i class="bi bi-info-circle me-2"></i><?php echo getMsg('views.usuarios.index.info.title'); ?>
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
-                        <div class="col-12">
-                            <h6 class="text-info mb-3"><i class="bi bi-person-plus me-2"></i>Funcionalidades disponibles:</h6>
-                            <ul class="list-unstyled">
-                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Crear y gestionar cuentas de usuario del sistema</li>
-                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Asignar roles a cada usuario y sus menús de acceso</li>
-                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Monitorear la actividad y último acceso de los usuarios</li>
-                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Activar o desactivar cuentas según sea necesario</li>
-                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Filtrar y buscar usuarios por diferentes criterios</li>
-                            </ul>
-                        </div>
-                    </div>
+                    <?php echo getMsg('views.usuarios.index.info.contentHtml'); ?>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle me-1"></i>Entendido
+                        <i class="bi bi-x-circle me-1"></i><?php echo getMsg('views.usuarios.index.info.btnEntendido'); ?>
                     </button>
                 </div>
             </div>
@@ -219,7 +208,7 @@ $systemConfig = getSystemConfig();
             <div class="modal-content border-0 shadow-lg">
                 <div class="modal-header bg-gradient bg-info text-white border-0">
                     <h5 class="modal-title fw-bold" id="modalVerUsuarioLabel">
-                        <i class="bi bi-person-circle me-2"></i>Detalles del Usuario
+                        <i class="bi bi-person-circle me-2"></i><?php echo getMsg('views.usuarios.index.detalleUsuario.title'); ?>
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -243,34 +232,34 @@ $systemConfig = getSystemConfig();
                             <div class="card border-0 bg-light h-100">
                                 <div class="card-body">
                                     <h6 class="card-title text-primary mb-3">
-                                        <i class="bi bi-info-circle me-2"></i>Información del Usuario
+                                        <i class="bi bi-info-circle me-2"></i><?php echo getMsg('views.usuarios.index.detalleUsuario.infoSectionTitle'); ?>
                                     </h6>
                                     <div class="row g-3">
                                         <div class="col-sm-6">
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="bi bi-hash text-muted me-2"></i>
-                                                <small class="text-muted fw-bold">ID de Usuario</small>
+                                                <small class="text-muted fw-bold"><?php echo getMsg('views.usuarios.index.detalleUsuario.idUsuarioLabel'); ?></small>
                                             </div>
                                             <p id="idUsuarioDetalle" class="mb-0 fw-semibold"></p>
                                         </div>
                                         <div class="col-sm-6">
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="bi bi-calendar-plus text-muted me-2"></i>
-                                                <small class="text-muted fw-bold">Fecha de Registro</small>
+                                                <small class="text-muted fw-bold"><?php echo getMsg('views.usuarios.index.detalleUsuario.fechaRegistroLabel'); ?></small>
                                             </div>
                                             <p id="fechaRegistroDetalle" class="mb-0 fw-semibold"></p>
                                         </div>
                                         <div class="col-sm-6">
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="bi bi-clock-history text-muted me-2"></i>
-                                                <small class="text-muted fw-bold">Último Acceso</small>
+                                                <small class="text-muted fw-bold"><?php echo getMsg('views.usuarios.index.detalleUsuario.ultimoAccesoLabel'); ?></small>
                                             </div>
                                             <p id="ultimoAccesoDetalle" class="mb-0 fw-semibold"></p>
                                         </div>
                                         <div class="col-sm-6">
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="bi bi-activity text-muted me-2"></i>
-                                                <small class="text-muted fw-bold">Estatus</small>
+                                                <small class="text-muted fw-bold"><?php echo getMsg('views.usuarios.index.detalleUsuario.estatusLabel'); ?></small>
                                             </div>
                                             <p id="estadoTextoDetalle" class="mb-0 fw-semibold"></p>
                                         </div>
@@ -284,7 +273,7 @@ $systemConfig = getSystemConfig();
                     <div class="card border-0 bg-light">
                         <div class="card-body">
                             <h6 class="card-title text-primary mb-3">
-                                <i class="bi bi-shield-check me-2"></i>Roles Asignados
+                                <i class="bi bi-shield-check me-2"></i><?php echo getMsg('views.usuarios.index.detalleUsuario.rolesAsignadosTitle'); ?>
                             </h6>
                             <div id="rolesDetalle" class="d-flex flex-wrap gap-2"></div>
                         </div>
@@ -296,10 +285,10 @@ $systemConfig = getSystemConfig();
                 </div>
                 <div class="modal-footer border-0 bg-light">
                     <button type="button" class="btn btn-secondary btn-sm px-4 me-2" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle me-1"></i>Cerrar
+                        <i class="bi bi-x-circle me-1"></i><?php echo getMsg('views.usuarios.index.detalleUsuario.btnCerrar'); ?>
                     </button>
                     <button type="button" class="btn btn-primary btn-sm px-4" onclick="editarUsuarioDesdeDetalle()">
-                        <i class="bi bi-pencil-square me-1"></i>Editar Usuario
+                        <i class="bi bi-pencil-square me-1"></i><?php echo getMsg('views.usuarios.index.detalleUsuario.btnEditarUsuario'); ?>
                     </button>
                 </div>
             </div>
@@ -330,9 +319,7 @@ $systemConfig = getSystemConfig();
 }
 </style>
 
-<script>
-    window.BASE_URL = '<?php echo BASE_URL; ?>';
-</script>
+<!-- BASE_URL provisto por el contenedor includes/menu.php -->
 
 <!-- Script específico de usuarios -->
 <script src="<?php echo BASE_URL; ?>assets/js/usuarios.js?v=<?php echo time(); ?>"></script>

@@ -1,6 +1,7 @@
 <?php
 // Carga de configuración con ruta estable basada en __DIR__
 require_once __DIR__ . '/../../config/config.php';
+require_once __DIR__ . '/../../config/messages.php';
 $systemConfig = getSystemConfig();
 
 // Verificar modo mantenimiento
@@ -49,20 +50,20 @@ if (isset($_SESSION['user_id'])) {
             if ($maintenanceActive || (isset($_GET['maintenance']) && $_GET['maintenance'] == '1')) {
                 $maintenanceMessage = trim($systemConfig['mensaje_mantenimiento'] ?? '');
                 if ($maintenanceMessage === '') {
-                    $maintenanceMessage = 'Sistema en mantenimiento. Solo administradores pueden acceder.';
+                    $maintenanceMessage = getMsg('auth.login.maintenanceDefault');
                 }
                 echo showMessage($maintenanceMessage, 'warning');
             }
 
             // Mostrar mensajes por errores en flujo no-AJAX
             if (isset($_GET['error']) && $_GET['error'] == '1') {
-                echo showMessage('Usuario o contraseña incorrectos.', 'error');
+                echo showMessage(getMsg('auth.login.userPassInvalid'), 'error');
             }
             if (isset($_GET['server_error']) && $_GET['server_error'] == '1') {
-                echo showMessage('Error interno del servidor. Inténtelo de nuevo más tarde.', 'error');
+                echo showMessage(getMsg('auth.login.serverError'), 'error');
             }
             if (isset($_GET['expired']) && $_GET['expired'] == '1') {
-                echo showMessage('Tu sesión ha expirado. Por favor, inicia sesión nuevamente.', 'warning');
+                echo showMessage(getMsg('auth.login.sessionExpired'), 'warning');
             }
         ?>
 
@@ -103,11 +104,11 @@ if (isset($_SESSION['user_id'])) {
     </div>
 
     <!-- Modal del Administrador -->
-    <div class="modal fade modal-admin" id="adminModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="adminModalLabel" aria-hidden="true">
+            <div class="modal fade" id="adminModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="adminModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="adminModalLabel">Contacto del Administrador</h5>
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-semibold text-primary" id="adminModalLabel">Contacto del Administrador</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -137,6 +138,8 @@ if (isset($_SESSION['user_id'])) {
 
     <!-- Bootstrap 5 JS Bundle with Popper -->
     <script src="<?php echo BASE_URL; ?>assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <!-- Mensajes centralizados -->
+    <script src="<?php echo BASE_URL; ?>assets/js/messages.js"></script>
     <!-- Modal Handler -->
     <script src="<?php echo BASE_URL; ?>assets/js/modal-handler.js"></script>
     
@@ -194,7 +197,7 @@ if (isset($_SESSION['user_id'])) {
                         window.location.href = data.data.redirect;
                     } else {
                         // Mostrar error en el formulario
-                        showError(data.message || 'Error al iniciar sesión');
+                        showError((data && data.message) ? data.message : MESSAGES.auth.login.error);
                         
                         // Restaurar botón
                         loginButton.disabled = false;
@@ -209,7 +212,7 @@ if (isset($_SESSION['user_id'])) {
                     loginSpinner.classList.add('d-none');
                     
                     // Mostrar error en el formulario
-                    showError('Error al procesar la solicitud. Inténtelo de nuevo.');
+                    showError(MESSAGES.auth.login.errorProcessing);
                     console.error('Error:', error);
                 });
             });

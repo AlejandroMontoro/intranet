@@ -36,7 +36,7 @@ class AuthController extends BaseController
                 'descripcion' => 'Método no permitido para login'
             ]);
             if ($this->isAjaxRequest()) {
-                $this->sendErrorResponse('Método no permitido', 405);
+                $this->sendErrorResponse('Método no permitido', 405, 'METHOD_NOT_ALLOWED');
             } else {
                 header("Location: " . BASE_URL . "views/auth/login.php?error=1");
                 exit();
@@ -55,7 +55,7 @@ class AuthController extends BaseController
                 'descripcion' => 'Credenciales incompletas'
             ]);
             if ($this->isAjaxRequest()) {
-                $this->sendErrorResponse('Usuario y contraseña son requeridos');
+                $this->sendErrorResponse('Usuario y contraseña son requeridos', 400, 'MISSING_CREDENTIALS');
             } else {
                 header("Location: " . BASE_URL . "views/auth/login.php?error=1");
                 exit();
@@ -71,7 +71,7 @@ class AuthController extends BaseController
                 'descripcion' => 'Credenciales inválidas (longitud)'
             ]);
             if ($this->isAjaxRequest()) {
-                $this->sendErrorResponse('Credenciales inválidas');
+                $this->sendErrorResponse('Credenciales inválidas', 400, 'INVALID_CREDENTIALS_FORMAT');
             } else {
                 header("Location: " . BASE_URL . "views/auth/login.php?error=1");
                 exit();
@@ -106,7 +106,7 @@ class AuthController extends BaseController
                                 'descripcion' => 'Acceso denegado por modo mantenimiento'
                             ]);
                             if ($this->isAjaxRequest()) {
-                                $this->sendErrorResponse('Sistema en mantenimiento. Solo administradores pueden acceder.');
+                                $this->sendErrorResponse('Sistema en mantenimiento. Solo administradores pueden acceder.', 403, 'MAINTENANCE_MODE');
                             } else {
                                 header("Location: " . BASE_URL . "views/mantenimiento/index.php");
                                 exit();
@@ -121,7 +121,7 @@ class AuthController extends BaseController
                             'descripcion' => 'Acceso denegado: rol no disponible durante mantenimiento'
                         ]);
                         if ($this->isAjaxRequest()) {
-                            $this->sendErrorResponse('Sistema en mantenimiento. Solo administradores pueden acceder.');
+                            $this->sendErrorResponse('Sistema en mantenimiento. Solo administradores pueden acceder.', 403, 'MAINTENANCE_MODE');
                         } else {
                             header("Location: " . BASE_URL . "views/mantenimiento/index.php");
                             exit();
@@ -138,7 +138,7 @@ class AuthController extends BaseController
                     'descripcion' => 'Usuario o contraseña incorrectos'
                 ]);
                 if ($this->isAjaxRequest()) {
-                    $this->sendErrorResponse('Usuario o contraseña incorrectos');
+                    $this->sendErrorResponse('Usuario o contraseña incorrectos', 401, 'INVALID_CREDENTIALS');
                 } else {
                     header("Location: " . BASE_URL . "views/auth/login.php?error=1");
                     exit();
@@ -153,7 +153,7 @@ class AuthController extends BaseController
                 'descripcion' => 'Error interno del servidor en login'
             ]);
             if ($this->isAjaxRequest()) {
-                $this->sendErrorResponse('Error interno del servidor', 500);
+                $this->sendErrorResponse('Error interno del servidor', 500, 'SERVER_ERROR');
             } else {
                 header("Location: " . BASE_URL . "views/auth/login.php?server_error=1");
                 exit();

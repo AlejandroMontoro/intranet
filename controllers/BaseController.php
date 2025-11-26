@@ -25,31 +25,32 @@ abstract class BaseController {
      * @param string $message Mensaje de éxito opcional
      */
     protected function sendSuccessResponse($data = null, $message = null) {
-        $response = ['success' => true];
+        $response = [
+            'success' => true,
+            'message' => $message !== null ? $message : null,
+            'data' => $data !== null ? $data : null
+        ];
         
-        if ($message !== null) {
-            $response['message'] = $message;
-        }
-        
-        if ($data !== null) {
-            $response['data'] = $data;
-        }
-        
-        header('Content-Type: application/json');
+        header('Content-Type: application/json; charset=utf-8');
         echo json_encode($response);
     }
     
     /**
-     * Envía una respuesta de error en formato JSON
+     * Envía una respuesta de error en formato JSON estandarizada
      * @param string $message Mensaje de error
      * @param int $httpCode Código de estado HTTP (por defecto 400)
+     * @param string|null $code Código interno de error (opcional)
+     * @param mixed|null $errors Detalle(s) de error para validaciones (opcional)
      */
-    protected function sendErrorResponse($message, $httpCode = 400) {
+    protected function sendErrorResponse($message, $httpCode = 400, $code = null, $errors = null) {
         http_response_code($httpCode);
-        header('Content-Type: application/json');
+        header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
             'success' => false,
-            'message' => $message
+            'message' => $message,
+            'data' => null,
+            'code' => $code !== null ? $code : null,
+            'errors' => $errors !== null ? $errors : null
         ]);
     }
     
@@ -76,7 +77,7 @@ abstract class BaseController {
      */
     protected function requireAuthentication() {
         if (!$this->isAuthenticated()) {
-            $this->sendErrorResponse('No autorizado', 401);
+            $this->sendErrorResponse('No autorizado', 401, 'NOT_AUTHORIZED');
             return false;
         }
         return true;
@@ -116,7 +117,7 @@ abstract class BaseController {
         }
         
         if (!in_array($_SERVER['REQUEST_METHOD'], $allowedMethods)) {
-            $this->sendErrorResponse('Método no permitido', 405);
+            $this->sendErrorResponse('Método no permitido', 405, 'METHOD_NOT_ALLOWED');
             return false;
         }
         return true;

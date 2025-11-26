@@ -20,7 +20,7 @@ $systemConfig = getSystemConfig();
 $userData = $_SESSION['user_data'] ?? null;
 
 if (!$userData) {
-    echo '<div class="alert alert-danger">Error: No se pudo cargar la información del usuario.</div>';
+    echo '<div class="alert alert-danger">' . getMsg('views.usuarios.perfil.errorUserData') . '</div>';
     exit();
 }
 ?>
@@ -31,23 +31,23 @@ if (!$userData) {
         <div class="col-12">
             <div class="page-header">
                 <div class="page-header-left">
-                    <h2 class="mb-0 me-2"><i class="bi bi-person-circle"></i> Mi Perfil</h2>
-                    <button type="button" class="btn btn-link p-0 text-info" data-bs-toggle="modal" data-bs-target="#infoModalPerfil" title="¿Qué puedes hacer aquí?">
+                    <h2 class="mb-0 me-2"><i class="bi bi-person-circle"></i> <?php echo getMsg('views.usuarios.perfil.pageTitle'); ?></h2>
+                    <button type="button" class="btn btn-link p-0 text-info" data-bs-toggle="modal" data-bs-target="#infoModalPerfil" title="<?php echo getMsg('configuracion.menus.info.title'); ?>">
                         <i class="bi bi-info-circle fs-5"></i>
                     </button>
                 </div>
             </div>
             
-            <p class="text-muted mb-4">Gestiona tu información personal, cambia tu contraseña y personaliza tu experiencia en el sistema.</p>
+            <p class="text-muted mb-4"><?php echo getMsg('views.usuarios.perfil.subheader'); ?></p>
 
             <div class="row">
                 <!-- Información Personal -->
                 <div class="col-lg-8">
                     <div class="card mb-3">
                         <div class="card-header d-flex justify-content-between align-items-center py-2">
-                            <h6 class="mb-0"><i class="bi bi-person-badge me-2"></i>Información Personal</h6>
+                            <h6 class="mb-0"><i class="bi bi-person-badge me-2"></i><?php echo getMsg('views.usuarios.perfil.personalInfo.title'); ?></h6>
                             <button type="button" class="btn btn-outline-primary btn-sm" id="btnEditarPerfil">
-                                <i class="bi bi-pencil me-1"></i>Editar
+                                <i class="bi bi-pencil me-1"></i><?php echo getMsg('views.usuarios.perfil.personalInfo.btnEditar'); ?>
                             </button>
                         </div>
                         <div class="card-body py-3">
@@ -55,14 +55,14 @@ if (!$userData) {
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="mb-2">
-                                            <label class="form-label small">Nombres</label>
-                                            <p class="form-control-plaintext fw-semibold small mb-0"><?php echo htmlspecialchars($userData['nombres'] ?? 'No disponible'); ?></p>
+                                            <label class="form-label small"><?php echo getMsg('views.usuarios.perfil.personalInfo.nombresLabel'); ?></label>
+                                            <p class="form-control-plaintext fw-semibold small mb-0"><?php echo htmlspecialchars($userData['nombres'] ?? getMsg('common.noDisponible')); ?></p>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="mb-2">
-                                            <label class="form-label small">Apellidos</label>
-                                            <p class="form-control-plaintext fw-semibold small mb-0"><?php echo htmlspecialchars($userData['apellidos'] ?? 'No disponible'); ?></p>
+                                            <label class="form-label small"><?php echo getMsg('views.usuarios.perfil.personalInfo.apellidosLabel'); ?></label>
+                                            <p class="form-control-plaintext fw-semibold small mb-0"><?php echo htmlspecialchars($userData['apellidos'] ?? getMsg('common.noDisponible')); ?></p>
                                         </div>
                                     </div>
                                 </div>
@@ -70,10 +70,10 @@ if (!$userData) {
                                     <div class="col-md-6">
                                         <div class="mb-2">
                                             <label for="email" class="form-label small">
-                                                Correo Electrónico 
+                                                <?php echo getMsg('views.usuarios.perfil.personalInfo.correoLabel'); ?> 
                                                 <span class="text-primary">
-                                                    <i class="bi bi-pencil-square icon-12"></i>
-                                                    <small>Editable</small>
+                                                    <i class="bi bi-pencil-square fs-6"></i>
+                                                    <small><?php echo getMsg('views.usuarios.perfil.personalInfo.correoEditableHint'); ?></small>
                                                 </span>
                                             </label>
                                             <input type="email" class="form-control form-control-sm" id="email" name="email" 
@@ -82,9 +82,9 @@ if (!$userData) {
                                     </div>
                                     <div class="col-md-6">
                                         <div class="mb-2">
-                                            <label class="form-label small">Rol</label>
+                                            <label class="form-label small"><?php echo getMsg('views.usuarios.perfil.personalInfo.rolLabel'); ?></label>
                                             <p class="form-control-plaintext fw-semibold small mb-0">
-                                                <span class="badge bg-primary"><?php echo htmlspecialchars($userData['nombre_rol'] ?? 'No asignado'); ?></span>
+                                                <span class="badge bg-primary"><?php echo htmlspecialchars($userData['nombre_rol'] ?? getMsg('views.usuarios.perfil.personalInfo.rolNoAsignado')); ?></span>
                                             </p>
                                         </div>
                                     </div>
@@ -93,20 +93,20 @@ if (!$userData) {
                                     <div class="col-md-6">
                                         <div class="mb-2">
                                             <label class="form-label small">
-                                                <i class="bi bi-calendar-plus me-1"></i>Fecha de Registro
+                                                <i class="bi bi-calendar-plus me-1"></i><?php echo getMsg('views.usuarios.perfil.personalInfo.fechaRegistroLabel'); ?>
                                             </label>
                                             <p class="form-control-plaintext fw-semibold text-muted small mb-0">
-                                                <?php echo isset($userData['fecha_creacion']) ? date('d/m/Y H:i', strtotime($userData['fecha_creacion'])) : 'No disponible'; ?>
+                                                <?php echo isset($userData['fecha_creacion']) ? date('d/m/Y H:i', strtotime($userData['fecha_creacion'])) : getMsg('common.noDisponible'); ?>
                                             </p>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="mb-2">
                                             <label class="form-label small">
-                                                <i class="bi bi-clock-history me-1"></i>Último Acceso
+                                                <i class="bi bi-clock-history me-1"></i><?php echo getMsg('views.usuarios.perfil.personalInfo.ultimoAccesoLabel'); ?>
                                             </label>
                                             <p class="form-control-plaintext fw-semibold text-muted small mb-0">
-                                                <?php echo isset($userData['ultimo_login']) ? date('d/m/Y H:i', strtotime($userData['ultimo_login'])) : 'No disponible'; ?>
+                                                <?php echo isset($userData['ultimo_login']) ? date('d/m/Y H:i', strtotime($userData['ultimo_login'])) : getMsg('common.noDisponible'); ?>
                                             </p>
                                         </div>
                                     </div>
@@ -114,14 +114,14 @@ if (!$userData) {
                                 <div class="d-none" id="botonesEdicion">
                                     <div class="alert alert-info py-1 mb-2">
                                         <i class="bi bi-info-circle me-1"></i>
-                                        <small><strong>Editando correo:</strong> Solo puedes modificar tu dirección de correo electrónico.</small>
+                                        <?php echo getMsg('views.usuarios.perfil.personalInfo.editAlertHtml'); ?>
                                     </div>
                                     <div class="d-flex gap-2">
                                         <button type="button" class="btn btn-success btn-sm" id="btnGuardarPerfil">
-                                            <i class="bi bi-check-lg me-1"></i>Guardar
+                                            <i class="bi bi-check-lg me-1"></i><?php echo getMsg('views.usuarios.perfil.personalInfo.btnGuardar'); ?>
                                         </button>
                                         <button type="button" class="btn btn-secondary btn-sm" id="btnCancelarEdicion">
-                                            <i class="bi bi-x-lg me-1"></i>Cancelar
+                                            <i class="bi bi-x-lg me-1"></i><?php echo getMsg('views.usuarios.perfil.personalInfo.btnCancelar'); ?>
                                         </button>
                                     </div>
                                 </div>
@@ -152,16 +152,16 @@ if (!$userData) {
                                 ?>
                             </div>
                             <h6 class="card-title mb-1"><?php echo htmlspecialchars(($userData['nombres'] ?? '') . ' ' . ($userData['apellidos'] ?? '')); ?></h6>
-                            <p class="text-muted small mb-2"><?php echo htmlspecialchars($userData['nombre_rol'] ?? 'Usuario'); ?></p>
+                            <p class="text-muted small mb-2"><?php echo htmlspecialchars($userData['nombre_rol'] ?? getMsg('common.usuarioDefaultRole')); ?></p>
                             <div class="row text-center">
                                 <div class="col-6">
                                     <div class="border-end">
-                                        <small class="mb-0 fw-semibold">Estatus</small>
-                                        <br><span class="badge bg-success">Activo</span>
+                                        <small class="mb-0 fw-semibold"><?php echo getMsg('views.usuarios.perfil.sidebar.estatusLabel'); ?></small>
+                                        <br><span class="badge bg-success"><?php echo getMsg('views.usuarios.perfil.sidebar.activoText'); ?></span>
                                     </div>
                                 </div>
                                 <div class="col-6">
-                                    <small class="mb-0 fw-semibold">ID Usuario</small>
+                                    <small class="mb-0 fw-semibold"><?php echo getMsg('views.usuarios.perfil.sidebar.idUsuarioLabel'); ?></small>
                                     <br><small class="text-muted"><?php echo htmlspecialchars($userData['id_usuario'] ?? 'N/A'); ?></small>
                                 </div>
                             </div>
@@ -179,14 +179,14 @@ if (!$userData) {
                     <!-- Cambio de Contraseña -->
                     <div class="card mb-3 flex-fill" id="cardSeguridad">
                         <div class="card-header py-2">
-                            <h6 class="mb-0"><i class="bi bi-shield-lock me-2"></i>Seguridad</h6>
+                            <h6 class="mb-0"><i class="bi bi-shield-lock me-2"></i><?php echo getMsg('views.usuarios.perfil.seguridad.title'); ?></h6>
                         </div>
                         <div class="card-body py-3">
                             <form id="formPassword">
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="mb-2">
-                                            <label for="passwordActual" class="form-label small">Contraseña Actual</label>
+                                            <label for="passwordActual" class="form-label small"><?php echo getMsg('views.usuarios.perfil.seguridad.passwordActualLabel'); ?></label>
                                             <div class="input-group input-group-sm">
                                                 <input type="password" class="form-control" id="passwordActual" name="passwordActual" required>
                                                 <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('passwordActual')">
@@ -199,7 +199,7 @@ if (!$userData) {
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="mb-2">
-                                            <label for="passwordNueva" class="form-label small">Nueva Contraseña</label>
+                                            <label for="passwordNueva" class="form-label small"><?php echo getMsg('views.usuarios.perfil.seguridad.passwordNuevaLabel'); ?></label>
                                             <div class="input-group input-group-sm">
                                                 <input type="password" class="form-control" id="passwordNueva" name="passwordNueva" required>
                                                 <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('passwordNueva')">
@@ -210,7 +210,7 @@ if (!$userData) {
                                     </div>
                                     <div class="col-md-6">
                                         <div class="mb-2">
-                                            <label for="passwordConfirmar" class="form-label small">Confirmar Nueva Contraseña</label>
+                                            <label for="passwordConfirmar" class="form-label small"><?php echo getMsg('views.usuarios.perfil.seguridad.passwordConfirmarLabel'); ?></label>
                                             <div class="input-group input-group-sm">
                                                 <input type="password" class="form-control" id="passwordConfirmar" name="passwordConfirmar" required>
                                                 <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('passwordConfirmar')">
@@ -221,7 +221,7 @@ if (!$userData) {
                                     </div>
                                 </div>
                                 <button type="button" class="btn btn-warning btn-sm" id="btnCambiarPassword">
-                                    <i class="bi bi-key me-1"></i>Cambiar Contraseña
+                                    <i class="bi bi-key me-1"></i><?php echo getMsg('views.usuarios.perfil.seguridad.btnCambiarPassword'); ?>
                                 </button>
                             </form>
                         </div>
@@ -232,11 +232,11 @@ if (!$userData) {
                     <!-- Actividad Reciente -->
                     <div class="card mb-3 flex-fill" id="cardActividadReciente">
                         <div class="card-header py-2">
-                            <small class="mb-0 fw-semibold"><i class="bi bi-clock-history me-1"></i>Actividad Reciente</small>
+                            <small class="mb-0 fw-semibold"><i class="bi bi-clock-history me-1"></i><?php echo getMsg('views.usuarios.perfil.actividad.title'); ?></small>
                         </div>
                         <div class="card-body py-2 d-flex flex-column">
                             <div class="timeline flex-grow-1" id="actividadRecienteTimeline">
-                                <div class="text-muted small">Cargando actividad...</div>
+                                <div class="text-muted small"><?php echo getMsg('views.usuarios.perfil.actividad.loading'); ?></div>
                             </div>
                         </div>
                     </div>
@@ -251,24 +251,14 @@ if (!$userData) {
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-info-circle me-2"></i>Información - Mi Perfil</h5>
+                <h5 class="modal-title"><i class="bi bi-info-circle me-2"></i><?php echo getMsg('views.usuarios.perfil.info.title'); ?></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <h6><i class="bi bi-person-badge me-2"></i>¿Qué puedes hacer en tu perfil?</h6>
-                <ul class="list-unstyled">
-                    <li><i class="bi bi-check-circle text-success me-2"></i><strong>Editar correo electrónico:</strong> Actualiza tu dirección de correo electrónico</li>
-                    <li><i class="bi bi-check-circle text-success me-2"></i><strong>Cambiar contraseña:</strong> Modifica tu contraseña por seguridad</li>
-                    <li><i class="bi bi-check-circle text-success me-2"></i><strong>Ver información personal:</strong> Consulta tus datos de perfil y actividad</li>
-                </ul>
-                
-                <div class="alert alert-info">
-                    <i class="bi bi-shield-check me-2"></i>
-                    <strong>Seguridad:</strong> Mantén tu información actualizada y cambia tu contraseña regularmente para mayor seguridad.
-                </div>
+                <?php echo getMsg('views.usuarios.perfil.info.contentHtml'); ?>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?php echo getMsg('common.cerrar'); ?></button>
             </div>
         </div>
     </div>
@@ -364,14 +354,14 @@ if (!$userData) {
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-success text-white">
-                <h5 class="modal-title"><i class="bi bi-check-circle me-2"></i>Éxito</h5>
+                <h5 class="modal-title"><i class="bi bi-check-circle me-2"></i><?php echo getMsg('common.exitoTitle'); ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p id="mensajeExitoPerfil" class="mb-0"></p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-success" data-bs-dismiss="modal">Aceptar</button>
+                <button type="button" class="btn btn-success" data-bs-dismiss="modal"><?php echo getMsg('common.aceptar'); ?></button>
             </div>
         </div>
     </div>
@@ -382,14 +372,14 @@ if (!$userData) {
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Error</h5>
+                <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i><?php echo getMsg('common.errorTitle'); ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p id="mensajeErrorPerfil" class="mb-0"></p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Aceptar</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><?php echo getMsg('common.aceptar'); ?></button>
             </div>
         </div>
     </div>
@@ -400,14 +390,14 @@ if (!$userData) {
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-warning text-dark">
-                <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Advertencia</h5>
+                <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i><?php echo getMsg('common.advertenciaTitle'); ?></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p id="mensajeWarningPerfil" class="mb-0"></p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-warning" data-bs-dismiss="modal">Aceptar</button>
+                <button type="button" class="btn btn-warning" data-bs-dismiss="modal"><?php echo getMsg('common.aceptar'); ?></button>
             </div>
         </div>
     </div>
@@ -418,24 +408,23 @@ if (!$userData) {
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-info text-white">
-                <h5 class="modal-title"><i class="bi bi-info-circle me-2"></i>Información</h5>
+                <h5 class="modal-title"><i class="bi bi-info-circle me-2"></i><?php echo getMsg('common.informacionTitle'); ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p id="mensajeInfoPerfil" class="mb-0"></p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-info" data-bs-dismiss="modal">Aceptar</button>
+                <button type="button" class="btn btn-info" data-bs-dismiss="modal"><?php echo getMsg('common.aceptar'); ?></button>
             </div>
         </div>
     </div>
 </div>
 
-<script>
-    window.BASE_URL = '<?php echo BASE_URL; ?>';
-</script>
+<!-- BASE_URL provisto por el contenedor includes/menu.php -->
 
 <!-- Utilidades y helpers (incluye standardFetch, ModalHandler, etc.) -->
+<script src="<?php echo BASE_URL; ?>assets/js/http-utils.js"></script>
 <script src="<?php echo BASE_URL; ?>assets/js/modal-handler.js"></script>
 
 <!-- Script específico de perfil -->

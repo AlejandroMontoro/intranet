@@ -33,7 +33,7 @@ class PerfilController extends BaseController {
                 'tipo_recurso' => 'perfil',
                 'descripcion' => 'No autorizado'
             ]);
-            $this->sendErrorResponse('No autorizado', 401);
+            $this->sendErrorResponse('No autorizado', 401, 'NOT_AUTHORIZED');
             return;
         }
         
@@ -44,13 +44,14 @@ class PerfilController extends BaseController {
                 'id_recurso' => (int)$_SESSION['usuario_id'],
                 'descripcion' => 'Método no permitido'
             ]);
-            $this->sendErrorResponse('Método no permitido', 405);
+            $this->sendErrorResponse('Método no permitido', 405, 'METHOD_NOT_ALLOWED');
             return;
         }
         
-        $action = $_POST['action'] ?? '';
+        // Parámetro canónico: 'accion' (solo)
+        $accion = $_POST['accion'] ?? $_GET['accion'] ?? '';
         
-        switch ($action) {
+        switch ($accion) {
             case 'actualizar_perfil':
                 $this->actualizarPerfil();
                 break;
@@ -73,8 +74,7 @@ class PerfilController extends BaseController {
                     'id_recurso' => (int)$_SESSION['usuario_id'],
                     'descripcion' => 'Acción no válida'
                 ]);
-                http_response_code(400);
-                echo json_encode(['success' => false, 'message' => 'Acción no válida']);
+                $this->sendErrorResponse('Acción no válida', 400, 'INVALID_ACTION');
         }
     }
     
@@ -97,10 +97,7 @@ class PerfilController extends BaseController {
                     'id_recurso' => (int)$usuarioId,
                     'descripcion' => implode(', ', $errores)
                 ]);
-                echo json_encode([
-                    'success' => false, 
-                    'message' => implode(', ', $errores)
-                ]);
+                $this->sendErrorResponse(implode(', ', $errores), 400, 'VALIDATION_ERROR', $errores);
                 return;
             }
             
@@ -131,10 +128,7 @@ class PerfilController extends BaseController {
                     'descripcion' => 'Perfil actualizado correctamente'
                 ]);
                 
-                echo json_encode([
-                    'success' => true, 
-                    'message' => 'Perfil actualizado correctamente'
-                ]);
+                $this->sendSuccessResponse(null, 'Perfil actualizado correctamente');
             } else {
                 // Auditoría de error al actualizar
                 $this->bitacora->registrarEvento('PERFIL_ACTUALIZAR', 'error', [
@@ -142,10 +136,7 @@ class PerfilController extends BaseController {
                     'id_recurso' => (int)$usuarioId,
                     'descripcion' => 'Error al actualizar el perfil'
                 ]);
-                echo json_encode([
-                    'success' => false, 
-                    'message' => 'Error al actualizar el perfil'
-                ]);
+                $this->sendErrorResponse('Error al actualizar el perfil', 500, 'SERVER_ERROR');
             }
             
         } catch (Exception $e) {
@@ -156,10 +147,7 @@ class PerfilController extends BaseController {
                 'id_recurso' => (int)($_SESSION['usuario_id'] ?? 0),
                 'descripcion' => 'Excepción al actualizar perfil'
             ]);
-            echo json_encode([
-                'success' => false, 
-                'message' => 'Error interno del servidor'
-            ]);
+            $this->sendErrorResponse('Error interno del servidor', 500, 'SERVER_ERROR');
         }
     }
     
@@ -179,10 +167,7 @@ class PerfilController extends BaseController {
                     'id_recurso' => (int)$usuarioId,
                     'descripcion' => 'Contraseña actual incorrecta'
                 ]);
-                echo json_encode([
-                    'success' => false, 
-                    'message' => 'La contraseña actual es incorrecta'
-                ]);
+                $this->sendErrorResponse('La contraseña actual es incorrecta', 400, 'INVALID_CURRENT_PASSWORD');
                 return;
             }
             
@@ -194,10 +179,7 @@ class PerfilController extends BaseController {
                     'id_recurso' => (int)$usuarioId,
                     'descripcion' => implode(', ', $errores)
                 ]);
-                echo json_encode([
-                    'success' => false, 
-                    'message' => implode(', ', $errores)
-                ]);
+                $this->sendErrorResponse(implode(', ', $errores), 400, 'VALIDATION_ERROR', $errores);
                 return;
             }
             
@@ -213,20 +195,14 @@ class PerfilController extends BaseController {
                     'descripcion' => 'Contraseña cambiada correctamente'
                 ]);
                 
-                echo json_encode([
-                    'success' => true, 
-                    'message' => 'Contraseña cambiada correctamente'
-                ]);
+                $this->sendSuccessResponse(null, 'Contraseña cambiada correctamente');
             } else {
                 $this->bitacora->registrarEvento('PERFIL_PASSWORD', 'error', [
                     'tipo_recurso' => 'perfil',
                     'id_recurso' => (int)$usuarioId,
                     'descripcion' => 'Error al cambiar la contraseña'
                 ]);
-                echo json_encode([
-                    'success' => false, 
-                    'message' => 'Error al cambiar la contraseña'
-                ]);
+                $this->sendErrorResponse('Error al cambiar la contraseña', 500, 'SERVER_ERROR');
             }
             
         } catch (Exception $e) {
@@ -236,10 +212,7 @@ class PerfilController extends BaseController {
                 'id_recurso' => (int)($_SESSION['usuario_id'] ?? 0),
                 'descripcion' => 'Excepción al cambiar contraseña'
             ]);
-            echo json_encode([
-                'success' => false, 
-                'message' => 'Error interno del servidor'
-            ]);
+            $this->sendErrorResponse('Error interno del servidor', 500, 'SERVER_ERROR');
         }
     }
     
@@ -259,10 +232,7 @@ class PerfilController extends BaseController {
                     'id_recurso' => (int)$usuarioId,
                     'descripcion' => 'Error al obtener los datos del usuario'
                 ]);
-                echo json_encode([
-                    'success' => false, 
-                    'message' => 'Error al obtener los datos del usuario'
-                ]);
+                $this->sendErrorResponse('Error al obtener los datos del usuario', 500, 'SERVER_ERROR');
                 return;
             }
             
@@ -297,7 +267,7 @@ class PerfilController extends BaseController {
             ]);
             
             // Configurar headers para descarga
-            header('Content-Type: application/json');
+            header('Content-Type: application/json; charset=utf-8');
             header('Content-Disposition: attachment; filename="mis_datos_perfil.json"');
             header('Cache-Control: no-cache, must-revalidate');
             header('Expires: Sat, 26 Jul 1997 05:00:00 GMT');
@@ -311,10 +281,7 @@ class PerfilController extends BaseController {
                 'id_recurso' => (int)($_SESSION['usuario_id'] ?? 0),
                 'descripcion' => 'Excepción al descargar datos'
             ]);
-            echo json_encode([
-                'success' => false, 
-                'message' => 'Error interno del servidor'
-            ]);
+            $this->sendErrorResponse('Error interno del servidor', 500, 'SERVER_ERROR');
         }
     }
     
@@ -390,7 +357,7 @@ class PerfilController extends BaseController {
         try {
             $usuarioId = $_SESSION['usuario_id'] ?? null;
             if (!$usuarioId) {
-                $this->sendErrorResponse('No autorizado', 401);
+                $this->sendErrorResponse('No autorizado', 401, 'NOT_AUTHORIZED');
                 return;
             }
 
@@ -417,7 +384,7 @@ class PerfilController extends BaseController {
             $this->sendSuccessResponse($mapped);
         } catch (Exception $e) {
             error_log("Error al obtener actividad reciente usuario: " . $e->getMessage());
-            $this->sendErrorResponse('Error al obtener actividad reciente', 500);
+            $this->sendErrorResponse('Error al obtener actividad reciente', 500, 'SERVER_ERROR');
         }
     }
     

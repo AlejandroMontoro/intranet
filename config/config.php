@@ -115,11 +115,20 @@ define('INCLUDES_PATH', ROOT_PATH . '/includes');
 define('ASSETS_PATH', ROOT_PATH . '/assets');
 define('CONFIG_PATH', ROOT_PATH . '/config');
 
+// Incluir mapa de mensajes del lado servidor para disponer de getMsg()
+require_once __DIR__ . '/messages.php';
+
 // URL base (para enlaces en el navegador)
+// Detecta si el servidor de desarrollo está sirviendo directamente el directorio 'ses-nomina' como docroot,
+// en cuyo caso la ruta base debe ser '/'. En otros despliegues, respeta BASE_URL_PATH (por defecto '/ses-nomina').
  $base_url_path = env('BASE_URL_PATH', '/ses-nomina');
-$http_host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
-$base_url = 'http://' . $http_host . $base_url_path . '/';
-define('BASE_URL', $base_url);
+ $docroot = isset($_SERVER['DOCUMENT_ROOT']) ? rtrim($_SERVER['DOCUMENT_ROOT'], "\\/ ") : '';
+ if ($docroot !== '' && preg_match('/[\\\\\/]ses-nomina$/', $docroot)) {
+     $base_url_path = '/';
+ }
+ $http_host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
+ $base_url = 'http://' . $http_host . rtrim($base_url_path, '/') . '/';
+ define('BASE_URL', $base_url);
 
 // =====================
 // Configuración de la base de datos

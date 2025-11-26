@@ -7,6 +7,7 @@
 session_start();
 require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../config/messages.php';
 require_once __DIR__ . '/../models/RolMenuModel.php';
 require_once __DIR__ . '/../helpers/BitacoraServicio.php';
 
@@ -29,9 +30,8 @@ class RolMenuController extends BaseController
         // Configurar headers para AJAX
         header('Content-Type: application/json');
         
-        // Verificar autenticación
-        if (!isset($_SESSION['user_id'])) {
-            $this->sendErrorResponse('No autorizado', 401);
+        // Verificar autenticación usando el helper estándar
+        if (!$this->requireAuthentication()) {
             return;
         }
         
@@ -40,8 +40,10 @@ class RolMenuController extends BaseController
         $accion = $_GET['accion'] ?? $_POST['accion'] ?? '';
         if ($accion === '' && in_array($_SERVER['REQUEST_METHOD'], ['POST', 'PUT', 'DELETE'])) {
             $input = json_decode(file_get_contents('php://input'), true);
-            if (is_array($input) && isset($input['accion'])) {
-                $accion = $input['accion'];
+            if (is_array($input)) {
+                if (isset($input['accion'])) {
+                    $accion = $input['accion'];
+                }
             }
         }
         
@@ -60,10 +62,10 @@ class RolMenuController extends BaseController
                     $this->handleDelete($accion);
                     break;
                 default:
-                    $this->sendErrorResponse('Método no permitido', 405);
+                    $this->sendErrorResponse(getMsg('common.methodNotAllowed', 'Método no permitido'), 405, 'METHOD_NOT_ALLOWED');
             }
         } catch (Exception $e) {
-            $this->sendErrorResponse('Error interno del servidor', 500);
+            $this->sendErrorResponse(getMsg('common.serverError', 'Error interno del servidor'), 500, 'SERVER_ERROR');
             error_log("Error en RolMenuController: " . $e->getMessage());
         }
     }
@@ -71,9 +73,9 @@ class RolMenuController extends BaseController
     /**
      * Maneja peticiones GET
      */
-    private function handleGet($action)
+    private function handleGet($accion)
     {
-        switch ($action) {
+        switch ($accion) {
             case 'roles':
                 $this->getRoles();
                 break;
@@ -96,16 +98,16 @@ class RolMenuController extends BaseController
                 $this->getAssignmentData();
                 break;
             default:
-                $this->sendErrorResponse('Acción no válida');
+                $this->sendErrorResponse(getMsg('common.invalidAction', 'Acción no válida'), 400, 'INVALID_ACTION');
         }
     }
     
     /**
      * Maneja peticiones POST
      */
-    private function handlePost($action)
+    private function handlePost($accion)
     {
-        switch ($action) {
+        switch ($accion) {
             case 'list':
                 $this->getAssignmentsList();
                 break;
@@ -125,35 +127,35 @@ class RolMenuController extends BaseController
                 $this->updateRoleMenus();
                 break;
             default:
-                $this->sendErrorResponse('Acción no válida');
+                $this->sendErrorResponse(getMsg('common.invalidAction', 'Acción no válida'), 400, 'INVALID_ACTION');
         }
     }
     
     /**
      * Maneja peticiones PUT
      */
-    private function handlePut($action)
+    private function handlePut($accion)
     {
-        switch ($action) {
+        switch ($accion) {
             case 'update-assignment':
                 $this->updateAssignment();
                 break;
             default:
-                $this->sendErrorResponse('Acción no válida');
+                $this->sendErrorResponse(getMsg('common.invalidAction', 'Acción no válida'), 400, 'INVALID_ACTION');
         }
     }
     
     /**
      * Maneja peticiones DELETE
      */
-    private function handleDelete($action)
+    private function handleDelete($accion)
     {
-        switch ($action) {
+        switch ($accion) {
             case 'remove':
                 $this->removeMenuFromRole();
                 break;
             default:
-                $this->sendErrorResponse('Acción no válida');
+                $this->sendErrorResponse(getMsg('common.invalidAction', 'Acción no válida'), 400, 'INVALID_ACTION');
         }
     }
     
@@ -187,7 +189,7 @@ class RolMenuController extends BaseController
                 'tipo_recurso' => 'rol_menu',
                 'descripcion' => 'ID de rol requerido'
             ]);
-            $this->sendErrorResponse('ID de rol requerido');
+            $this->sendErrorResponse(getMsg('configuracion.menu_roles.errors.idRolRequerido', 'ID de rol requerido'), 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -212,7 +214,7 @@ class RolMenuController extends BaseController
                 'tipo_recurso' => 'rol_menu',
                 'descripcion' => 'ID de menú requerido'
             ]);
-            $this->sendErrorResponse('ID de menú requerido');
+            $this->sendErrorResponse(getMsg('configuracion.menu_roles.errors.idMenuRequerido', 'ID de menú requerido'), 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -272,7 +274,7 @@ class RolMenuController extends BaseController
                 'tipo_recurso' => 'rol_menu',
                 'descripcion' => 'ID de rol y menú requeridos'
             ]);
-            $this->sendErrorResponse('ID de rol y menú requeridos');
+            $this->sendErrorResponse('ID de rol y menú requeridos', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -285,7 +287,7 @@ class RolMenuController extends BaseController
                     'tipo_recurso' => 'rol_menu',
                     'descripcion' => 'Submenú sin padre asignado'
                 ]);
-                $this->sendErrorResponse('No se puede asignar un submenú sin que el menú padre esté asignado');
+                $this->sendErrorResponse('No se puede asignar un submenú sin que el menú padre esté asignado', 400, 'INVALID_REQUEST');
                 return;
             }
         }
@@ -313,7 +315,11 @@ class RolMenuController extends BaseController
                 'id_recurso' => (int)$menuId
             ]);
             
-            $this->sendErrorResponse($result['message'], $httpCode);
+            $this->sendErrorResponse(
+                $result['message'],
+                $httpCode,
+                $httpCode === 500 ? 'SERVER_ERROR' : ($result['code'] ?? 'INVALID_REQUEST')
+            );
         }
     }
     
@@ -332,7 +338,7 @@ class RolMenuController extends BaseController
                 'tipo_recurso' => 'rol_menu',
                 'descripcion' => 'ID de rol requerido'
             ]);
-            $this->sendErrorResponse('ID de rol requerido');
+            $this->sendErrorResponse('ID de rol requerido', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -352,7 +358,7 @@ class RolMenuController extends BaseController
                 'id_recurso' => (int)$rolId,
                 'descripcion' => 'Error al actualizar menús'
             ]);
-            $this->sendErrorResponse('Error al actualizar menús');
+            $this->sendErrorResponse('Error al actualizar menús', 500, 'SERVER_ERROR');
         }
     }
     
@@ -365,20 +371,20 @@ class RolMenuController extends BaseController
         
         $rolId = $input['rol_id'] ?? null;
         $menuId = $input['menu_id'] ?? null;
-        $action = $input['assignment_action'] ?? null; // 'add' o 'remove'
+        $assignmentAction = $input['assignment_action'] ?? null; // 'add' o 'remove'
         
-        if (!$rolId || !$menuId || !$action) {
+        if (!$rolId || !$menuId || !$assignmentAction) {
             $this->bitacora->registrarEvento('ROL_MENU_ACTUALIZAR', 'denegado', [
                 'tipo_recurso' => 'rol_menu',
                 'descripcion' => 'Datos incompletos'
             ]);
-            $this->sendErrorResponse('Datos incompletos');
+            $this->sendErrorResponse('Datos incompletos', 400, 'INVALID_REQUEST');
             return;
         }
         
         $usuarioRegistra = $_SESSION['user_id'];
         
-        if ($action === 'add') {
+        if ($assignmentAction === 'add') {
             $result = $this->rolMenuModel->assignMenuToRole($rolId, $menuId, $usuarioRegistra);
             // El modelo ahora devuelve un array con información específica
             if ($result['success']) {
@@ -396,9 +402,13 @@ class RolMenuController extends BaseController
                     'id_recurso' => (int)$menuId,
                     'descripcion' => $result['message']
                 ]);
-                $this->sendErrorResponse($result['message'], $httpCode);
+                $this->sendErrorResponse(
+                    $result['message'],
+                    $httpCode,
+                    $httpCode === 500 ? 'SERVER_ERROR' : ($result['code'] ?? 'INVALID_REQUEST')
+                );
             }
-        } else if ($action === 'remove') {
+        } else if ($assignmentAction === 'remove') {
             $result = $this->rolMenuModel->removeMenuFromRole($rolId, $menuId);
             if ($result) {
                 $this->bitacora->registrarEvento('ROL_MENU_REMOVER', 'exito', [
@@ -413,14 +423,14 @@ class RolMenuController extends BaseController
                     'id_recurso' => (int)$menuId,
                     'descripcion' => 'Error al remover menú'
                 ]);
-                $this->sendErrorResponse('Error al remover menú');
+                $this->sendErrorResponse('Error al remover menú', 500, 'SERVER_ERROR');
             }
         } else {
             $this->bitacora->registrarEvento('ROL_MENU_ACTUALIZAR', 'denegado', [
                 'tipo_recurso' => 'rol_menu',
                 'descripcion' => 'Acción no válida'
             ]);
-            $this->sendErrorResponse('Acción no válida');
+            $this->sendErrorResponse('Acción no válida', 400, 'INVALID_ACTION');
             return;
         }
     }
@@ -440,7 +450,7 @@ class RolMenuController extends BaseController
                 'tipo_recurso' => 'rol_menu',
                 'descripcion' => 'ID de rol y menú requeridos'
             ]);
-            $this->sendErrorResponse('ID de rol y menú requeridos');
+            $this->sendErrorResponse('ID de rol y menú requeridos', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -459,7 +469,7 @@ class RolMenuController extends BaseController
                 'id_recurso' => (int)$menuId,
                 'descripcion' => 'Error al remover menú'
             ]);
-            $this->sendErrorResponse('Error al remover menú');
+            $this->sendErrorResponse('Error al remover menú', 500, 'SERVER_ERROR');
         }
     }
 

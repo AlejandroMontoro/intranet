@@ -1,7 +1,7 @@
 /* UI Utilities for SES Nomina */
 
 /* Visibility */
-.hidden { display: none !important; }
+/* Usar utilidades de Bootstrap: `.d-none` en lugar de `.hidden` */
 
 /* Sizing helpers */
 .max-h-50 { max-height: 50px !important; }
@@ -10,20 +10,13 @@
 .max-h-300 { max-height: 300px !important; }
 .max-w-120 { max-width: 120px !important; }
 .max-w-200 { max-width: 200px !important; }
-.h-auto { height: auto !important; }
+/* Usar utilidad de Bootstrap `h-auto` incorporada */
 
 /* Overflow */
-.overflow-y-auto { overflow-y: auto !important; }
 
 /* Typography / size helpers */
-.font-12 { font-size: 12px !important; }
-.font-14 { font-size: 14px !important; }
-.icon-16 { font-size: 16px !important; }
-.icon-12 { font-size: 12px !important; }
 
 /* Spacing helpers */
-.px-12 { padding-left: 12px !important; padding-right: 12px !important; }
-.py-4 { padding-top: 4px !important; padding-bottom: 4px !important; }
 
 
 .avatar-circle-large {
@@ -61,7 +54,6 @@
 }
 
 /* Modal sizing */
-.modal-max-400 { max-width: 400px !important; }
 
 /* Animations */
 .fade-in { animation: fadeIn 0.3s ease-in !important; }
@@ -92,8 +84,7 @@
 /* Gradient backgrounds */
 .bg-gradient-blue { background: linear-gradient(135deg, #2e69f8, #1e4fd6) !important; }
 
-/* Additional font sizes */
-.font-18 { font-size: 18px !important; }
+/* Additional font sizes: usar fs-* y encabezados semánticos en Bootstrap */
 .card.card-compact .card-header { padding-top: .35rem; padding-bottom: .35rem; }
 .card.card-compact .card-body { padding-top: .5rem; padding-bottom: .75rem; }
 .card.card-compact .form-label { font-size: .9rem; margin-bottom: .25rem; }

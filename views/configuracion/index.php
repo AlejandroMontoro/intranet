@@ -184,10 +184,7 @@ $systemConfig = getSystemConfig();
 </div>
 
 </div>
-<script>
-// Configurar BASE_URL para JavaScript
-window.BASE_URL = '<?php echo BASE_URL; ?>';
-</script>
+<!-- BASE_URL provisto por el contenedor includes/menu.php -->
 <script src="<?php echo BASE_URL; ?>assets/js/configuracionSistema.js"></script>
 
 <!-- Toasts informativos (se apilan en el mismo contenedor) -->

@@ -17,13 +17,14 @@ class DashboardController extends BaseController {
      */
     public function procesarPeticion() {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->sendErrorResponse('Método no permitido', 405);
+            $this->sendErrorResponse('Método no permitido', 405, 'METHOD_NOT_ALLOWED');
             return;
         }
         
-        $action = $_POST['action'] ?? '';
+        // Parámetro canónico: 'accion' (solo)
+        $accion = $_POST['accion'] ?? '';
         
-        switch ($action) {
+        switch ($accion) {
             case 'estadisticas':
                 $this->obtenerEstadisticas();
                 break;
@@ -34,7 +35,7 @@ class DashboardController extends BaseController {
                 $this->obtenerDatosGraficos();
                 break;
             default:
-                $this->sendErrorResponse('Acción no válida', 400);
+                $this->sendErrorResponse('Acción no válida', 400, 'INVALID_ACTION');
         }
     }
     
@@ -82,7 +83,7 @@ class DashboardController extends BaseController {
             
         } catch (Exception $e) {
             error_log("Error al obtener estadísticas: " . $e->getMessage());
-            $this->sendErrorResponse('Error al obtener estadísticas del sistema', 500);
+            $this->sendErrorResponse('Error al obtener estadísticas del sistema', 500, 'SERVER_ERROR');
         }
     }
     
@@ -162,7 +163,7 @@ class DashboardController extends BaseController {
             
         } catch (Exception $e) {
             error_log("Error al obtener actividad reciente: " . $e->getMessage());
-            $this->sendErrorResponse('Error al obtener actividad reciente', 500);
+            $this->sendErrorResponse('Error al obtener actividad reciente', 500, 'SERVER_ERROR');
         }
     }
     
@@ -237,7 +238,7 @@ class DashboardController extends BaseController {
             
         } catch (Exception $e) {
             error_log("Error al obtener datos de gráficos: " . $e->getMessage());
-            $this->sendErrorResponse('Error al obtener datos de gráficos', 500);
+            $this->sendErrorResponse('Error al obtener datos de gráficos', 500, 'SERVER_ERROR');
         }
     }
 }

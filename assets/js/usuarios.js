@@ -55,7 +55,7 @@ function togglePasswordField() {
 // Inicializar DataTable
 function inicializarTablaUsuarios() {
     const formData = new FormData();
-    formData.append('action', 'listar');
+    formData.append('accion', 'listar');
     
     standardFetch(window.BASE_URL + 'controllers/UsuarioController.php', {
         method: 'POST',
@@ -64,57 +64,59 @@ function inicializarTablaUsuarios() {
     .then(response => {
         if (response.success) {
             const usuarios = Array.isArray(response.data) ? response.data : [];
+            const H = (window.MESSAGES && MESSAGES.usuarios && MESSAGES.usuarios.table && MESSAGES.usuarios.table.headers) || {};
+            const EST = (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.estatus) || {};
             let html = `
                 <div class="table-responsive">
                     <table class="table table-hover table-compact" id="tablaUsuariosTable">
                         <thead>
                             <tr>
-                                <th>ID</th>
-                                <th>Nombre Completo</th>
-                                <th>Email</th>
-                                <th>Rol</th>
-                                <th>Último Acceso</th>
-                                <th class="text-center">Estatus</th>
-                                <th>Acciones</th>
+                                <th>${H.id || 'ID'}</th>
+                                <th>${H.nombreCompleto || 'Nombre Completo'}</th>
+                                <th>${H.email || 'Email'}</th>
+                                <th>${H.rol || 'Rol'}</th>
+                                <th>${H.ultimoAcceso || 'Último Acceso'}</th>
+                                <th class="text-center">${H.estatus || 'Estatus'}</th>
+                                <th>${H.acciones || 'Acciones'}</th>
                             </tr>
                         </thead>
                         <tbody>
             `;
             
             usuarios.forEach(usuario => {
-                const fechaCreacion = usuario.fecha_creacion || 'No disponible';
+                const fechaCreacion = usuario.fecha_creacion || ((window.MESSAGES && MESSAGES.generales && MESSAGES.generales.noDisponible) || 'No disponible');
                 // Mostrar bolita + texto de estado
                 let estadoIndicador;
                 switch (usuario.estatus) {
                     case 'A':
                         estadoIndicador = `
                             <div class="d-flex align-items-center">
-                                <span class="status-dot status-dot--active" title="Activo"></span>
-                                <span class="status-dot__label text-success fw-semibold small">Activo</span>
+                                <span class="status-dot status-dot--active" title="${EST.activo || 'Activo'}"></span>
+                                <span class="status-dot__label text-success fw-semibold small">${EST.activo || 'Activo'}</span>
                             </div>
                         `;
                         break;
                     case 'D':
                         estadoIndicador = `
                             <div class="d-flex align-items-center">
-                                <span class="status-dot status-dot--disabled" title="Desactivado"></span>
-                                <span class="status-dot__label text-warning fw-semibold small">Desactivado</span>
+                                <span class="status-dot status-dot--disabled" title="${EST.desactivado || 'Desactivado'}"></span>
+                                <span class="status-dot__label text-warning fw-semibold small">${EST.desactivado || 'Desactivado'}</span>
                             </div>
                         `;
                         break;
                     case 'B':
                         estadoIndicador = `
                             <div class="d-flex align-items-center">
-                                <span class="status-dot status-dot--inactive" title="Eliminado"></span>
-                                <span class="status-dot__label text-danger fw-semibold small">Eliminado</span>
+                                <span class="status-dot status-dot--inactive" title="${EST.eliminado || 'Eliminado'}"></span>
+                                <span class="status-dot__label text-danger fw-semibold small">${EST.eliminado || 'Eliminado'}</span>
                             </div>
                         `;
                         break;
                     default:
                         estadoIndicador = `
                             <div class="d-flex align-items-center">
-                                <span class="status-dot status-dot--inactive" title="Desconocido"></span>
-                                <span class="status-dot__label text-muted fw-semibold small">Desconocido</span>
+                                <span class="status-dot status-dot--inactive" title="${EST.desconocido || 'Desconocido'}"></span>
+                                <span class="status-dot__label text-muted fw-semibold small">${EST.desconocido || 'Desconocido'}</span>
                             </div>
                         `;
                         break;
@@ -187,7 +189,7 @@ function inicializarTablaUsuarios() {
 // Cargar roles disponibles
 function cargarRoles() {
     const formData = new FormData();
-    formData.append('action', 'obtener_roles');
+    formData.append('accion', 'obtener_roles');
     
     standardFetch(window.BASE_URL + 'controllers/UsuarioController.php', {
         method: 'POST',
@@ -272,7 +274,7 @@ function nuevoUsuario() {
 // Editar usuario
 function editarUsuario(id) {
     const formData = new FormData();
-    formData.append('action', 'obtener');
+    formData.append('accion', 'obtener');
     formData.append('id', id);
 
     standardFetch(window.BASE_URL + 'controllers/UsuarioController.php', {
@@ -355,8 +357,8 @@ function guardarUsuario(event) {
     
     // Determinar si es creación o actualización
     const usuarioId = document.getElementById('usuarioId').value;
-    const action = usuarioId ? 'actualizar' : 'crear';
-    formData.append('action', action);
+    const accion = usuarioId ? 'actualizar' : 'crear';
+    formData.append('accion', accion);
     
     if (usuarioId) {
         formData.append('id', usuarioId);
@@ -392,7 +394,8 @@ function guardarUsuario(event) {
     // Mostrar indicador de carga
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalText = submitBtn.innerHTML;
-    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Guardando...';
+        const prog = (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.progresoGuardando) || 'Guardando...';
+        submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>${prog}`;
     submitBtn.disabled = true;
     
     standardFetch(window.BASE_URL + 'controllers/UsuarioController.php', {
@@ -429,17 +432,17 @@ function guardarUsuario(event) {
 
 // Cambiar estado del usuario
 function cambiarEstadoUsuario(id, nuevoEstado) {
-    const estadoTexto = nuevoEstado === 'A' ? 'activar' : 'desactivar';
+    const estadoTexto = nuevoEstado === 'A' ? MESSAGES.generales.activar : MESSAGES.generales.desactivar;
     const botonTexto = nuevoEstado === 'A' ? 'Activar' : 'Desactivar';
     
     if (typeof ModalHandler !== 'undefined') {
         ModalHandler.confirm(
-            'Confirmar Cambio de Estado',
-            `¿Estás seguro de que deseas ${estadoTexto} este usuario?`,
+            MESSAGES.usuarios.estado.confirmTitle,
+            formatMsg(MESSAGES.usuarios.estado.confirmBody, { accion: estadoTexto }),
             'warning',
             function() {
                 const formData = new FormData();
-                formData.append('action', 'cambiar_estado');
+    formData.append('accion', 'cambiar_estado');
                 formData.append('id', id);
                 formData.append('estado', nuevoEstado);
                 
@@ -449,15 +452,15 @@ function cambiarEstadoUsuario(id, nuevoEstado) {
                 })
                 .then(response => {
                     if (response.success) {
-                        ModalHandler.success(response.message);
+                        ModalHandler.success(response.message || MESSAGES.usuarios.estado.success);
                         inicializarTablaUsuarios();
                     } else {
-                        ModalHandler.error(response.message || 'Error al cambiar el estado del usuario');
+                        ModalHandler.error(response.message || MESSAGES.usuarios.estado.error);
                     }
                 })
                 .catch(error => {
                     console.error('Error al cambiar estado de usuario:', error);
-                    ModalHandler.error(error.message || 'Error al cambiar el estado del usuario');
+                    ModalHandler.error(error.message || MESSAGES.usuarios.estado.error);
                 });
             },
             null,
@@ -483,7 +486,7 @@ function confirmarEliminarUsuario(id) {
 // Eliminar usuario
 function eliminarUsuario(id) {
     const formData = new FormData();
-    formData.append('action', 'eliminar');
+    formData.append('accion', 'eliminar');
     formData.append('id', id);
     
     fetch(window.BASE_URL + 'controllers/UsuarioController.php', {
@@ -499,27 +502,15 @@ function eliminarUsuario(id) {
     })
     .then(response => {
         if (response.success) {
-            if (typeof ModalHandler !== 'undefined') {
-                ModalHandler.success(response.message || 'Usuario eliminado correctamente');
-            } else {
-                alert(response.message || 'Usuario eliminado correctamente');
-            }
+            ModalHandler.success(response.message || MESSAGES.usuarios.eliminar.success);
             inicializarTablaUsuarios();
         } else {
-            if (typeof ModalHandler !== 'undefined') {
-                ModalHandler.error(response.message || 'Error al eliminar el usuario');
-            } else {
-                alert(response.message || 'Error al eliminar el usuario');
-            }
+            ModalHandler.error(response.message || MESSAGES.usuarios.eliminar.error);
         }
     })
     .catch(error => {
         console.error('Error al eliminar usuario:', error);
-        if (typeof ModalHandler !== 'undefined') {
-            ModalHandler.error('Error al eliminar el usuario: ' + error.message);
-        } else {
-            alert('Error al eliminar el usuario: ' + error.message);
-        }
+        ModalHandler.error(formatMsg(MESSAGES.usuarios.eliminar.errorConnection, { detalle: error.message || '' }));
     });
 }
 
@@ -585,11 +576,7 @@ function validarFormulario(form) {
 
 // Mostrar errores generales
 function mostrarErrores(mensaje) {
-    if (typeof ModalHandler !== 'undefined') {
-        ModalHandler.error(mensaje);
-    } else {
-        alert(mensaje);
-    }
+    ModalHandler.error(mensaje);
 }
 
 // Limpiar errores del formulario
@@ -619,7 +606,7 @@ function buscarUsuarios() {
 // Ver detalles del usuario
 function verUsuario(id) {
     const formData = new FormData();
-    formData.append('action', 'obtener');
+    formData.append('accion', 'obtener');
     formData.append('id', id);
 
     fetch(window.BASE_URL + 'controllers/UsuarioController.php', {
@@ -703,20 +690,12 @@ function verUsuario(id) {
 
             
         } else {
-            if (typeof ModalHandler !== 'undefined') {
-                ModalHandler.error(response.message || 'Error al obtener los datos del usuario');
-            } else {
-                alert(response.message || 'Error al obtener los datos del usuario');
-            }
+            ModalHandler.error(response.message || MESSAGES.usuarios.obtener.error);
         }
     })
     .catch(error => {
         console.error('Error al obtener usuario:', error);
-        if (typeof ModalHandler !== 'undefined') {
-            ModalHandler.error('Error de conexión al obtener los datos del usuario');
-        } else {
-            alert('Error de conexión al obtener los datos del usuario');
-        }
+        ModalHandler.error(MESSAGES.usuarios.obtener.errorConnection);
     });
 }
 

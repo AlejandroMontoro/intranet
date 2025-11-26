@@ -18,6 +18,17 @@ window.ModalHandler = window.ModalHandler || {
      * @param {Function} callback - Función a ejecutar al cerrar el modal (opcional)
      */
     show: function(title, message, type = 'info', callback = null) {
+        // Fallback nativo si Bootstrap no está disponible
+        if (typeof window.bootstrap === 'undefined' || typeof window.bootstrap.Modal !== 'function') {
+            // Uso de APIs nativas del navegador (alert)
+            try {
+                alert((title ? (title + ': ') : '') + String(message));
+            } catch (_) {}
+            if (typeof callback === 'function') {
+                try { callback(); } catch (_) {}
+            }
+            return null;
+        }
         // Cerrar todos los modales abiertos antes de mostrar el nuevo
         const openModals = document.querySelectorAll('.modal.show');
         openModals.forEach(modal => {
@@ -151,6 +162,20 @@ window.ModalHandler = window.ModalHandler || {
      * @param {Function} onCancel - Función a ejecutar al cancelar (opcional)
      */
     confirm: function(title, message, type = 'warning', onConfirm = null, onCancel = null, confirmButtonText = 'Eliminar') {
+        // Fallback nativo si Bootstrap no está disponible
+        if (typeof window.bootstrap === 'undefined' || typeof window.bootstrap.Modal !== 'function') {
+            const ok = window.confirm((title ? (title + '\n\n') : '') + String(message));
+            if (ok) {
+                if (typeof onConfirm === 'function') {
+                    try { onConfirm(); } catch (_) {}
+                }
+            } else {
+                if (typeof onCancel === 'function') {
+                    try { onCancel(); } catch (_) {}
+                }
+            }
+            return null;
+        }
         // Cerrar todos los modales abiertos antes de mostrar el nuevo
         const openModals = document.querySelectorAll('.modal.show');
         openModals.forEach(modal => {
@@ -536,27 +561,7 @@ window.ModalHandler = window.ModalHandler || {
  * @param {object} options - Opciones del fetch (method, body, headers, etc.)
  * @returns {Promise} - Promise que resuelve con la respuesta JSON
  */
-window.standardFetch = async function(url, options = {}) {
-    // Configuración por defecto
-    const defaultOptions = {
-        credentials: 'include',
-        ...options
-    };
-
-    try {
-        const response = await fetch(url, defaultOptions);
-        let data = null;
-        try { data = await response.json(); } catch(e) {}
-        if (!response.ok) {
-            const msg = (data && data.message) ? data.message : `Error ${response.status}`;
-            throw new Error(msg);
-        }
-        return data;
-    } catch(error) {
-        console.error('Fetch error:', error);
-        throw new Error(error.message || 'Error de conexión');
-    }
-};
+// Nota: standardFetch es provisto por assets/js/http-utils.js y debe usarse desde ahí.
 
 /**
      * Función global para formatear fechas

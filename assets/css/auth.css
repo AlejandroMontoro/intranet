@@ -154,17 +154,7 @@ body {
     border-width: 0.15em;
 }
 
-/* Modal styles */
-.modal-admin .modal-header {
-    border-bottom: none;
-    padding-bottom: 0;
-}
-
-.modal-admin .modal-title {
-    font-weight: 600;
-    color: var(--sidebar-bg);
-    font-size: 1.1rem;
-}
+/* Modal styles: usar utilidades Bootstrap en el marcado en lugar de overrides */
 
 .admin-info {
     padding: 0.5rem 0 1rem;

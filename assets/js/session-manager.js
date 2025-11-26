@@ -15,7 +15,10 @@ class SessionManager {
             sessionTimeoutMinutes: 60,
             warningMinutes: 5,
             checkInterval: 60000,
+            // Endpoint que actualiza la actividad de sesión
             keepAliveUrl: base + 'keep_alive.php',
+            // Endpoint de verificación detallada de sesión
+            checkUrl: base + 'api/session_check.php',
             logoutUrl: base + 'controllers/logout.php',
             loginUrl: base + 'views/auth/login.php'
         };
@@ -266,23 +269,29 @@ class SessionManager {
                 method: 'GET',
                 credentials: 'same-origin'
             });
-
             if (response.ok) {
                 // Reiniciar explícitamente el timer aunque el modal esté visible
                 this.resetSessionTimer(true);
                 console.log('✅ Sesión mantenida activa');
-                
-                // Ocultar modal
-                const modal = bootstrap.Modal.getInstance(document.getElementById('sessionModal'));
-                if (modal) {
-                    modal.hide();
+                // Ocultar modal si Bootstrap está disponible
+                if (window.bootstrap && typeof window.bootstrap.Modal === 'function') {
+                    const modal = window.bootstrap.Modal.getInstance(document.getElementById('sessionModal'));
+                    if (modal) modal.hide();
                 }
             } else {
-                throw new Error('Error en keep-alive: ' + response.status);
+                // Si el servidor indica no autorizado, forzar logout
+                if (response.status === 401) {
+                    console.log('🔒 Sesión inválida detectada durante keep-alive');
+                    this.logout();
+                } else {
+                    console.warn('⚠️ Keep-alive respondió con estado:', response.status);
+                }
             }
         } catch (error) {
-            console.error('❌ Error al mantener sesión activa:', error);
-            this.logout();
+            // No forzar logout por errores de red esporádicos
+            console.error('❌ Error de red en keep-alive:', error);
+            // Intentar verificación de sesión para confirmar estado
+            this.checkSessionStatus();
         }
     }
 
@@ -291,17 +300,32 @@ class SessionManager {
      */
     async checkSessionStatus() {
         try {
-            const response = await fetch(this.config.keepAliveUrl, {
+            const response = await fetch(this.config.checkUrl, {
                 method: 'GET',
                 credentials: 'same-origin'
             });
-
             if (!response.ok) {
                 console.log('🔒 Sesión inválida detectada, redirigiendo...');
                 this.logout();
+                return;
+            }
+            const data = await response.json().catch(() => null);
+            if (!data || data.authenticated === false) {
+                console.log('🔒 Sesión no autenticada, redirigiendo...');
+                this.logout();
+                return;
+            }
+            // Ajustar dinámicamente el tiempo de sesión si el servidor lo indica
+            if (typeof data.session_timeout_minutes === 'number' && data.session_timeout_minutes > 0) {
+                this.config.sessionTimeoutMinutes = data.session_timeout_minutes;
+                this.calculateDynamicWarningTime();
+                this.adjustCheckInterval();
+                this.config.sessionTimeoutMs = this.config.sessionTimeoutMinutes * 60 * 1000;
+                this.config.warningTimeMs = this.config.sessionTimeoutMs - (this.config.warningMinutes * 60 * 1000);
             }
         } catch (error) {
-            console.error('❌ Error al verificar estado de sesión:', error);
+            // Evitar forzar logout por fallas de red temporales
+            console.error('❌ Error de red al verificar sesión:', error);
         }
     }
 

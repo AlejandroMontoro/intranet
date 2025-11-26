@@ -36,7 +36,7 @@ class ConfiguracionSistemaController extends BaseController
                 'tipo_recurso' => 'config',
                 'descripcion' => 'No autorizado'
             ]);
-            $this->sendErrorResponse('No autorizado', 401);
+            $this->sendErrorResponse('No autorizado', 401, 'NOT_AUTHORIZED');
             return;
         }
         
@@ -48,7 +48,7 @@ class ConfiguracionSistemaController extends BaseController
                 'id_recurso' => (int)$_SESSION['user_id'],
                 'descripcion' => 'Método no permitido'
             ]);
-            $this->sendErrorResponse('Método no permitido', 405);
+            $this->sendErrorResponse('Método no permitido', 405, 'METHOD_NOT_ALLOWED');
             return;
         }
         
@@ -60,7 +60,7 @@ class ConfiguracionSistemaController extends BaseController
                 'id_recurso' => (int)$_SESSION['user_id'],
                 'descripcion' => 'Acción no especificada'
             ]);
-            $this->sendErrorResponse('Acción no especificada');
+            $this->sendErrorResponse('Acción no especificada', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -80,7 +80,7 @@ class ConfiguracionSistemaController extends BaseController
                         'id_recurso' => (int)$_SESSION['user_id'],
                         'descripcion' => 'Acción no válida'
                     ]);
-                    $this->sendErrorResponse('Acción no válida');
+                    $this->sendErrorResponse('Acción no válida', 400, 'INVALID_ACTION');
                     break;
             }
         } catch (Exception $e) {
@@ -90,7 +90,7 @@ class ConfiguracionSistemaController extends BaseController
                 'id_recurso' => (int)($_SESSION['user_id'] ?? 0),
                 'descripcion' => 'Excepción en procesamiento de petición'
             ]);
-            $this->sendErrorResponse('Error interno del servidor', 500);
+            $this->sendErrorResponse('Error interno del servidor', 500, 'SERVER_ERROR');
         }
     }
     
@@ -122,7 +122,7 @@ class ConfiguracionSistemaController extends BaseController
                 'id_recurso' => (int)$_SESSION['user_id'],
                 'descripcion' => $validationResult['message']
             ]);
-            $this->sendErrorResponse($validationResult['message'], 400);
+            $this->sendErrorResponse($validationResult['message'], 400, 'VALIDATION_ERROR');
             return;
         }
         
@@ -144,7 +144,9 @@ class ConfiguracionSistemaController extends BaseController
                 'id_recurso' => (int)$_SESSION['user_id'],
                 'descripcion' => $logoResult['error']
             ]);
-            $this->sendErrorResponse($logoResult['error'], 400);
+            // Diferenciar entre error de validación (tipo/tamaño) y error del servidor (guardar)
+            $isServerIssue = strpos($logoResult['error'], 'No se pudo guardar') !== false;
+            $this->sendErrorResponse($logoResult['error'], $isServerIssue ? 500 : 400, $isServerIssue ? 'SERVER_ERROR' : 'VALIDATION_ERROR');
             return;
         }
         
@@ -182,7 +184,7 @@ class ConfiguracionSistemaController extends BaseController
                 'id_recurso' => (int)$_SESSION['user_id'],
                 'descripcion' => 'No se pudo actualizar la configuración del sistema'
             ]);
-            $this->sendErrorResponse('No se pudo actualizar la configuración del sistema. Verifique los datos e intente nuevamente', 500);
+            $this->sendErrorResponse('No se pudo actualizar la configuración del sistema. Verifique los datos e intente nuevamente', 500, 'SERVER_ERROR');
         }
     }
     

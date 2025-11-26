@@ -30,10 +30,11 @@ class UsuarioController extends BaseController {
             return;
         }
         
-        $action = $_POST['action'] ?? $_GET['action'] ?? '';
+        // Parámetro canónico: 'accion' (solo)
+        $accion = $_POST['accion'] ?? $_GET['accion'] ?? '';
         
         try {
-            switch ($action) {
+            switch ($accion) {
                 case 'listar':
                     $this->listarUsuarios();
                     break;
@@ -63,12 +64,12 @@ class UsuarioController extends BaseController {
                     break;
                 
                 default:
-                    $this->sendErrorResponse('Acción no válida');
+                    $this->sendErrorResponse('Acción no válida', 400, 'INVALID_ACTION');
                     break;
             }
         } catch (Exception $e) {
             error_log("Error en UsuarioController: " . $e->getMessage());
-            $this->sendErrorResponse('Error interno del servidor', 500);
+            $this->sendErrorResponse('Error interno del servidor', 500, 'SERVER_ERROR');
         }
     }
 
@@ -147,7 +148,7 @@ class UsuarioController extends BaseController {
             
             $this->sendSuccessResponse($data);
         } catch (Exception $e) {
-            $this->sendErrorResponse('Error al obtener la lista de usuarios', 500);
+            $this->sendErrorResponse('Error al obtener la lista de usuarios', 500, 'SERVER_ERROR');
         }
     }
     
@@ -161,7 +162,7 @@ class UsuarioController extends BaseController {
         $id = $_POST['id'] ?? $_GET['id'] ?? 0;
         
         if (!$id) {
-            $this->sendErrorResponse('ID de usuario requerido');
+            $this->sendErrorResponse('ID de usuario requerido', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -169,7 +170,7 @@ class UsuarioController extends BaseController {
             $usuario = $this->usuarioModel->obtenerPorId($id);
             
             if (!$usuario) {
-                $this->sendErrorResponse('Usuario no encontrado');
+                $this->sendErrorResponse('Usuario no encontrado', 404, 'USER_NOT_FOUND');
                 return;
             }
             
@@ -179,7 +180,7 @@ class UsuarioController extends BaseController {
             
             $this->sendSuccessResponse($usuario);
         } catch (Exception $e) {
-            $this->sendErrorResponse('Error al obtener el usuario', 500);
+            $this->sendErrorResponse('Error al obtener el usuario', 500, 'SERVER_ERROR');
         }
     }
     
@@ -199,7 +200,7 @@ class UsuarioController extends BaseController {
                     'tipo_recurso' => 'usuario',
                     'descripcion' => "Campo requerido faltante: $field"
                 ]);
-                $this->sendErrorResponse("El campo $field es requerido");
+                $this->sendErrorResponse("El campo $field es requerido", 400, 'REQUIRED_FIELD');
                 return;
             }
         }
@@ -212,7 +213,7 @@ class UsuarioController extends BaseController {
                     'id_recurso' => intval($_POST['id_usuario']),
                     'descripcion' => 'ID de usuario ya existe'
                 ]);
-                $this->sendErrorResponse('El ID de usuario ya existe');
+                $this->sendErrorResponse('El ID de usuario ya existe', 409, 'ALREADY_EXISTS');
                 return;
             }
             
@@ -222,7 +223,7 @@ class UsuarioController extends BaseController {
                     'tipo_recurso' => 'usuario',
                     'descripcion' => 'Email en uso'
                 ]);
-                $this->sendErrorResponse('El email ya está en uso');
+                $this->sendErrorResponse('El email ya está en uso', 409, 'ALREADY_EXISTS');
                 return;
             }
             
@@ -245,7 +246,7 @@ class UsuarioController extends BaseController {
                 }
                 // Solo se permite un rol por usuario
                 if (count($rolesInput) !== 1) {
-                    $this->sendErrorResponse('Por el momento solo se permite un rol por usuario');
+                    $this->sendErrorResponse('Por el momento solo se permite un rol por usuario', 400, 'INVALID_REQUEST');
                     return;
                 }
             }
@@ -272,14 +273,14 @@ class UsuarioController extends BaseController {
                     'tipo_recurso' => 'usuario',
                     'descripcion' => 'Error al crear el usuario'
                 ]);
-                $this->sendErrorResponse('Error al crear el usuario');
+                $this->sendErrorResponse('Error al crear el usuario', 500, 'SERVER_ERROR');
             }
         } catch (Exception $e) {
             $bitacora->registrarEvento('USUARIO_CREAR', 'error', [
                 'tipo_recurso' => 'usuario',
                 'descripcion' => 'Excepción al crear usuario'
             ]);
-            $this->sendErrorResponse('Error al crear el usuario: ' . $e->getMessage());
+            $this->sendErrorResponse('Error al crear el usuario: ' . $e->getMessage(), 500, 'SERVER_ERROR');
         }
     }
     
@@ -298,7 +299,7 @@ class UsuarioController extends BaseController {
                 'tipo_recurso' => 'usuario',
                 'descripcion' => 'ID de usuario requerido'
             ]);
-            $this->sendErrorResponse('ID de usuario requerido');
+            $this->sendErrorResponse('ID de usuario requerido', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -310,7 +311,7 @@ class UsuarioController extends BaseController {
                     'id_recurso' => intval($id),
                     'descripcion' => 'Usuario no encontrado'
                 ]);
-                $this->sendErrorResponse('Usuario no encontrado');
+                $this->sendErrorResponse('Usuario no encontrado', 404, 'USER_NOT_FOUND');
                 return;
             }
             
@@ -321,7 +322,7 @@ class UsuarioController extends BaseController {
                     'id_recurso' => intval($id),
                     'descripcion' => 'Email en uso por otro usuario'
                 ]);
-                $this->sendErrorResponse('El email ya está en uso por otro usuario');
+                $this->sendErrorResponse('El email ya está en uso por otro usuario', 409, 'ALREADY_EXISTS');
                 return;
             }
             
@@ -350,7 +351,7 @@ class UsuarioController extends BaseController {
                 if (isset($_POST['roles']) && is_array($_POST['roles'])) {
                     // Validar selección única
                     if (count($_POST['roles']) !== 1) {
-                        $this->sendErrorResponse('Por el momento solo se permite un rol por usuario');
+                        $this->sendErrorResponse('Por el momento solo se permite un rol por usuario', 400, 'INVALID_REQUEST');
                         return;
                     }
                     $rolesUnicos = array_slice($_POST['roles'], 0, 1);
@@ -369,7 +370,7 @@ class UsuarioController extends BaseController {
                     'id_recurso' => intval($id),
                     'descripcion' => 'Error al actualizar usuario'
                 ]);
-                $this->sendErrorResponse('Error al actualizar el usuario');
+                $this->sendErrorResponse('Error al actualizar el usuario', 500, 'SERVER_ERROR');
             }
         } catch (Exception $e) {
             $bitacora->registrarEvento('USUARIO_ACTUALIZAR', 'error', [
@@ -377,7 +378,7 @@ class UsuarioController extends BaseController {
                 'id_recurso' => intval($id),
                 'descripcion' => 'Excepción al actualizar usuario'
             ]);
-            $this->sendErrorResponse('Error al actualizar el usuario: ' . $e->getMessage());
+            $this->sendErrorResponse('Error al actualizar el usuario: ' . $e->getMessage(), 500, 'SERVER_ERROR');
         }
     }
     
@@ -396,7 +397,7 @@ class UsuarioController extends BaseController {
                 'tipo_recurso' => 'usuario',
                 'descripcion' => 'ID de usuario requerido'
             ]);
-            $this->sendErrorResponse('ID de usuario requerido');
+            $this->sendErrorResponse('ID de usuario requerido', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -416,7 +417,7 @@ class UsuarioController extends BaseController {
                     'id_recurso' => intval($id),
                     'descripcion' => 'Error al eliminar usuario'
                 ]);
-                $this->sendErrorResponse('Error al eliminar el usuario');
+                $this->sendErrorResponse('Error al eliminar el usuario', 500, 'SERVER_ERROR');
             }
         } catch (Exception $e) {
             $bitacora->registrarEvento('USUARIO_ELIMINAR', 'error', [
@@ -424,7 +425,7 @@ class UsuarioController extends BaseController {
                 'id_recurso' => intval($id),
                 'descripcion' => 'Excepción al eliminar usuario'
             ]);
-            $this->sendErrorResponse('Error al eliminar el usuario: ' . $e->getMessage());
+            $this->sendErrorResponse('Error al eliminar el usuario: ' . $e->getMessage(), 500, 'SERVER_ERROR');
         }
     }
     
@@ -444,7 +445,7 @@ class UsuarioController extends BaseController {
                 'tipo_recurso' => 'usuario',
                 'descripcion' => 'ID y estado requeridos'
             ]);
-            $this->sendErrorResponse('ID de usuario y estado requeridos');
+            $this->sendErrorResponse('ID de usuario y estado requeridos', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -465,7 +466,7 @@ class UsuarioController extends BaseController {
                     'id_recurso' => intval($id),
                     'descripcion' => 'Error al cambiar estado del usuario'
                 ]);
-                $this->sendErrorResponse('Error al cambiar el estado del usuario');
+                $this->sendErrorResponse('Error al cambiar el estado del usuario', 500, 'SERVER_ERROR');
             }
         } catch (Exception $e) {
             $bitacora->registrarEvento('USUARIO_CAMBIAR_ESTADO', 'error', [
@@ -473,7 +474,7 @@ class UsuarioController extends BaseController {
                 'id_recurso' => intval($id),
                 'descripcion' => 'Excepción al cambiar estado del usuario'
             ]);
-            $this->sendErrorResponse('Error al cambiar el estado: ' . $e->getMessage());
+            $this->sendErrorResponse('Error al cambiar el estado: ' . $e->getMessage(), 500, 'SERVER_ERROR');
         }
     }
     
@@ -488,7 +489,7 @@ class UsuarioController extends BaseController {
             $roles = $this->rolModel->obtenerTodosLosRoles();
             $this->sendSuccessResponse($roles);
         } catch (Exception $e) {
-            $this->sendErrorResponse('Error al obtener los roles', 500);
+            $this->sendErrorResponse('Error al obtener los roles', 500, 'SERVER_ERROR');
         }
     }
     
@@ -518,7 +519,7 @@ class UsuarioController extends BaseController {
             
             $this->sendSuccessResponse($estadisticas);
         } catch (Exception $e) {
-            $this->sendErrorResponse('Error al obtener estadísticas', 500);
+            $this->sendErrorResponse('Error al obtener estadísticas', 500, 'SERVER_ERROR');
         }
     }
     
@@ -530,7 +531,7 @@ class UsuarioController extends BaseController {
         $excluirId = $_POST['excluir_id'] ?? null;
         
         if (!$email) {
-            $this->sendErrorResponse('Email requerido');
+            $this->sendErrorResponse('Email requerido', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -538,7 +539,7 @@ class UsuarioController extends BaseController {
             $enUso = $this->usuarioModel->emailEnUso($email, $excluirId);
             $this->sendSuccessResponse(['disponible' => !$enUso]);
         } catch (Exception $e) {
-            $this->sendErrorResponse('Error al verificar email', 500);
+            $this->sendErrorResponse('Error al verificar email', 500, 'SERVER_ERROR');
         }
     }
     

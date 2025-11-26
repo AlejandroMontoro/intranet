@@ -22,10 +22,11 @@ class RolController extends BaseController {
             return;
         }
         
-        $action = $_POST['action'] ?? $_GET['action'] ?? '';
+        // Parámetro canónico: 'accion' (solo)
+        $accion = $_POST['accion'] ?? $_GET['accion'] ?? '';
         
         try {
-            switch ($action) {
+            switch ($accion) {
                 case 'listar':
                     $this->listarRoles();
                     break;
@@ -51,11 +52,11 @@ class RolController extends BaseController {
                     $this->obtenerUsuariosDelRol();
                     break;
                 default:
-                    $this->sendErrorResponse('Acción no válida');
+                    $this->sendErrorResponse('Acción no válida', 400, 'INVALID_ACTION');
                     break;
             }
         } catch (Exception $e) {
-            $this->sendErrorResponse('Error interno del servidor', 500);
+            $this->sendErrorResponse('Error interno del servidor', 500, 'SERVER_ERROR');
         }
     }
     
@@ -100,7 +101,7 @@ class RolController extends BaseController {
             
             $this->sendSuccessResponse($data);
         } catch (Exception $e) {
-            $this->sendErrorResponse('Error al obtener la lista de roles', 500);
+            $this->sendErrorResponse('Error al obtener la lista de roles', 500, 'SERVER_ERROR');
         }
     }
     
@@ -111,7 +112,7 @@ class RolController extends BaseController {
         $id = $_POST['id'] ?? 0;
         
         if (!$id) {
-            $this->sendErrorResponse('ID de rol requerido');
+            $this->sendErrorResponse('ID de rol requerido', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -119,13 +120,13 @@ class RolController extends BaseController {
             $rol = $this->rolModel->obtenerRolPorId($id);
             
             if (!$rol) {
-                $this->sendErrorResponse('Rol no encontrado');
+                $this->sendErrorResponse('Rol no encontrado', 404, 'ROLE_NOT_FOUND');
                 return;
             }
             
             $this->sendSuccessResponse($rol);
         } catch (Exception $e) {
-            $this->sendErrorResponse('Error al obtener el rol', 500);
+            $this->sendErrorResponse('Error al obtener el rol', 500, 'SERVER_ERROR');
         }
     }
     
@@ -143,7 +144,7 @@ class RolController extends BaseController {
                 'tipo_recurso' => 'rol',
                 'descripcion' => 'Nombre de rol requerido'
             ]);
-            $this->sendErrorResponse('El nombre del rol es requerido');
+            $this->sendErrorResponse('El nombre del rol es requerido', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -152,7 +153,7 @@ class RolController extends BaseController {
                 'tipo_recurso' => 'rol',
                 'descripcion' => 'Nombre de rol excede 50 caracteres'
             ]);
-            $this->sendErrorResponse('El nombre del rol no puede exceder 50 caracteres');
+            $this->sendErrorResponse('El nombre del rol no puede exceder 50 caracteres', 422, 'NAME_TOO_LONG');
             return;
         }
         
@@ -169,7 +170,7 @@ class RolController extends BaseController {
                 'tipo_recurso' => 'rol',
                 'descripcion' => $e->getMessage()
             ]);
-            $this->sendErrorResponse($e->getMessage(), 400);
+            $this->sendErrorResponse($e->getMessage(), 500, 'SERVER_ERROR');
         }
     }
     
@@ -188,7 +189,7 @@ class RolController extends BaseController {
                 'tipo_recurso' => 'rol',
                 'descripcion' => 'ID de rol requerido'
             ]);
-            $this->sendErrorResponse('ID de rol requerido');
+            $this->sendErrorResponse('ID de rol requerido', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -198,7 +199,7 @@ class RolController extends BaseController {
                 'id_recurso' => $id,
                 'descripcion' => 'Nombre de rol requerido'
             ]);
-            $this->sendErrorResponse('El nombre del rol es requerido');
+            $this->sendErrorResponse('El nombre del rol es requerido', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -208,7 +209,7 @@ class RolController extends BaseController {
                 'id_recurso' => $id,
                 'descripcion' => 'Nombre de rol excede 50 caracteres'
             ]);
-            $this->sendErrorResponse('El nombre del rol no puede exceder 50 caracteres');
+            $this->sendErrorResponse('El nombre del rol no puede exceder 50 caracteres', 422, 'NAME_TOO_LONG');
             return;
         }
         
@@ -228,7 +229,7 @@ class RolController extends BaseController {
                     'id_recurso' => $id,
                     'descripcion' => 'No se pudo actualizar el rol'
                 ]);
-                $this->sendErrorResponse('No se pudo actualizar el rol');
+                $this->sendErrorResponse('No se pudo actualizar el rol', 500, 'SERVER_ERROR');
             }
         } catch (Exception $e) {
             $this->bitacora->registrarEvento('ROL_ACTUALIZAR', 'error', [
@@ -236,7 +237,7 @@ class RolController extends BaseController {
                 'id_recurso' => $id,
                 'descripcion' => $e->getMessage()
             ]);
-            $this->sendErrorResponse($e->getMessage(), 400);
+            $this->sendErrorResponse($e->getMessage(), 500, 'SERVER_ERROR');
         }
     }
     
@@ -251,7 +252,7 @@ class RolController extends BaseController {
                 'tipo_recurso' => 'rol',
                 'descripcion' => 'ID de rol requerido'
             ]);
-            $this->sendErrorResponse('ID de rol requerido');
+            $this->sendErrorResponse('ID de rol requerido', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -271,7 +272,7 @@ class RolController extends BaseController {
                     'id_recurso' => $id,
                     'descripcion' => 'No se pudo eliminar el rol'
                 ]);
-                $this->sendErrorResponse('No se pudo eliminar el rol');
+                $this->sendErrorResponse('No se pudo eliminar el rol', 500, 'SERVER_ERROR');
             }
         } catch (Exception $e) {
             $this->bitacora->registrarEvento('ROL_ELIMINAR', 'error', [
@@ -279,7 +280,7 @@ class RolController extends BaseController {
                 'id_recurso' => $id,
                 'descripcion' => $e->getMessage()
             ]);
-            $this->sendErrorResponse($e->getMessage(), 400);
+            $this->sendErrorResponse($e->getMessage(), 500, 'SERVER_ERROR');
         }
     }
     
@@ -296,7 +297,7 @@ class RolController extends BaseController {
                 'tipo_recurso' => 'rol',
                 'descripcion' => 'ID de rol requerido para cambio de estado'
             ]);
-            $this->sendErrorResponse('ID de rol requerido');
+            $this->sendErrorResponse('ID de rol requerido', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -317,7 +318,7 @@ class RolController extends BaseController {
                     'id_recurso' => $id,
                     'descripcion' => 'No se pudo cambiar el estado del rol'
                 ]);
-                $this->sendErrorResponse('No se pudo cambiar el estado del rol');
+                $this->sendErrorResponse('No se pudo cambiar el estado del rol', 500, 'SERVER_ERROR');
             }
         } catch (Exception $e) {
             $this->bitacora->registrarEvento('ROL_ESTADO_CAMBIAR', 'error', [
@@ -325,7 +326,7 @@ class RolController extends BaseController {
                 'id_recurso' => $id,
                 'descripcion' => $e->getMessage()
             ]);
-            $this->sendErrorResponse($e->getMessage(), 400);
+            $this->sendErrorResponse($e->getMessage(), 500, 'SERVER_ERROR');
         }
     }
     
@@ -340,7 +341,7 @@ class RolController extends BaseController {
                 'tipo_recurso' => 'rol',
                 'descripcion' => 'ID de rol requerido para cancelación'
             ]);
-            $this->sendErrorResponse('ID de rol requerido');
+            $this->sendErrorResponse('ID de rol requerido', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -360,7 +361,7 @@ class RolController extends BaseController {
                     'id_recurso' => $id,
                     'descripcion' => 'No se pudo cancelar el rol'
                 ]);
-                $this->sendErrorResponse('No se pudo cancelar el rol');
+                $this->sendErrorResponse('No se pudo cancelar el rol', 500, 'SERVER_ERROR');
             }
         } catch (Exception $e) {
             $this->bitacora->registrarEvento('ROL_CANCELAR', 'error', [
@@ -368,7 +369,7 @@ class RolController extends BaseController {
                 'id_recurso' => $id,
                 'descripcion' => $e->getMessage()
             ]);
-            $this->sendErrorResponse($e->getMessage(), 400);
+            $this->sendErrorResponse($e->getMessage(), 500, 'SERVER_ERROR');
         }
     }
 
@@ -379,7 +380,7 @@ class RolController extends BaseController {
         $id = $_POST['id'] ?? 0;
         
         if (!$id) {
-            $this->sendErrorResponse('ID de rol requerido');
+            $this->sendErrorResponse('ID de rol requerido', 400, 'REQUIRED_FIELD');
             return;
         }
         
@@ -387,7 +388,7 @@ class RolController extends BaseController {
             $usuarios = $this->rolModel->obtenerUsuariosDelRol($id);
             $this->sendSuccessResponse($usuarios);
         } catch (Exception $e) {
-            $this->sendErrorResponse('Error al obtener usuarios del rol', 500);
+            $this->sendErrorResponse('Error al obtener usuarios del rol', 500, 'SERVER_ERROR');
         }
     }
     
