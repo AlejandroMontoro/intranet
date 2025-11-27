@@ -1,6 +1,6 @@
 # Documentación de Validaciones y Auditoría — Gestión de Menús (Core)
 
-Nota: adapta nombres y rutas al entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/ses-nomina` o `/ses-core`). Evita referencias de dominio específicas si este repositorio se usa como core.
+Nota: adapta nombres y rutas al entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/intranet`). Evita referencias de dominio específicas si este repositorio se usa como core.
 
 Este documento describe las validaciones funcionales aplicadas en el módulo de Menús, junto con la auditoría (Bitácora de eventos) incorporada en las acciones principales.
 

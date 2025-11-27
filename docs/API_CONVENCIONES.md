@@ -1,7 +1,7 @@
 # Convenciones de API para Controladores (Core)
 
 Este documento define convenciones comunes para las peticiones a controladores del proyecto Core.
-Nota: adapta nombres y rutas al entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/ses-nomina` o `/ses-core`). Usa `BASE_URL` en vistas/controladores para construir rutas.
+Nota: adapta nombres y rutas al entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/intranet`). Usa `BASE_URL` en vistas/controladores para construir rutas.
 
 ## Cabeceras requeridas y recomendadas
 

@@ -12,11 +12,11 @@ checkMaintenanceMode();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo $systemConfig['nombre_sistema'] ?? 'SES Core'; ?> - Recuperar Contraseña</title>
+    <title><?php echo $systemConfig['nombre_sistema'] ?? 'Intranet'; ?> - Recuperar Contraseña</title>
     
     <!-- Favicon del sistema -->
-    <link rel="icon" type="image/png" href="<?php echo BASE_URL; ?>assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_ses.png'; ?>">
-    <link rel="shortcut icon" type="image/png" href="<?php echo BASE_URL; ?>assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_ses.png'; ?>">
+    <link rel="icon" type="image/png" href="<?php echo BASE_URL; ?>assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo.png'; ?>">
+    <link rel="shortcut icon" type="image/png" href="<?php echo BASE_URL; ?>assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo.png'; ?>">
     
     <!-- Bootstrap 5 CSS -->
     <link href="<?php echo BASE_URL; ?>assets/libs/bootstrap/css/bootstrap.min.css" rel="stylesheet">

@@ -1,7 +1,7 @@
 # Sistema Core
 
 Sistema base en PHP (vanilla) con arquitectura MVC y componentes frontend sencillos.
-Nota: ajusta nombres y rutas según tu entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (por ejemplo `/ses-nomina` o `/ses-core`), y el nombre del sistema se define vía configuración (p.ej. `MAIL_FROM_NAME`).
+Nota: ajusta nombres y rutas según tu entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (por ejemplo `/intranet`), y el nombre del sistema se define vía configuración (p.ej. `MAIL_FROM_NAME`).
 
 ## Descripción
 Incluye administración de usuarios, menús, roles y módulos básicos. El proyecto prioriza buenas prácticas, seguridad y una estructura clara para mantenimiento.
@@ -12,6 +12,7 @@ Incluye administración de usuarios, menús, roles y módulos básicos. El proye
 - `docs/API_CONVENCIONES.md`: convenciones de controladores y respuestas JSON.
 - `docs/UI_STANDARDS.md`: estándares visuales, modales y políticas de frontend.
 - `docs/COMMIT_STANDARDS.md` y `docs/GIT_QUICK_GUIDE.md`: flujo y mensajes de commit.
+- `docs/BITACORA_AUDITORIA.md`: guía de auditoría y campos mínimos de `bitacora_eventos`.
 
 ## Tecnologías
 - Backend: PHP 7.3+
@@ -61,12 +62,12 @@ El sistema carga variables desde `.env` (mediante `config/config.php`). Valores 
 - `DB_HOST` (default `localhost`)
 - `DB_USER` (default `root`)
 - `DB_PASS` (default `root`) → En XAMPP suele ser vacío `""`
-- `DB_NAME` (default `core_db`)
+- `DB_NAME` (default `intranet`)
 - `DB_CHARSET` (default `utf8mb4`)
 - `APP_ENV` (default `production`) → `development` en local
 - `APP_DEBUG` (default `false`)
 - `SESSION_TIMEOUT_DEFAULT` (default `60` minutos)
-- `BASE_URL_PATH` → Debe coincidir con la carpeta del proyecto bajo htdocs (ej. `/ses-nomina` o `/ses-core`)
+- `BASE_URL_PATH` → Debe coincidir con la carpeta del proyecto bajo htdocs (ej. `/intranet`)
 
 Ejemplo `.env` recomendado para local (Windows/XAMPP):
 ```
@@ -77,17 +78,17 @@ SESSION_TIMEOUT_DEFAULT=60
 DB_HOST=localhost
 DB_USER=root
 DB_PASS=
-DB_NAME=ses_nomina
+DB_NAME=intranet
 DB_CHARSET=utf8mb4
 
-# IMPORTANTE: Coincidir con la carpeta bajo htdocs (ej. /ses-nomina o /ses-core)
+# IMPORTANTE: Coincidir con la carpeta bajo htdocs (ej. /intranet)
 BASE_URL_PATH=/<tu-carpeta>
 ```
 
 ## Arranque Rápido de Desarrollo
 1. Clona y coloca el proyecto en `C:\xampp\htdocs\<tu-carpeta>\`.
 2. Crea `.env` usando el ejemplo anterior y ajusta `BASE_URL_PATH=/<tu-carpeta>`.
-3. Arranca MySQL desde XAMPP y crea la base de datos `ses_nomina`.
+3. Arranca MySQL desde XAMPP y crea la base de datos `intranet`.
 4. Servidor embebido (recomendado en desarrollo):
    - PowerShell:
      ```
@@ -103,7 +104,7 @@ BASE_URL_PATH=/<tu-carpeta>
 3. Navega a `http://localhost/<tu-carpeta>/`.
 
 ### Opción B: Servidor embebido de PHP
-- Servir htdocs como doc-root para respetar `BASE_URL_PATH=/ses-nomina`:
+- Servir htdocs como doc-root para respetar `BASE_URL_PATH=/intranet`:
   - PowerShell:
     ```
     C:\xampp\php\php.exe -S localhost:8010 -t C:\xampp\htdocs
@@ -122,6 +123,7 @@ Nota: Si accedes a vistas protegidas sin sesión, verás `401 Unauthorized` en l
 ## Auditoría (Bitácora)
 - Servicio: `helpers/BitacoraServicio.php` con modelo `models/BitacoraModel.php`.
 - Tabla: `bitacora_eventos`.
+- Guía y campos mínimos: ver `docs/BITACORA_AUDITORIA.md`.
 - Estados: `exito`, `denegado`, `error`.
 - Campos de contexto recomendados: `id_usuario`, `id_rol`, `tipo_recurso`, `id_recurso`, `descripcion`, `direccion_ip`, `agente_usuario`, `id_sesion`, `id_solicitud`, `origen`, `metodo_http`, `ruta`.
 
@@ -201,7 +203,7 @@ Proyecto interno. Define la licencia si se distribuye externamente.
 ## Soporte
 - Documentación: este README y archivos `.md` del repositorio.
 - Issues: gestiona incidencias en el sistema de seguimiento correspondiente.
-# SES Core – Notas de uso
+# Intranet – Notas de uso
 ## Estado CORE Final
 
 Este repositorio se encuentra en estado CORE final. El CORE es estable y no debe modificarse, salvo ajustes estrictamente necesarios para redefinir variables específicas al crear un nuevo sistema basado en este CORE.

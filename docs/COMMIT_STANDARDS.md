@@ -1,7 +1,7 @@
 # Estándares de Mensajes de Commit (Core)
 
 Este documento establece las convenciones para los mensajes de commit en el proyecto Core, siguiendo las mejores prácticas de desarrollo colaborativo.
-Nota: adapta nombres y rutas al entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/ses-nomina` o `/ses-core`), y el nombre del sistema debe definirse en configuración (p.ej. `MAIL_FROM_NAME`).
+Nota: adapta nombres y rutas al entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/intranet`), y el nombre del sistema debe definirse en configuración (p.ej. `MAIL_FROM_NAME`).
 
 ## Formato General
 

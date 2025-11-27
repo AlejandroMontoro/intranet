@@ -1,7 +1,7 @@
 # Estándar de Auditoría y Bitácora de Controladores (Core)
 
 Este documento define reglas obligatorias para registrar movimientos críticos en todos los controladores mediante `helpers/BitacoraServicio.php`.
-Nota: adapta nombres y rutas al entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/ses-nomina` o `/ses-core`) y el nombre visible del sistema debe definirse en configuración (p.ej. `MAIL_FROM_NAME`).
+Nota: adapta nombres y rutas al entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/intranet`) y el nombre visible del sistema debe definirse en configuración (p.ej. `MAIL_FROM_NAME`).
 
 ## Objetivos
 - Asegurar trazabilidad de acciones clave para auditoría y análisis forense.
@@ -84,3 +84,60 @@ Registra siempre los siguientes grupos de eventos por módulo:
 
 ---
 Última actualización: estandarización de cobertura de auditoría.
+ 
+## Campos mínimos requeridos (tabla `bitacora_eventos`)
+- `id` (INT, PK, AUTO_INCREMENT)
+- `accion` (VARCHAR(64))
+- `estado_evento` (ENUM('exito','denegado','error'))
+- `tipo_recurso` (VARCHAR(32), NULL)
+- `id_usuario` (INT)
+- `id_rol` (INT, NULL)
+- `id_recurso` (INT, NULL)
+- `descripcion` (VARCHAR(255), NULL)
+- `direccion_ip` (VARCHAR(45))
+- `agente_usuario` (VARCHAR(255))
+- `id_sesion` (VARCHAR(64))
+- `id_solicitud` (VARCHAR(64))
+- `origen` (VARCHAR(32))
+- `metodo_http` (VARCHAR(16))
+- `ruta` (VARCHAR(255))
+- `fecha_hora` (TIMESTAMP, DEFAULT CURRENT_TIMESTAMP)
+
+Notas:
+- `tipo_recurso` se normaliza a `NULL` si llega vacío/"0"/numérico.
+- `id_rol` e `id_recurso` se guardan `NULL` si no son numéricos.
+- `descripcion` se recorta; vacío → `NULL`.
+
+## Guía de creación manual (sin herramientas externas)
+- Crear la tabla en tu motor (MySQL/MariaDB) usando un script de DB interno.
+- Asegurar colación `utf8mb4` y engine `InnoDB`.
+- Ejemplo de definición:
+
+```
+CREATE TABLE IF NOT EXISTS `bitacora_eventos` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `accion` VARCHAR(64) NOT NULL,
+  `estado_evento` ENUM('exito','denegado','error') NOT NULL,
+  `tipo_recurso` VARCHAR(32) NULL,
+  `id_usuario` INT UNSIGNED NOT NULL,
+  `id_rol` INT UNSIGNED NULL,
+  `id_recurso` INT UNSIGNED NULL,
+  `descripcion` VARCHAR(255) NULL,
+  `direccion_ip` VARCHAR(45) NOT NULL,
+  `agente_usuario` VARCHAR(255) NOT NULL,
+  `id_sesion` VARCHAR(64) NOT NULL,
+  `id_solicitud` VARCHAR(64) NOT NULL,
+  `origen` VARCHAR(32) NOT NULL,
+  `metodo_http` VARCHAR(16) NOT NULL,
+  `ruta` VARCHAR(255) NOT NULL,
+  `fecha_hora` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  INDEX `idx_usuario_fecha` (`id_usuario`, `fecha_hora`),
+  INDEX `idx_accion_estado` (`accion`, `estado_evento`),
+  INDEX `idx_tipo_recurso` (`tipo_recurso`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+```
+
+Verificación rápida:
+- `SELECT accion, estado_evento, tipo_recurso, id_usuario, id_rol, id_recurso, descripcion, fecha_hora FROM bitacora_eventos ORDER BY fecha_hora DESC LIMIT 20;`
+- Si existen registros antiguos con `tipo_recurso='0'`, actualizar según acción.

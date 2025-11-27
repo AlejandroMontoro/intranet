@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Archivo de configuración principal para SES Core
+ * Archivo de configuración principal para Intranet
  * Contiene constantes, configuración de base de datos y rutas del sistema
  * Incluye cargador de variables de entorno integrado
  */
@@ -119,11 +119,11 @@ define('CONFIG_PATH', ROOT_PATH . '/config');
 require_once __DIR__ . '/messages.php';
 
 // URL base (para enlaces en el navegador)
-// Detecta si el servidor de desarrollo está sirviendo directamente el directorio 'ses-nomina' como docroot,
-// en cuyo caso la ruta base debe ser '/'. En otros despliegues, respeta BASE_URL_PATH (por defecto '/ses-nomina').
- $base_url_path = env('BASE_URL_PATH', '/ses-nomina');
+// Detecta si el servidor de desarrollo está sirviendo directamente el directorio 'intranet' como docroot,
+// en cuyo caso la ruta base debe ser '/'. En otros despliegues, respeta BASE_URL_PATH (por defecto '/intranet').
+ $base_url_path = env('BASE_URL_PATH', '/intranet');
  $docroot = isset($_SERVER['DOCUMENT_ROOT']) ? rtrim($_SERVER['DOCUMENT_ROOT'], "\\/ ") : '';
- if ($docroot !== '' && preg_match('/[\\\\\/]ses-nomina$/', $docroot)) {
+ if ($docroot !== '' && preg_match('/[\\\\\/]intranet$/', $docroot)) {
      $base_url_path = '/';
  }
  $http_host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
@@ -146,7 +146,7 @@ if (!defined('ALLOWED_SIDEBAR_THEMES')) {
 define('DB_HOST', env('DB_HOST', 'localhost'));
 define('DB_USER', env('DB_USER', 'root'));
 define('DB_PASS', env('DB_PASS', 'root'));
-define('DB_NAME', env('DB_NAME', 'core_db'));
+define('DB_NAME', env('DB_NAME', 'intranet'));
 define('DB_CHARSET', env('DB_CHARSET', 'utf8mb4'));
 
 // Eliminado helper table_name(): las consultas usan nombres de tabla fijos `core_*`

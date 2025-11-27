@@ -1,7 +1,7 @@
 # Documentación del Proyecto (Core)
 
 Este índice reúne toda la documentación por categorías para acelerar onboarding y desarrollo.
-Nota: adapta nombres y rutas según tu entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/ses-nomina` o `/ses-core`), y el nombre del sistema debe definirse en configuración (p.ej. `MAIL_FROM_NAME`).
+Nota: adapta nombres y rutas según tu entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/intranet`), y el nombre del sistema debe definirse en configuración (p.ej. `MAIL_FROM_NAME`).
 Importante: esta documentación refleja exclusivamente el estado actual del CORE; no incluye documentos históricos ni migraciones ya no aplicables.
 
 ## Arquitectura y Base

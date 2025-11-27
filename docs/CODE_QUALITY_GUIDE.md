@@ -1,7 +1,7 @@
 # Guía Global de Calidad de Código (Core)
 
 Esta guía establece estándares de calidad para el backend (PHP), frontend (JS/CSS), manejo de sesiones, seguridad y configuración. Aplica a todo el repositorio.
-Nota: adapta nombres y rutas según tu entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/ses-nomina` o `/ses-core`) y los nombres visibles del sistema deben configurarse (p.ej. `MAIL_FROM_NAME`).
+Nota: adapta nombres y rutas según tu entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/intranet`) y los nombres visibles del sistema deben configurarse (p.ej. `MAIL_FROM_NAME`).
 
 ## Principios Generales
 - Código claro, legible y mínimo: evitar complejidad innecesaria.
@@ -29,7 +29,7 @@ Nota: adapta nombres y rutas según tu entorno. `BASE_URL_PATH` debe coincidir c
   - Textos de UI desde controladores: usar `getMsg('generales.*', 'fallback')` u otras claves de módulo para centralizar.
 - Configuración y entorno:
   - Cargar variables desde `.env` (vía `config/config.php`).
-  - Mantener `BASE_URL_PATH` alineado a la carpeta del proyecto bajo `htdocs` (ej. `/ses-nomina` o `/ses-core`).
+  - Mantener `BASE_URL_PATH` alineado a la carpeta del proyecto bajo `htdocs` (ej. `/intranet`).
   - No versionar secretos; usar `.env` y ejemplos en `.env.example`.
 - Sesiones:
   - Iniciar sesión solo si no está iniciada: `if (session_status() === PHP_SESSION_NONE) session_start();`.
@@ -71,7 +71,7 @@ Nota: adapta nombres y rutas según tu entorno. `BASE_URL_PATH` debe coincidir c
 - Claves relevantes:
   - `APP_ENV`, `APP_DEBUG`, `SESSION_TIMEOUT_DEFAULT`.
   - `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`, `DB_CHARSET`.
-  - `BASE_URL_PATH` (ej. `/ses-nomina` o `/ses-core`).
+  - `BASE_URL_PATH` (ej. `/intranet`).
 - Buenas prácticas:
   - No versionar secretos; usar `.env.example`.
   - Mantener coherencia con el doc-root (Apache/Nginx o servidor embebido).

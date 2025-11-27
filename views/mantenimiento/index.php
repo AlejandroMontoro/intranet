@@ -111,7 +111,7 @@ if (strpos($_SERVER['REQUEST_URI'], '/views/') !== false) {
 
 <div class="maintenance-wrapper overflow-hidden">
     <div class="maintenance-container">
-        <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? 'logo_ses.png'); ?>" alt="<?php echo $systemConfig['nombre_sistema'] ?? 'SES Core'; ?>" class="logo">
+        <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? 'logo.png'); ?>" alt="<?php echo $systemConfig['nombre_sistema'] ?? 'Intranet'; ?>" class="logo">
         <div class="maintenance-icon">
             <i class="bi bi-tools"></i>
         </div>
@@ -138,7 +138,7 @@ if (strpos($_SERVER['REQUEST_URI'], '/views/') !== false) {
         </div>
         
         <div class="version">
-            <?php echo $systemConfig['nombre_sistema'] ?? 'SES Core'; ?> – Versión <?php echo $systemConfig['version_sistema'] ?? (defined('APP_VERSION') ? APP_VERSION : '1.0.0'); ?>
+            <?php echo $systemConfig['nombre_sistema'] ?? 'Intranet'; ?> – Versión <?php echo $systemConfig['version_sistema'] ?? (defined('APP_VERSION') ? APP_VERSION : '1.0.0'); ?>
         </div>
     </div>
 </div>

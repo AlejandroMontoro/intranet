@@ -1,7 +1,7 @@
 # Guía Rápida de Git (Core)
 
 Esta guía te ayudará a usar los estándares de commit implementados en el proyecto Core.
-Nota: adapta nombres y rutas al entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/ses-nomina` o `/ses-core`), y el nombre del sistema debe definirse en configuración (p.ej. `MAIL_FROM_NAME`).
+Nota: adapta nombres y rutas al entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/intranet`), y el nombre del sistema debe definirse en configuración (p.ej. `MAIL_FROM_NAME`).
 
 ## Comandos Básicos Configurados
 

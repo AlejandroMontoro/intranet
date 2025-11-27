@@ -1,5 +1,5 @@
 /**
- * Gestor de Sesiones - SES Core
+ * Gestor de Sesiones - Intranet
  * Maneja la verificación automática de sesiones, alertas de expiración y keep-alive
  */
 
