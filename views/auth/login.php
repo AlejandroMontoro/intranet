@@ -8,7 +8,7 @@ $systemConfig = getSystemConfig();
 checkMaintenanceMode();
 
 if (isset($_SESSION['user_id'])) {
-    redirect('views/partials/menu.php');
+    redirect('includes/menu.php');
     exit();
 }
 ?>
@@ -40,7 +40,7 @@ if (isset($_SESSION['user_id'])) {
         <div class="login-header">
             <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? 'logo.png'); ?>" alt="Logo del Sistema">
             <h2 class="system-name-title"><?php echo getSystemNameOrDefault(''); ?></h2>
-            <p><?php echo $systemConfig['descripcion_sistema'] ?? ''; ?><br>Ver.<?php echo $systemConfig['version_sistema'] ?? '1.0.0'; ?></p>
+            <p><?php echo $systemConfig['descripcion_sistema'] ?? ''; ?><br>Ver.<?php echo $systemConfig['version_sistema'] ?? (defined('APP_VERSION') ? APP_VERSION : '1.0.0'); ?></p>
         </div>
 
         <!-- Mensajes por parámetros de URL (no-AJAX) -->
@@ -145,6 +145,22 @@ if (isset($_SESSION['user_id'])) {
     
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            // Seguridad: limpiar cualquier backdrop de modal residual que bloquee la página
+            try {
+                document.body.classList.remove('modal-open');
+                document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+                const openModals = document.querySelectorAll('.modal.show');
+                openModals.forEach(m => {
+                    const inst = window.bootstrap ? window.bootstrap.Modal.getInstance(m) : null;
+                    if (inst) { try { inst.hide(); } catch (_) {} }
+                });
+                const adminModalEl = document.getElementById('adminModal');
+                if (adminModalEl) {
+                    const adminInst = window.bootstrap ? window.bootstrap.Modal.getInstance(adminModalEl) : null;
+                    if (adminInst) { try { adminInst.hide(); } catch (_) {} }
+                }
+            } catch (_) {}
+
             const loginForm = document.getElementById('loginForm');
             const loginButton = document.getElementById('loginButton');
             const loginText = document.getElementById('loginText');

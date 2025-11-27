@@ -569,10 +569,8 @@ function validarFormulario(form) {
     return esValido;
 }
 
-// Validar formato de email
-
-
-
+// Validación de email: se utiliza la función global `validarEmail` definida
+// en `assets/js/modal-handler.js` para mantener consistencia en toda la app.
 
 // Mostrar errores generales
 function mostrarErrores(mensaje) {

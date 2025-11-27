@@ -1,7 +1,4 @@
-/* UI Utilities for SES Nomina */
-
-/* Visibility */
-/* Usar utilidades de Bootstrap: `.d-none` en lugar de `.hidden` */
+/* UI Utilities for Core */
 
 /* Sizing helpers */
 .max-h-50 { max-height: 50px !important; }
@@ -12,11 +9,7 @@
 .max-w-200 { max-width: 200px !important; }
 /* Usar utilidad de Bootstrap `h-auto` incorporada */
 
-/* Overflow */
-
-/* Typography / size helpers */
-
-/* Spacing helpers */
+/* Bootstrap cubre overflow/typography/spacing con clases utilitarias estándar */
 
 
 .avatar-circle-large {
@@ -53,7 +46,7 @@
   background: rgba(255, 255, 255, 0.1);
 }
 
-/* Modal sizing */
+/* Modals: usar tamaños estándar de Bootstrap (modal-sm, modal-lg) */
 
 /* Animations */
 .fade-in { animation: fadeIn 0.3s ease-in !important; }
@@ -69,8 +62,6 @@
 /* Object fit helpers */
 .obj-contain { object-fit: contain !important; }
 
-/* Fixed-size squares */
-.square-15 { width: 15px !important; height: 15px !important; }
 
 /* Theme swatch preview */
 .theme-swatch {
@@ -81,8 +72,7 @@
   display: inline-block;
 }
 
-/* Gradient backgrounds */
-.bg-gradient-blue { background: linear-gradient(135deg, #2e69f8, #1e4fd6) !important; }
+/* Gradients: preferir utilidades personalizadas en component-specific CSS */
 
 /* Additional font sizes: usar fs-* y encabezados semánticos en Bootstrap */
 .card.card-compact .card-header { padding-top: .35rem; padding-bottom: .35rem; }

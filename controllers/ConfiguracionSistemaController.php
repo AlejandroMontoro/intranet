@@ -374,10 +374,9 @@ class ConfiguracionSistemaController extends BaseController
             'email_cc' => $emailsCC
         ];
 
-        // Validar tema de topbar (paleta segura)
-$allowedThemes = ['default','dark','primary','indigo','success','navy','secondary','danger','orange'];
-        $topbarThemeInput = strtolower($this->validateInput($_POST['topbar_theme'] ?? 'default', 20));
-        $datos['topbar_theme'] = in_array($topbarThemeInput, $allowedThemes) ? $topbarThemeInput : 'default';
+        // Validar tema del sidebar (paleta centralizada)
+        $colorMenuInput = strtolower($this->validateInput($_POST['color_menu'] ?? 'default', 20));
+        $datos['color_menu'] = in_array($colorMenuInput, ALLOWED_SIDEBAR_THEMES) ? $colorMenuInput : 'default';
         
         return [
             'success' => true,

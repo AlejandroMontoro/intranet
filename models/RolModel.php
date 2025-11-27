@@ -34,8 +34,8 @@ class RolModel {
                         r.estatus,
                         r.fecha_creacion,
                         COUNT(ur.usuario_id) as total_usuarios
-                    FROM roles r
-                    LEFT JOIN usuario_roles ur ON r.id = ur.rol_id
+                    FROM `core_roles` r
+                    LEFT JOIN `core_usuario_roles` ur ON r.id = ur.rol_id
                     GROUP BY r.id, r.nombre, r.descripcion, r.estatus, r.fecha_creacion
                     ORDER BY r.nombre ASC";
             
@@ -53,7 +53,7 @@ class RolModel {
      */
     public function obtenerRolPorId($id) {
         try {
-            $sql = "SELECT * FROM roles WHERE id = ?";
+            $sql = "SELECT * FROM `core_roles` WHERE id = ?";
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([$id]);
             return $stmt->fetch();
@@ -73,7 +73,7 @@ class RolModel {
                 throw new Exception("Ya existe un rol con ese nombre");
             }
             
-            $sql = "INSERT INTO roles (nombre, descripcion, estatus) VALUES (?, ?, ?)";
+            $sql = "INSERT INTO `core_roles` (nombre, descripcion, estatus) VALUES (?, ?, ?)";
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([$nombre, $descripcion, $estatus]);
             
@@ -94,7 +94,7 @@ class RolModel {
                 throw new Exception("Ya existe un rol con ese nombre");
             }
             
-            $sql = "UPDATE roles SET nombre = ?, descripcion = ?, estatus = ? WHERE id = ?";
+            $sql = "UPDATE `core_roles` SET nombre = ?, descripcion = ?, estatus = ? WHERE id = ?";
             $stmt = $this->pdo->prepare($sql);
             return $stmt->execute([$nombre, $descripcion, $estatus, $id]);
         } catch (PDOException $e) {
@@ -115,7 +115,7 @@ class RolModel {
             }
             
             // Eliminación lógica: cambiar estatus a 'B' (Baja) en lugar de DELETE físico
-            $sql = "UPDATE roles SET estatus = 'B' WHERE id = ?";
+            $sql = "UPDATE `core_roles` SET estatus = 'B' WHERE id = ?";
             $stmt = $this->pdo->prepare($sql);
             return $stmt->execute([$id]);
         } catch (PDOException $e) {
@@ -134,7 +134,7 @@ class RolModel {
                 throw new Exception("Estatus inválido. Use 'A' para activo o 'D' para desactivado");
             }
             
-            $sql = "UPDATE roles SET estatus = ? WHERE id = ?";
+            $sql = "UPDATE `core_roles` SET estatus = ? WHERE id = ?";
             $stmt = $this->pdo->prepare($sql);
             return $stmt->execute([$estatus, $id]);
         } catch (PDOException $e) {
@@ -148,7 +148,7 @@ class RolModel {
      */
     public function cancelarRol($id) {
         try {
-            $sql = "UPDATE roles SET estatus = 'B' WHERE id = ?";
+            $sql = "UPDATE `core_roles` SET estatus = 'B' WHERE id = ?";
             $stmt = $this->pdo->prepare($sql);
             return $stmt->execute([$id]);
         } catch (PDOException $e) {
@@ -162,7 +162,7 @@ class RolModel {
      */
     private function existeNombreRol($nombre, $excluirId = null) {
         try {
-            $sql = "SELECT COUNT(*) FROM roles WHERE nombre = ?";
+            $sql = "SELECT COUNT(*) FROM `core_roles` WHERE nombre = ?";
             $params = [$nombre];
             
             if ($excluirId !== null) {
@@ -184,7 +184,7 @@ class RolModel {
      */
     public function contarUsuariosDelRol($rolId) {
         try {
-            $sql = "SELECT COUNT(*) FROM usuario_roles WHERE rol_id = ?";
+            $sql = "SELECT COUNT(*) FROM `core_usuario_roles` WHERE rol_id = ?";
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([$rolId]);
             return $stmt->fetchColumn();
@@ -200,7 +200,7 @@ class RolModel {
     public function obtenerUsuariosDelRol($rolId) {
         try {
             // Primero obtener el nombre del rol
-            $sqlRol = "SELECT nombre FROM roles WHERE id = ?";
+            $sqlRol = "SELECT nombre FROM `core_roles` WHERE id = ?";
             $stmtRol = $this->pdo->prepare($sqlRol);
             $stmtRol->execute([$rolId]);
             $rol = $stmtRol->fetch();
@@ -215,8 +215,8 @@ class RolModel {
                         CONCAT(u.nombres, ' ', u.apellidos) as nombre,
                         u.email,
                         ur.fecha_asignacion
-                    FROM usuario_roles ur
-                    INNER JOIN usuarios u ON ur.usuario_id = u.id_usuario
+                    FROM `core_usuario_roles` ur
+                    INNER JOIN `core_usuarios` u ON ur.usuario_id = u.id_usuario
                     WHERE ur.rol_id = ?
                     ORDER BY u.nombres, u.apellidos";
             
@@ -239,7 +239,7 @@ class RolModel {
      */
     public function obtenerRolesActivos() {
         try {
-            $sql = "SELECT id, nombre FROM roles WHERE estatus = 'A' ORDER BY nombre ASC";
+            $sql = "SELECT id, nombre FROM `core_roles` WHERE estatus = 'A' ORDER BY nombre ASC";
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute();
             return $stmt->fetchAll();
@@ -255,8 +255,8 @@ class RolModel {
     public function obtenerRolesUsuario($idUsuario) {
         try {
             $sql = "SELECT r.id, r.nombre, r.descripcion 
-                    FROM roles r 
-                    INNER JOIN usuario_roles ur ON r.id = ur.rol_id 
+                    FROM `core_roles` r 
+                    INNER JOIN `core_usuario_roles` ur ON r.id = ur.rol_id 
                     WHERE ur.usuario_id = ? AND r.estatus = 'A'
                     ORDER BY r.nombre ASC";
             
@@ -278,13 +278,13 @@ class RolModel {
             $this->pdo->beginTransaction();
             
             // Primero eliminar roles existentes
-            $sqlDelete = "DELETE FROM usuario_roles WHERE usuario_id = ?";
+            $sqlDelete = "DELETE FROM `core_usuario_roles` WHERE usuario_id = ?";
             $stmtDelete = $this->pdo->prepare($sqlDelete);
             $stmtDelete->execute([$idUsuario]);
             
             // Luego insertar los nuevos roles
             if (!empty($roles)) {
-                $sqlInsert = "INSERT INTO usuario_roles (usuario_id, rol_id) VALUES (?, ?)";
+                $sqlInsert = "INSERT INTO `core_usuario_roles` (usuario_id, rol_id) VALUES (?, ?)";
                 $stmtInsert = $this->pdo->prepare($sqlInsert);
                 
                 foreach ($roles as $rolId) {

@@ -8,10 +8,12 @@ require_once __DIR__ . '/../helpers/BitacoraServicio.php';
 class UsuarioController extends BaseController {
     private $usuarioModel;
     private $rolModel;
+    private $bitacora;
     
     public function __construct() {
         $this->usuarioModel = new UsuarioModel();
         $this->rolModel = new RolModel();
+        $this->bitacora = new BitacoraServicio();
         
     }
 
@@ -64,11 +66,21 @@ class UsuarioController extends BaseController {
                     break;
                 
                 default:
+                    // Auditoría: petición inválida en módulo Usuarios
+                    $this->bitacora->registrarEvento('USUARIO_PETICION', 'denegado', [
+                        'tipo_recurso' => 'usuario',
+                        'descripcion' => 'Acción no válida'
+                    ]);
                     $this->sendErrorResponse('Acción no válida', 400, 'INVALID_ACTION');
                     break;
             }
         } catch (Exception $e) {
             error_log("Error en UsuarioController: " . $e->getMessage());
+            // Auditoría: error procesando petición en módulo Usuarios
+            $this->bitacora->registrarEvento('USUARIO_PETICION', 'error', [
+                'tipo_recurso' => 'usuario',
+                'descripcion' => 'Excepción procesando petición: ' . $e->getMessage()
+            ]);
             $this->sendErrorResponse('Error interno del servidor', 500, 'SERVER_ERROR');
         }
     }
@@ -146,8 +158,17 @@ class UsuarioController extends BaseController {
                 ];
             }
             
+            // Auditoría de consulta de usuarios
+            $this->bitacora->registrarEvento('USUARIO_CONSULTAR', 'exito', [
+                'tipo_recurso' => 'usuario',
+                'descripcion' => 'Listado de usuarios'
+            ]);
             $this->sendSuccessResponse($data);
         } catch (Exception $e) {
+            $this->bitacora->registrarEvento('USUARIO_CONSULTAR', 'error', [
+                'tipo_recurso' => 'usuario',
+                'descripcion' => $e->getMessage()
+            ]);
             $this->sendErrorResponse('Error al obtener la lista de usuarios', 500, 'SERVER_ERROR');
         }
     }
@@ -162,6 +183,10 @@ class UsuarioController extends BaseController {
         $id = $_POST['id'] ?? $_GET['id'] ?? 0;
         
         if (!$id) {
+            $this->bitacora->registrarEvento('USUARIO_CONSULTAR', 'denegado', [
+                'tipo_recurso' => 'usuario',
+                'descripcion' => 'ID de usuario requerido'
+            ]);
             $this->sendErrorResponse('ID de usuario requerido', 400, 'REQUIRED_FIELD');
             return;
         }
@@ -178,8 +203,18 @@ class UsuarioController extends BaseController {
             $roles = $this->obtenerRolesUsuario($id);
             $usuario['roles'] = $roles;
             
+            $this->bitacora->registrarEvento('USUARIO_CONSULTAR', 'exito', [
+                'tipo_recurso' => 'usuario',
+                'id_recurso' => (int)$id,
+                'descripcion' => 'Consulta de usuario por ID'
+            ]);
             $this->sendSuccessResponse($usuario);
         } catch (Exception $e) {
+            $this->bitacora->registrarEvento('USUARIO_CONSULTAR', 'error', [
+                'tipo_recurso' => 'usuario',
+                'id_recurso' => (int)$id,
+                'descripcion' => $e->getMessage()
+            ]);
             $this->sendErrorResponse('Error al obtener el usuario', 500, 'SERVER_ERROR');
         }
     }
@@ -191,7 +226,7 @@ class UsuarioController extends BaseController {
         if (!$this->requireAuthentication()) {
             return;
         }
-        $bitacora = new BitacoraServicio();
+        $bitacora = $this->bitacora;
         // Campos obligatorios para crear un usuario
         $requiredFields = ['id_usuario', 'nombres', 'apellidos', 'email', 'password'];
         foreach ($requiredFields as $field) {
@@ -291,7 +326,7 @@ class UsuarioController extends BaseController {
         if (!$this->requireAuthentication()) {
             return;
         }
-        $bitacora = new BitacoraServicio();
+        $bitacora = $this->bitacora;
         $id = $_POST['id'] ?? 0;
         
         if (!$id) {
@@ -389,7 +424,7 @@ class UsuarioController extends BaseController {
         if (!$this->requireAuthentication()) {
             return;
         }
-        $bitacora = new BitacoraServicio();
+        $bitacora = $this->bitacora;
         $id = $_POST['id'] ?? 0;
         
         if (!$id) {
@@ -436,7 +471,7 @@ class UsuarioController extends BaseController {
         if (!$this->requireAuthentication()) {
             return;
         }
-        $bitacora = new BitacoraServicio();
+        $bitacora = $this->bitacora;
         $id = $_POST['id'] ?? 0;
         $nuevoEstado = $_POST['estado'] ?? '';
         
@@ -487,8 +522,19 @@ class UsuarioController extends BaseController {
         }
         try {
             $roles = $this->rolModel->obtenerTodosLosRoles();
+            // Auditoría de consulta de roles
+            $this->bitacora->registrarEvento('ROL_CONSULTAR', 'exito', [
+                'tipo_recurso' => 'rol',
+                'descripcion' => 'Consulta de roles disponibles',
+                'cantidad' => is_array($roles) ? count($roles) : null
+            ]);
             $this->sendSuccessResponse($roles);
         } catch (Exception $e) {
+            // Auditoría de error en consulta de roles
+            $this->bitacora->registrarEvento('ROL_CONSULTAR', 'error', [
+                'tipo_recurso' => 'rol',
+                'descripcion' => 'Error al consultar roles disponibles'
+            ]);
             $this->sendErrorResponse('Error al obtener los roles', 500, 'SERVER_ERROR');
         }
     }
@@ -578,28 +624,28 @@ class UsuarioController extends BaseController {
         
         // Botón editar (siempre disponible para usuarios no eliminados)
         if ($usuario['estatus'] !== 'B') {
-            $botones .= '<i class="bi bi-pencil text-primary fs-5 cursor-pointer action-icon" onclick="editarUsuario(' . $usuario['id_usuario'] . ')" title="Editar"></i>';
+            $botones .= '<i class="bi bi-pencil text-primary fs-5 cursor-pointer action-icon" onclick="editarUsuario(' . $usuario['id_usuario'] . ')" title="' . getMsg('generales.accionEditar', 'Editar') . '"></i>';
         }
         
         // Botón ver detalles (siempre disponible para autenticados)
-        $botones .= '<i class="bi bi-eye-fill text-info fs-5 cursor-pointer action-icon" onclick="verUsuario(' . $usuario['id_usuario'] . ')" title="Ver detalles"></i>';
+        $botones .= '<i class="bi bi-eye-fill text-info fs-5 cursor-pointer action-icon" onclick="verUsuario(' . $usuario['id_usuario'] . ')" title="' . getMsg('generales.accionVerDetalles', 'Ver detalles') . '"></i>';
         
         // Botones de estado según el estatus actual
         switch ($usuario['estatus']) {
             case 'A':
-                $botones .= '<i class="bi bi-toggle-on text-success fs-5 cursor-pointer action-icon" onclick="cambiarEstadoUsuario(' . $usuario['id_usuario'] . ', \'D\')" title="Desactivar"></i>';
+                $botones .= '<i class="bi bi-toggle-on text-success fs-5 cursor-pointer action-icon" onclick="cambiarEstadoUsuario(' . $usuario['id_usuario'] . ', \'D\')" title="' . getMsg('generales.accionDesactivar', 'Desactivar') . '"></i>';
                 break;
             case 'D':
-                $botones .= '<i class="bi bi-toggle-off text-warning fs-5 cursor-pointer action-icon" onclick="cambiarEstadoUsuario(' . $usuario['id_usuario'] . ', \'A\')" title="Activar"></i>';
+                $botones .= '<i class="bi bi-toggle-off text-warning fs-5 cursor-pointer action-icon" onclick="cambiarEstadoUsuario(' . $usuario['id_usuario'] . ', \'A\')" title="' . getMsg('generales.accionActivar', 'Activar') . '"></i>';
                 break;
             case 'B':
-                $botones .= '<i class="bi bi-x-circle-fill text-muted fs-5" title="Usuario eliminado"></i>';
+                $botones .= '<i class="bi bi-x-circle-fill text-muted fs-5" title="' . getMsg('generales.estadoUsuarioEliminado', 'Usuario eliminado') . '"></i>';
                 break;
         }
         
         // Botón eliminar (solo para usuarios activos o desactivados)
         if ($usuario['estatus'] !== 'B') {
-            $botones .= '<i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" onclick="confirmarEliminarUsuario(' . $usuario['id_usuario'] . ')" title="Eliminar"></i>';
+    $botones .= '<i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" onclick="confirmarEliminarUsuario(' . $usuario['id_usuario'] . ')" title="' . getMsg('generales.accionEliminar', 'Eliminar') . '"></i>';
         }
         
         $botones .= '</div>';
@@ -636,7 +682,7 @@ class UsuarioController extends BaseController {
             return 'Fecha inválida';
         }
         
-        return date('d/m/Y H:i', $timestamp);
+        return date('Y-m-d H:i', $timestamp);
     }
     
 

@@ -253,8 +253,8 @@ class PerfilController extends BaseController {
                     'idioma' => 'es'
                 ],
                 'metadatos' => [
-                    'fecha_descarga' => date('Y-m-d H:i:s'),
-                    'version_sistema' => '1.0.0'
+                    'fecha_descarga' => date('Y-m-d H:i'),
+                    'version_sistema' => (defined('APP_VERSION') ? APP_VERSION : '1.0.0')
                 ]
             ];
             
@@ -357,6 +357,11 @@ class PerfilController extends BaseController {
         try {
             $usuarioId = $_SESSION['usuario_id'] ?? null;
             if (!$usuarioId) {
+                // Auditoría de consulta denegada
+                $this->bitacora->registrarEvento('PERFIL_ACTIVIDAD', 'denegado', [
+                    'tipo_recurso' => 'perfil',
+                    'descripcion' => 'No autorizado para consultar actividad reciente'
+                ]);
                 $this->sendErrorResponse('No autorizado', 401, 'NOT_AUTHORIZED');
                 return;
             }
@@ -381,9 +386,22 @@ class PerfilController extends BaseController {
                 ];
             }, $eventos);
 
+            // Auditoría de consulta exitosa
+            $this->bitacora->registrarEvento('PERFIL_ACTIVIDAD', 'exito', [
+                'tipo_recurso' => 'perfil',
+                'id_recurso' => (int)$usuarioId,
+                'descripcion' => 'Consulta de actividad reciente',
+                'cantidad' => is_array($mapped) ? count($mapped) : null
+            ]);
             $this->sendSuccessResponse($mapped);
         } catch (Exception $e) {
             error_log("Error al obtener actividad reciente usuario: " . $e->getMessage());
+            // Auditoría de error en consulta de actividad
+            $this->bitacora->registrarEvento('PERFIL_ACTIVIDAD', 'error', [
+                'tipo_recurso' => 'perfil',
+                'id_recurso' => (int)($_SESSION['usuario_id'] ?? 0),
+                'descripcion' => 'Error al consultar actividad reciente'
+            ]);
             $this->sendErrorResponse('Error al obtener actividad reciente', 500, 'SERVER_ERROR');
         }
     }

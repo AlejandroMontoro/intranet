@@ -106,4 +106,4 @@ $systemConfig = getSystemConfig();
         </div>
     </div>
 
-<script src="<?php echo BASE_URL; ?>assets/js/bitacora-usuarios.js?v=<?php echo time(); ?>"></script>
+<script src="<?php echo BASE_URL; ?>assets/js/bitacora-usuarios.js<?php echo (defined('APP_DEBUG') && APP_DEBUG) ? ('?v=' . time()) : ''; ?>"></script>

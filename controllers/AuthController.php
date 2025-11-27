@@ -200,9 +200,9 @@ class AuthController extends BaseController
         ]);
         
         if ($this->isAjaxRequest()) {
-            $this->sendSuccessResponse(['redirect' => BASE_URL . 'views/partials/menu.php'], 'Inicio de sesión exitoso');
+            $this->sendSuccessResponse(['redirect' => BASE_URL . 'includes/menu.php'], 'Inicio de sesión exitoso');
         } else {
-            header("Location: " . BASE_URL . "views/partials/menu.php");
+            header("Location: " . BASE_URL . "includes/menu.php");
             exit();
         }
     }

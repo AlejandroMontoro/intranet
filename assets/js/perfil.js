@@ -36,25 +36,27 @@ function editarPerfil() {
         emailInput.classList.add('border-primary');
         emailInput.focus();
         
-        // Mostrar botones de edición
-        document.getElementById('botonesEdicion').classList.remove('d-none');
+        // Mostrar acciones de edición en el encabezado
+        const actions = document.getElementById('editActions');
+        const badge = document.getElementById('editBadge');
+        if (actions) actions.classList.remove('d-none');
+        if (badge) badge.classList.remove('d-none');
         
-        // Cambiar texto del botón principal
-        btnEditar.innerHTML = '<i class="bi bi-x-lg me-1"></i>Cancelar';
-        btnEditar.className = 'btn btn-outline-secondary btn-sm';
+        // Ocultar botón "Editar" mientras está activo el modo de edición
+        // para evitar duplicar acciones de "Cancelar" en el encabezado
+        btnEditar.classList.add('d-none');
     } else {
         // Cancelar edición
         cancelarEdicion();
     }
 
-    console.log('Modo edición:', modoEdicion ? 'activado' : 'desactivado');
+    // Log de depuración removido
 }
 
 /**
  * Guarda los cambios del perfil (solo email)
  */
 function guardarPerfil() {
-    console.log('guardarPerfil() ejecutándose...');
     // Limpiar errores previos
     limpiarErrores();
     
@@ -107,7 +109,7 @@ function guardarPerfil() {
                 // Remover cualquier foco antes de cancelar edición
                 if (document.activeElement && document.activeElement !== document.body) {
                     document.activeElement.blur();
-                    console.log('🎯 Foco removido antes de cancelar edición');
+                    // Log de depuración removido
                 }
                 cancelarEdicion();
             }, 100);
@@ -129,7 +131,7 @@ function guardarPerfil() {
  * Cancela la edición y restaura los valores originales
  */
 function cancelarEdicion() {
-    console.log('🚫 cancelarEdicion() ejecutándose...');
+    // Log de depuración removido
     modoEdicion = false;
 
     // Restaurar datos originales solo del email
@@ -140,19 +142,24 @@ function cancelarEdicion() {
     emailInput.setAttribute('readonly', true);
     emailInput.classList.remove('border-primary', 'is-invalid');
 
-    // Ocultar botones de edición
-    document.getElementById('botonesEdicion').classList.add('d-none');
+    // Ocultar acciones de edición del encabezado
+    const actions = document.getElementById('editActions');
+    const badge = document.getElementById('editBadge');
+    if (actions) actions.classList.add('d-none');
+    if (badge) badge.classList.add('d-none');
     
     // Restaurar botón principal
     const btnEditar = document.getElementById('btnEditarPerfil');
     btnEditar.innerHTML = '<i class="bi bi-pencil me-1"></i>Editar';
     btnEditar.className = 'btn btn-outline-primary btn-sm';
     btnEditar.disabled = false;
+    // Volver a mostrar el botón "Editar" ocultado durante el modo de edición
+    btnEditar.classList.remove('d-none');
     
     // Asegurar que el botón no tenga foco para evitar conflictos con modales
     if (btnEditar === document.activeElement) {
         btnEditar.blur();
-        console.log('🎯 Foco removido del botón editar restaurado');
+        // Log de depuración removido
     }
 
     // Limpiar mensajes de error
@@ -166,10 +173,10 @@ function cancelarEdicion() {
     // Re-registrar event listeners después de modificar el DOM
     setTimeout(() => {
         registrarEventListenersPerfil();
-        console.log('🔄 Event listeners re-registrados después de cancelar edición');
+        // Log de depuración removido
     }, 10);
 
-    console.log('❌ Edición cancelada');
+    // Log de depuración removido
 }
 
 /**
@@ -255,7 +262,6 @@ function verHistorialSesiones() {
  * Reemplaza la función deprecated que usaba modales dinámicos
  */
 function mostrarMensaje(mensaje, tipo = 'info') {
-    console.log('🔍 mostrarMensaje llamado:', { mensaje, tipo });
     
     let modalId, mensajeId;
     
@@ -279,19 +285,16 @@ function mostrarMensaje(mensaje, tipo = 'info') {
             break;
     }
     
-    console.log('🎯 Modal seleccionado:', { modalId, mensajeId });
+    // Log de depuración removido
     
     // Establecer el mensaje y mostrar el modal
     const mensajeElement = document.getElementById(mensajeId);
     const modalElement = document.getElementById(modalId);
     
-    console.log('🔍 Elementos encontrados:', { 
-        mensajeElement: !!mensajeElement, 
-        modalElement: !!modalElement 
-    });
+    // Log de depuración removido
     
     if (mensajeElement && modalElement) {
-        console.log('✅ Elementos OK, procediendo...');
+        // Log de depuración removido
         // Configurar el mensaje
     mensajeElement.textContent = mensaje;
     
@@ -334,7 +337,6 @@ function togglePassword(inputId, iconId) {
 
 // Función para registrar event listeners (para carga dinámica)
 function registrarEventListenersPerfil() {
-    console.log('Registrando event listeners del perfil...');
     
     // Event listeners para los botones del perfil usando la función utilitaria
     const editarRegistrado = registrarEventListener('btnEditarPerfil', 'click', editarPerfil);
@@ -342,9 +344,7 @@ function registrarEventListenersPerfil() {
     registrarEventListener('btnCancelarEdicion', 'click', cancelarEdicion);
     registrarEventListener('btnCambiarPassword', 'click', cambiarPassword);
     
-    if (editarRegistrado) {
-        console.log('Event listener agregado al botón editar');
-    }
+    // Log de depuración removido
     
     // Agregar validación en tiempo real para el email
     const emailField = document.getElementById('email');
@@ -356,18 +356,15 @@ function registrarEventListenersPerfil() {
     }
     
     // Event listeners para mostrar/ocultar contraseñas
-    const toggleButtons = document.querySelectorAll('[data-toggle-password]');
-    toggleButtons.forEach(button => {
-        button.removeEventListener('click', togglePasswordHandler);
-        button.addEventListener('click', togglePasswordHandler);
-    });
+    // Nota: En esta vista los botones usan `onclick` inline con `togglePassword`,
+    // por lo que no es necesario registrar listeners adicionales.
 
     // Recargar actividad reciente si el timeline existe
     const timelineEl = document.getElementById('actividadRecienteTimeline');
     if (timelineEl) {
         try {
             cargarActividadReciente();
-            console.log('🔄 Timeline de actividad reciente recargado');
+            // Log de depuración removido
         } catch (e) {
             console.error('No se pudo recargar la actividad reciente:', e);
         }
@@ -393,16 +390,10 @@ function validarEmailTiempoReal() {
     }
 }
 
-// Función separada para manejar toggle de contraseñas
-function togglePasswordHandler() {
-    const targetId = this.getAttribute('data-toggle-password');
-    const iconId = this.querySelector('i').id;
-    togglePassword(targetId, iconId);
-}
+// Eliminado handler redundante: se usa `togglePassword` directamente desde `onclick` en la vista.
 
 // Inicialización cuando el DOM esté listo
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('✅ Script de perfil cargado correctamente');
     registrarEventListenersPerfil();
 
     // Cargar actividad reciente desde bitácora
@@ -500,19 +491,11 @@ function mapTipoToClass(tipo) {
 }
 
 /**
- * Formatear fecha a dd/mm/yyyy HH:MM
+ * Mostrar la fecha tal cual viene de la BD
  */
 function formatFecha(fechaStr) {
     if (!fechaStr) return 'Fecha no disponible';
-    const d = new Date(fechaStr.replace(' ', 'T'));
-    if (isNaN(d.getTime())) return fechaStr;
-    const pad = n => String(n).padStart(2, '0');
-    const dd = pad(d.getDate());
-    const mm = pad(d.getMonth() + 1);
-    const yyyy = d.getFullYear();
-    const hh = pad(d.getHours());
-    const min = pad(d.getMinutes());
-    return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+    return fechaStr;
 }
 
 /**

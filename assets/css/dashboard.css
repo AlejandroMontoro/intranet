@@ -20,7 +20,18 @@ body {
     text-align: center;
     border-bottom: 1px solid rgba(255, 255, 255, 0.2);
     flex-shrink: 0;
-    background-color: var(--sidebar-bg);
+    background: var(--sidebar-bg);
+    position: relative;
+}
+
+.sidebar-header::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--brand-accent);
 }
 
 .sidebar-header h5 {
@@ -182,7 +193,7 @@ body {
     --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
 }
 
-/* Nuevos temas coherentes con la paleta del sistema */
+/* Temas coherentes */
 #sidebar.sidebar--secondary {
     --sidebar-bg: #6c757d; /* Bootstrap secondary */
     --sidebar-color: #ffffff;
@@ -206,6 +217,89 @@ body {
     --sidebar-hover-bg: #e86e4b;
     --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
 }
+
+/* Paletas adicionales */
+#sidebar.sidebar--serdina-gold {
+    --sidebar-bg: #B89D27;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #CBA741;
+    --sidebar-hover-bg: #A77E21;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+#sidebar.sidebar--charcoal {
+    --sidebar-bg: #262425;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #3A3839;
+    --sidebar-hover-bg: #1E1D1D;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+#sidebar.sidebar--gray-98 {
+    --sidebar-bg: #959697;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #A7A8A9;
+    --sidebar-hover-bg: #868788;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+#sidebar.sidebar--jet {
+    --sidebar-bg: #1D1E1C;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #30312F;
+    --sidebar-hover-bg: #131413;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+#sidebar.sidebar--rc-red {
+    --sidebar-bg: #E2211C;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #E94B46;
+    --sidebar-hover-bg: #C61B17;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+#sidebar.sidebar--rc-blue {
+    --sidebar-bg: #005CB9;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #1A71C2;
+    --sidebar-hover-bg: #004C97;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+#sidebar.sidebar--kwx-red {
+    --sidebar-bg: #ED1C24;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #F0474D;
+    --sidebar-hover-bg: #C9181F;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+#sidebar.sidebar--cordina-red {
+    --sidebar-bg: #D90D1E;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #E03949;
+    --sidebar-hover-bg: #B20B18;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+#sidebar.sidebar--cordina-green {
+    --sidebar-bg: #007220;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #1A8235;
+    --sidebar-hover-bg: #005E1A;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+#sidebar.sidebar--oceano-blue {
+    --sidebar-bg: #0078BF;
+    --sidebar-color: #ffffff;
+    --sidebar-active-bg: #1A8CCD;
+    --sidebar-hover-bg: #0066A1;
+    --sidebar-scroll-bg: rgba(255, 255, 255, 0.15);
+}
+
+/* Paleta individual y sobria */
 
 .main-content {
     padding: 30px;

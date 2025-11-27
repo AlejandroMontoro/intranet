@@ -212,13 +212,13 @@
     const filas = eventos.map(evt => `
       <tr>
         <td>${formatearFecha(evt.fecha)}</td>
+        <td>${evt.usuario_id || ''}</td>
         <td>${evt.usuario || ''}</td>
         <td>${evt.accion || ''}</td>
         <td class="text-center">${evt.estado || ''}</td>
         <td>${evt.descripcion || ''}</td>
         <td>${evt.recurso || ''}</td>
         <td><small>${evt.ruta || ''}</small></td>
-        <td>${evt.origen || ''}</td>
         <td>${evt.ip || ''}</td>
       </tr>
     `).join('');
@@ -240,13 +240,13 @@
         <thead>
           <tr>
             <th>${H.fecha || 'Fecha'}</th>
+            <th>${H.usuario_id || 'Usuario ID'}</th>
             <th>${H.usuario || 'Usuario'}</th>
             <th>${H.accion || 'Acción'}</th>
             <th>${H.estado || 'Estado'}</th>
             <th>${H.descripcion || 'Descripción'}</th>
             <th>${H.recurso || 'Recurso'}</th>
             <th>${H.ruta || 'Ruta'}</th>
-            <th>${H.origen || 'Origen'}</th>
             <th>${H.ip || 'IP'}</th>
           </tr>
         </thead>
@@ -282,8 +282,8 @@
       order: [[0, 'desc']],
       pageLength: 10,
       columnDefs: [
-        { targets: [3], orderable: false }, // Estado con badge
-        { targets: [6], render: function(data){ return data; } } // Mantener ruta como texto
+        { targets: [4], orderable: false }, // Estado con badge (índice ajustado)
+        { targets: [7], render: function(data){ return data; } } // Mantener ruta como texto (índice ajustado)
       ],
       // Sin Buttons: exportación solo por toolbar CSV
     });
@@ -298,16 +298,16 @@
     
 
     // Construir filas como texto plano
-    const headers = [H.fecha || 'Fecha', H.usuario || 'Usuario', H.accion || 'Acción', H.estado || 'Estado', H.descripcion || 'Descripción', H.recurso || 'Recurso', H.ruta || 'Ruta', H.origen || 'Origen', H.ip || 'IP'];
+    const headers = [H.fecha || 'Fecha', H.usuario_id || 'Usuario ID', H.usuario || 'Usuario', H.accion || 'Acción', H.estado || 'Estado', H.descripcion || 'Descripción', H.recurso || 'Recurso', H.ruta || 'Ruta', H.ip || 'IP'];
     const rows = eventos.map(e => [
       formatearFecha(e.fecha),
+      (e.usuario_id||''),
       (e.usuario||''),
       (e.accion||''),
       (e.estado||''),
       (e.descripcion||''),
       (e.recurso||''),
       (e.ruta||''),
-      (e.origen||''),
       (e.ip||'')
     ]);
 
@@ -337,6 +337,8 @@
 
     if (btnCopy) {
       btnCopy.addEventListener('click', async () => {
+        // Mantener sesión activa justo antes de copiar/exportar
+        try { if (window.sessionManager && typeof window.sessionManager.keepSessionAlive === 'function') { window.sessionManager.keepSessionAlive(); } } catch (_) {}
         try {
           const text = [headers.join('\t')].concat(rows.map(r => r.join('\t'))).join('\n');
           if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -357,6 +359,8 @@
 
     if (btnCsv) {
       btnCsv.addEventListener('click', () => {
+        // Mantener sesión activa justo antes de descargar CSV
+        try { if (window.sessionManager && typeof window.sessionManager.keepSessionAlive === 'function') { window.sessionManager.keepSessionAlive(); } } catch (_) {}
         download('bitacora_usuarios.csv', toCSV(), 'text/csv;charset=utf-8');
       });
     }

@@ -40,7 +40,7 @@ try {
                 exit();
             }
             // Si es administrador, continuar al menú unificado
-            header("Location: views/partials/menu.php");
+            header("Location: includes/menu.php");
             exit();
         } else {
             // No hay sesión, redirigir al login
@@ -51,7 +51,7 @@ try {
         // Modo mantenimiento desactivado, lógica normal
         if (isset($_SESSION['usuario']) && isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])) {
             // Usuario autenticado, redirige al menú unificado
-            header("Location: views/partials/menu.php");
+            header("Location: includes/menu.php");
             exit();
         } else {
             // Usuario no autenticado, redirige al login

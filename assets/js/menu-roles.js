@@ -424,7 +424,7 @@ function ejecutarEliminacion(rolId, menuId) {
         menu_id: menuId
     };
 
-    console.log('Ejecutando eliminación:', data);
+    // Ejecutando eliminación
 
     standardFetch(getControllerPath() + '?accion=remove', {
         method: 'DELETE',
@@ -434,7 +434,7 @@ function ejecutarEliminacion(rolId, menuId) {
         body: JSON.stringify(data)
     })
     .then(response => {
-        console.log('Datos de respuesta:', response);
+        // Datos de respuesta
         if (response.success) {
             // Recargar datos (sin estadísticas)
             cargarAsignaciones();

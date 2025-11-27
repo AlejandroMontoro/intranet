@@ -1,22 +1,34 @@
 <?php
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/BaseController.php';
+require_once __DIR__ . '/../helpers/BitacoraServicio.php';
 
 /**
  * Controlador para el Dashboard
  * Maneja las estadísticas y datos del dashboard principal
  */
 class DashboardController extends BaseController {
+    private $bitacora;
     
     public function __construct() {
         parent::__construct();
+        $this->bitacora = new BitacoraServicio();
     }
     
     /**
      * Procesar las peticiones del dashboard
      */
     public function procesarPeticion() {
+        // Requiere sesión activa para consultar datos del dashboard
+        if (!$this->requireAuthentication()) {
+            return;
+        }
+
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->bitacora->registrarEvento('DASHBOARD_PETICION', 'denegado', [
+                'tipo_recurso' => 'dashboard',
+                'descripcion' => 'Método no permitido'
+            ]);
             $this->sendErrorResponse('Método no permitido', 405, 'METHOD_NOT_ALLOWED');
             return;
         }
@@ -35,6 +47,10 @@ class DashboardController extends BaseController {
                 $this->obtenerDatosGraficos();
                 break;
             default:
+                $this->bitacora->registrarEvento('DASHBOARD_PETICION', 'denegado', [
+                    'tipo_recurso' => 'dashboard',
+                    'descripcion' => 'Acción no válida'
+                ]);
                 $this->sendErrorResponse('Acción no válida', 400, 'INVALID_ACTION');
         }
     }
@@ -45,23 +61,23 @@ class DashboardController extends BaseController {
     private function obtenerEstadisticas() {
         try {
             // Total de usuarios
-            $stmt = $this->conn->prepare("SELECT COUNT(*) as total FROM usuarios WHERE estatus != 'B'");
+        $stmt = $this->conn->prepare("SELECT COUNT(*) as total FROM `core_usuarios` WHERE estatus != 'B'");
             $stmt->execute();
             $total_usuarios = $stmt->get_result()->fetch_assoc()['total'];
             
             // Usuarios activos
-            $stmt = $this->conn->prepare("SELECT COUNT(*) as total FROM usuarios WHERE estatus = 'A'");
+        $stmt = $this->conn->prepare("SELECT COUNT(*) as total FROM `core_usuarios` WHERE estatus = 'A'");
             $stmt->execute();
             $usuarios_activos = $stmt->get_result()->fetch_assoc()['total'];
             
             // Total de roles
-            $stmt = $this->conn->prepare("SELECT COUNT(*) as total FROM roles WHERE estatus != 'B'");
+        $stmt = $this->conn->prepare("SELECT COUNT(*) as total FROM `core_roles` WHERE estatus != 'B'");
             $stmt->execute();
             $total_roles = $stmt->get_result()->fetch_assoc()['total'];
             
             
             // Último acceso de usuarios (últimos 7 días)
-            $stmt = $this->conn->prepare("SELECT COUNT(*) as total FROM usuarios WHERE ultimo_login >= DATE_SUB(NOW(), INTERVAL 7 DAY) AND estatus = 'A'");
+        $stmt = $this->conn->prepare("SELECT COUNT(*) as total FROM `core_usuarios` WHERE ultimo_login >= DATE_SUB(NOW(), INTERVAL 7 DAY) AND estatus = 'A'");
             $stmt->execute();
             $usuarios_activos_semana = $stmt->get_result()->fetch_assoc()['total'];
             
@@ -79,10 +95,18 @@ class DashboardController extends BaseController {
                 ]
             ];
             
+            $this->bitacora->registrarEvento('DASHBOARD_ESTADISTICAS', 'exito', [
+                'tipo_recurso' => 'dashboard',
+                'descripcion' => 'Consulta de estadísticas generales'
+            ]);
             $this->sendSuccessResponse($estadisticas);
             
         } catch (Exception $e) {
             error_log("Error al obtener estadísticas: " . $e->getMessage());
+            $this->bitacora->registrarEvento('DASHBOARD_ESTADISTICAS', 'error', [
+                'tipo_recurso' => 'dashboard',
+                'descripcion' => $e->getMessage()
+            ]);
             $this->sendErrorResponse('Error al obtener estadísticas del sistema', 500, 'SERVER_ERROR');
         }
     }
@@ -101,7 +125,7 @@ class DashboardController extends BaseController {
                     CONCAT(nombres, ' ', apellidos) as detalle,
                     fecha_creacion as fecha,
                     'success' as tipo
-                FROM usuarios 
+            FROM `core_usuarios`
                 WHERE fecha_creacion >= DATE_SUB(NOW(), INTERVAL 30 DAY) 
                 AND estatus != 'B'
                 ORDER BY fecha_creacion DESC 
@@ -120,7 +144,7 @@ class DashboardController extends BaseController {
                     nombre as detalle,
                     fecha_creacion as fecha,
                     'primary' as tipo
-                FROM roles 
+            FROM `core_roles`
                 WHERE fecha_creacion >= DATE_SUB(NOW(), INTERVAL 30 DAY) 
                 AND estatus != 'B'
                 ORDER BY fecha_creacion DESC 
@@ -139,7 +163,7 @@ class DashboardController extends BaseController {
                     CONCAT(nombres, ' ', apellidos) as detalle,
                     ultimo_login as fecha,
                     'info' as tipo
-                FROM usuarios 
+            FROM `core_usuarios`
                 WHERE ultimo_login IS NOT NULL 
                 AND estatus = 'A'
                 ORDER BY ultimo_login DESC 
@@ -159,10 +183,18 @@ class DashboardController extends BaseController {
             // Limitar a 10 actividades más recientes
             $actividades = array_slice($actividades, 0, 10);
             
+            $this->bitacora->registrarEvento('DASHBOARD_ACTIVIDAD', 'exito', [
+                'tipo_recurso' => 'dashboard',
+                'descripcion' => 'Consulta de actividad reciente'
+            ]);
             $this->sendSuccessResponse($actividades);
             
         } catch (Exception $e) {
             error_log("Error al obtener actividad reciente: " . $e->getMessage());
+            $this->bitacora->registrarEvento('DASHBOARD_ACTIVIDAD', 'error', [
+                'tipo_recurso' => 'dashboard',
+                'descripcion' => $e->getMessage()
+            ]);
             $this->sendErrorResponse('Error al obtener actividad reciente', 500, 'SERVER_ERROR');
         }
     }
@@ -179,7 +211,7 @@ class DashboardController extends BaseController {
                 SELECT 
                     DATE_FORMAT(fecha_creacion, '%Y-%m') as mes,
                     COUNT(*) as cantidad
-                FROM usuarios 
+            FROM `core_usuarios`
                 WHERE fecha_creacion >= DATE_SUB(NOW(), INTERVAL 6 MONTH) 
                 AND estatus != 'B'
                 GROUP BY DATE_FORMAT(fecha_creacion, '%Y-%m')
@@ -202,7 +234,7 @@ class DashboardController extends BaseController {
                         ELSE 'Otros'
                     END as estatus_nombre,
                     COUNT(*) as cantidad
-                FROM usuarios 
+            FROM `core_usuarios`
                 WHERE estatus != 'B'
                 GROUP BY estatus
             ");
@@ -219,8 +251,8 @@ class DashboardController extends BaseController {
                 SELECT 
                     r.nombre,
                     COUNT(ur.usuario_id) as cantidad_usuarios
-                FROM roles r
-                LEFT JOIN usuario_roles ur ON r.id = ur.rol_id
+        FROM `core_roles` r
+        LEFT JOIN `core_usuario_roles` ur ON r.id = ur.rol_id
                 WHERE r.estatus = 'A'
                 GROUP BY r.id, r.nombre
                 ORDER BY cantidad_usuarios DESC
@@ -234,10 +266,18 @@ class DashboardController extends BaseController {
             }
             $graficos['roles_distribucion'] = $roles_distribucion;
             
+            $this->bitacora->registrarEvento('DASHBOARD_GRAFICOS', 'exito', [
+                'tipo_recurso' => 'dashboard',
+                'descripcion' => 'Consulta de datos para gráficos'
+            ]);
             $this->sendSuccessResponse($graficos);
             
         } catch (Exception $e) {
             error_log("Error al obtener datos de gráficos: " . $e->getMessage());
+            $this->bitacora->registrarEvento('DASHBOARD_GRAFICOS', 'error', [
+                'tipo_recurso' => 'dashboard',
+                'descripcion' => $e->getMessage()
+            ]);
             $this->sendErrorResponse('Error al obtener datos de gráficos', 500, 'SERVER_ERROR');
         }
     }

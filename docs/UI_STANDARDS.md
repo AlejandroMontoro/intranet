@@ -1,8 +1,15 @@
-# Estándares de UI para SES Nómina
+# Estándares de UI (Core)
+
+## Políticas Clave (Frontend)
+- jQuery: usar únicamente para DataTables; evitar jQuery en nuevos módulos.
+- Modales: preferir modales estáticos en HTML; usar `ModalHandler` para mensajes efímeros y confirmaciones.
+- Fallback: si Bootstrap no está disponible, `ModalHandler` usa `alert/confirm` nativos para asegurar compatibilidad.
+- Textos centralizados: usar `window.MESSAGES` (frontend) y `getMsg()` (backend) para etiquetas y títulos en UI; evitar literales.
+- Fetch: usar `standardFetch` para peticiones que requieren manejo uniforme de errores y `BASE_URL`; `fetch` directo en casos simples.
 
 ## Guía de Implementación para Nuevas Páginas
 
-Esta guía establece los estándares visuales y de experiencia de usuario que deben aplicarse a todas las páginas del sistema SES Nómina.
+Esta guía establece los estándares visuales y de experiencia de usuario que deben aplicarse a todas las páginas del sistema Core.
 
 ## Estructura de Página Estándar
 
@@ -240,9 +247,12 @@ modal.show();
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <!-- No literales: usar getMsg/MESSAGES para textos -->
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  <?php echo getMsg('generales.accionCancelar', 'Cancelar'); ?>
+                </button>
                 <button type="button" class="btn btn-primary" id="btn[Accion]">
-                    <i class="bi bi-[icono] me-1"></i>[Texto Botón]
+                    <i class="bi bi-[icono] me-1"></i><?php echo getMsg('views.[modulo].modal.btnGuardar', 'Guardar'); ?>
                 </button>
             </div>
         </div>
@@ -257,16 +267,18 @@ modal.show();
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-warning text-dark">
-                <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Confirmar Acción</h5>
+                <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i><?php echo getMsg('common.advertenciaTitle', 'Advertencia'); ?></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p id="mensajeConfirmar[Accion]" class="mb-0"></p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                  <?php echo getMsg('generales.accionCancelar', 'Cancelar'); ?>
+                </button>
                 <button type="button" class="btn btn-warning" id="btnConfirmar[Accion]">
-                    <i class="bi bi-check me-1"></i>Confirmar
+                    <i class="bi bi-check me-1"></i><?php echo getMsg('generales.accionConfirmar', 'Confirmar'); ?>
                 </button>
             </div>
         </div>
@@ -331,6 +343,7 @@ function mostrarModal(modalId) {
 Para asegurar consistencia y evitar estilos inline, usa las utilidades CSS provistas en `assets/css/ui-utilities.css` junto con utilidades nativas de Bootstrap.
 
 ### Tamaños y ajuste
+Conjunto aprobado de utilidades en `assets/css/ui-utilities.css` (evitar crear nuevas sin necesidad):
 - `max-h-50`, `max-h-60`, `max-h-200`, `max-h-300`: alturas máximas
 - `max-w-120`, `max-w-200`: anchos máximos
 - `h-auto` (Bootstrap): altura automática
@@ -391,7 +404,7 @@ Ejemplo — Leyendas de calendario:
 - No mostrar datos sensibles en mensajes UI (contraseñas, tokens, secretos).
 - Alinear mensajes de éxito/error con los eventos registrados en Bitácora.
 - Para Menús, las acciones `crear/actualizar/eliminar/obtener` se auditan con `tipo_recurso='menu'`.
-- Referencias: ver `README.md` (sección Auditoría) y `CODE_QUALITY_GUIDE.md`.
+- Referencias: ver `README.md` (sección Auditoría) y `docs/CODE_QUALITY_GUIDE.md`.
 ## Estándares de inclusión de scripts y modularización (Configuración)
 
 - Scripts por vista:
@@ -413,3 +426,9 @@ Ejemplo — Leyendas de calendario:
   - Reutilización comprobada en 2+ módulos antes de extraer utilidades.
   - Mantener compatibilidad con eventos inline del HTML si se mueven funciones.
   - Priorizar claridad y mantenimiento sobre abstracciones prematuras.
+## Color del menú lateral
+
+- Fuente de verdad: `\$systemConfig['color_menu']`.
+- Constante de conveniencia: `APP_COLOR_MENU` para contextos sin `\$systemConfig` (bootstrap temprano, scripts puntuales).
+- No usar `APP_TOPBAR_THEME`; quedó deprecada tras la migración a `color_menu`.
+- Los valores permitidos se validan en `controllers/ConfiguracionSistemaController.php`. Usa solo opciones soportadas por el tema del sidebar.

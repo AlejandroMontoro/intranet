@@ -5,6 +5,10 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 require_once __DIR__ . '/../config/config.php';
 $systemConfig = getSystemConfig();
+// Selección automática del dashboard: básico por defecto, principal si nombre/descr están definidos
+$defaultDashboard = isBasicDashboardMode($systemConfig)
+    ? 'views/dashboard_basic.php'
+    : 'views/dashboard.php';
 require_once __DIR__ . '/../models/MenuModel.php';
 require_once __DIR__ . '/AvatarRender.php';
 
@@ -75,9 +79,10 @@ foreach ($menus as $menu) {
 <body data-session-timeout="<?php echo ($systemConfig['session_timeout_minutos'] ?? SESSION_TIMEOUT_DEFAULT) * 60; ?>">
 
     <?php 
-        // Tema para menú lateral (usa campo topbar_theme como selector de color del sidebar)
-        $sidebarTheme = isset($systemConfig['topbar_theme']) ? strtolower($systemConfig['topbar_theme']) : 'default';
-        $sidebarTheme = in_array($sidebarTheme, ['default','dark','primary','indigo','success','navy','secondary','danger','orange']) ? $sidebarTheme : 'default';
+        // Tema para menú lateral (usa campo color_menu como selector de color del sidebar)
+        $sidebarTheme = isset($systemConfig['color_menu']) ? strtolower($systemConfig['color_menu']) : 'default';
+        // Validar contra paleta centralizada
+        $sidebarTheme = in_array($sidebarTheme, ALLOWED_SIDEBAR_THEMES) ? $sidebarTheme : 'default';
         $sidebarClass = 'sidebar--' . $sidebarTheme;
     ?>
 
@@ -164,36 +169,12 @@ foreach ($menus as $menu) {
                             <span class="d-md-none"><?php echo defined('ROL_NOMBRE') ? ROL_NOMBRE : 'Usuario'; ?></span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userDropdown">
-                            <li class="dropdown-header">
-                                <div class="d-flex align-items-center">
-                                    <?php echo renderUserAvatar(); ?>
-                                    <div class="ms-2">
-                                        <div class="fw-semibold small">
-                                            <?php 
-                                            if ($userData && isset($userData['nombres'])) {
-                                                echo htmlspecialchars($userData['nombres'] . ' ' . ($userData['apellidos'] ?? ''));
-                                            } else {
-                                                echo 'Usuario';
-                                            }
-                                            ?>
-                                        </div>
-                                        <div class="text-muted small">
-                                            <?php 
-                                            if ($userData && isset($userData['email'])) {
-                                                echo htmlspecialchars($userData['email']);
-                                            }
-                                            ?>
-                                        </div>
-                                    </div>
-                                </div>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="#" data-url="../views/usuarios/perfil.php"><i class="bi bi-person me-2"></i> Mi Perfil</a></li>
                             <li><a class="dropdown-item" href="#" onclick="mostrarInfoSistema()"><i class="bi bi-info-circle me-2"></i> Información del Sistema</a></li>
                             <li>
                                 <hr class="dropdown-divider">
                             </li>
-                        <li><a class="dropdown-item text-danger" href="<?php echo BASE_URL; ?>controllers/logout.php"><i class="bi bi-box-arrow-right me-2"></i> Cerrar sesión</a></li>
+                         <li><a class="dropdown-item text-danger" href="<?php echo BASE_URL; ?>controllers/logout.php"><i class="bi bi-box-arrow-right me-2"></i> Cerrar sesión</a></li>
                         </ul>
                     </div>
                 </div>
@@ -247,51 +228,28 @@ foreach ($menus as $menu) {
         }
 
         const BASE_URL = '<?php echo BASE_URL; ?>';
-        const DEFAULT_DASHBOARD_URL = '<?php
-            $nombreSistema = trim($systemConfig['nombre_sistema'] ?? '');
-            $descripcionSistema = trim($systemConfig['descripcion_sistema'] ?? '');
-            $sinNombre = ($nombreSistema === '' || strcasecmp($nombreSistema, 'Por definir') === 0);
-            // Tratar descripciones placeholder como "no definidas"
-            $descLower = strtolower($descripcionSistema);
-            $sinDescripcion = ($descLower === ''
-                || $descLower === 'por definir'
-                || $descLower === 'infraestructura crítica del sistema.'
-                || $descLower === 'infraestructura critica del sistema.'
-            );
-            $isCoreMode = ($sinNombre && $sinDescripcion);
-            echo $isCoreMode ? 'views/dashboard_core.php' : 'views/dashboard.php';
-        ?>';
-        const IS_CORE_MODE = <?php
-            $nombreSistema2 = trim($systemConfig['nombre_sistema'] ?? '');
-            $descripcionSistema2 = trim($systemConfig['descripcion_sistema'] ?? '');
-            $sinNombre2 = ($nombreSistema2 === '' || strcasecmp($nombreSistema2, 'Por definir') === 0);
-            $descLower2 = strtolower($descripcionSistema2);
-            $sinDescripcion2 = ($descLower2 === ''
-                || $descLower2 === 'por definir'
-                || $descLower2 === 'infraestructura crítica del sistema.'
-                || $descLower2 === 'infraestructura critica del sistema.'
-            );
-            $isCoreMode2 = ($sinNombre2 && $sinDescripcion2);
-            echo $isCoreMode2 ? 'true' : 'false';
-        ?>;
-
-        function resolveUrl(url) {
-            if (!url) return '';
-            const original = String(url);
-            if (/^https?:\/\//i.test(original)) return original;
-            const clean = original.replace(/^\/+/, '').replace(/^(\.\.\/+)+/, '').replace(/^\.\//, '');
-            try {
-                return new URL(clean, BASE_URL).toString();
-            } catch (e) {
-                return BASE_URL + clean;
-            }
-        }
+        const DEFAULT_DASHBOARD_URL = '<?php echo $defaultDashboard; ?>';
 
         document.addEventListener('DOMContentLoaded', function() {
+            // Limpieza defensiva al entrar al layout
+            if (typeof window.cleanupModalsAndBackdrops === 'function') {
+                window.cleanupModalsAndBackdrops();
+            }
             const contenedor = document.querySelector('.main-content .container-fluid');
 
             function cargarVista(url) {
-                const resolved = resolveUrl(url);
+                // Cerrar modales/backdrops antes de navegar entre vistas
+                if (typeof window.cleanupModalsAndBackdrops === 'function') {
+                    window.cleanupModalsAndBackdrops();
+                }
+                const resolved = (window.resolveUrl && typeof window.resolveUrl === 'function')
+                    ? window.resolveUrl(url)
+                    : (function(u){
+                        const s = String(u || '');
+                        if (/^https?:\/\//i.test(s)) return s;
+                        const clean = s.replace(/^\/+/, '').replace(/^(\.\.\/+)+/, '').replace(/^\.\//, '');
+                        try { return new URL(clean, BASE_URL).toString(); } catch(_){ return BASE_URL + clean; }
+                      })(url);
                 fetch(resolved, {
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest'
@@ -358,18 +316,7 @@ foreach ($menus as $menu) {
                     e.preventDefault();
                     const url = enlace.getAttribute('data-url');
                     if (url && url !== '#') {
-                        let targetUrl = url;
-                        if (IS_CORE_MODE) {
-                            const cleanUrl = String(url)
-                                .replace(/^\/+/, '')
-                                .replace(/^(\.\.\/+)+/, '')
-                                .replace(/^\.\//, '');
-                            const isDashboardPrincipal = /views\/dashboard\.php$/i.test(cleanUrl);
-                            if (isDashboardPrincipal) {
-                                targetUrl = 'views/dashboard_core.php';
-                            }
-                        }
-
+                        const targetUrl = url;
                         cargarVista(targetUrl);
                         
                         // Actualizar estado activo
@@ -388,7 +335,7 @@ foreach ($menus as $menu) {
             document.body.classList.toggle('sidebar-collapsed');
         });
 
-        // Función para mostrar información del sistema
+        // Función para mostrar información del sistema (incluye logo del sistema)
         function mostrarInfoSistema() {
             const modal = document.createElement('div');
             modal.className = 'modal fade';
@@ -400,13 +347,18 @@ foreach ($menus as $menu) {
                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                         </div>
                         <div class="modal-body">
+                            <div class="text-center mb-3">
+                                <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? APP_LOGO); ?>" 
+                                     alt="<?php echo getSystemNameOrDefault('Core'); ?>" 
+                                     class="img-fluid" style="max-height:64px; object-fit:contain;">
+                            </div>
                             <div class="row">
                                 <div class="col-sm-4"><strong>Sistema:</strong></div>
                                 <div class="col-sm-8"><?php echo getSystemNameOrDefault('Core'); ?></div>
                             </div>
                             <div class="row mt-2">
                                 <div class="col-sm-4"><strong>Versión:</strong></div>
-                                <div class="col-sm-8">1.0.0</div>
+                                <div class="col-sm-8"><?php echo $systemConfig['version_sistema'] ?? (defined('APP_VERSION') ? APP_VERSION : '1.0.0'); ?></div>
                             </div>
                             <div class="row mt-2">
                                 <div class="col-sm-4"><strong>Usuario:</strong></div>
@@ -424,8 +376,8 @@ foreach ($menus as $menu) {
                                 <div class="col-sm-8"><?php echo defined('ROL_NOMBRE') ? ROL_NOMBRE : 'Sin rol'; ?></div>
                             </div>
                             <div class="row mt-2">
-                                <div class="col-sm-4"><strong>Sesión iniciada:</strong></div>
-                                <div class="col-sm-8"><?php echo date('d/m/Y H:i:s', $_SESSION['login_time'] ?? time()); ?></div>
+                                        <div class="col-sm-4"><strong>Sesión iniciada:</strong></div>
+                                        <div class="col-sm-8"><?php echo date('Y-m-d H:i', $_SESSION['login_time'] ?? time()); ?></div>
                             </div>
                         </div>
                         <div class="modal-footer">

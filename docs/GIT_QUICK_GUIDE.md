@@ -1,6 +1,7 @@
-# Guía Rápida de Git para SES-Nómina
+# Guía Rápida de Git (Core)
 
-Esta guía te ayudará a usar los estándares de commit implementados en el proyecto SES-Nómina.
+Esta guía te ayudará a usar los estándares de commit implementados en el proyecto Core.
+Nota: adapta nombres y rutas al entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/ses-nomina` o `/ses-core`), y el nombre del sistema debe definirse en configuración (p.ej. `MAIL_FROM_NAME`).
 
 ## Comandos Básicos Configurados
 
@@ -61,14 +62,14 @@ git ci -m "feat(auth): implementar recuperación de contraseña"
 - **users**: Usuarios
 - **menus**: Menús del sistema
 - **config**: Configuración
-- **nomina**: Módulo de nóminas
+- **payroll**: Módulo de pagos/remuneraciones (usa nombre genérico si tu core no gestiona ese dominio)
 - **database**: Base de datos
 
 ## ✅ Ejemplos Prácticos
 
 ### Nuevas Funcionalidades
 ```bash
-git ci -m "feat(nomina): agregar cálculo de horas extras"
+git ci -m "feat(payroll): agregar cálculo de horas extras"
 git ci -m "feat(reportes): implementar exportación a Excel"
 git ci -m "feat(auth): agregar autenticación de dos factores"
 ```
@@ -136,7 +137,7 @@ git push                 # Enviar commits al repositorio remoto
 
 ## 📚 Recursos Adicionales
 
-- **COMMIT_STANDARDS.md**: Documentación completa de estándares
+- **docs/COMMIT_STANDARDS.md**: Documentación completa de estándares
 - **README.md**: Documentación del proyecto
 - **.gitmessage**: Plantilla de commit (se abre automáticamente)
 
@@ -157,7 +158,7 @@ git push                 # Enviar commits al repositorio remoto
 ### Sin Ámbito Específico
 ```
 ❌ Error: "feat: nueva funcionalidad"
-✅ Correcto: "feat(nomina): agregar cálculo de deducciones"
+✅ Correcto: "feat(payroll): agregar cálculo de deducciones"
 ```
 
 ## 💡 Consejos

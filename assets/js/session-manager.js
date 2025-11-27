@@ -36,10 +36,7 @@ class SessionManager {
         this.startSessionTimer();
         this.startPeriodicCheck();
         
-        console.log('SessionManager inicializado:');
-        console.log('   Duración de sesión:', this.config.sessionTimeoutMinutes, 'minutos');
-        console.log('   Advertencia en:', this.config.warningMinutes, 'minutos antes');
-        console.log('   Verificación cada:', this.config.checkInterval / 1000, 'segundos');
+        // Inicialización completada
     }
 
     /**
@@ -90,6 +87,11 @@ class SessionManager {
         } else {
             // Para sesiones más largas: advertir 10 minutos antes
             this.config.warningMinutes = 10;
+        }
+
+        // Salvaguarda: asegurar que el tiempo de advertencia sea menor al total de sesión
+        if (this.config.warningMinutes >= sessionMinutes) {
+            this.config.warningMinutes = Math.max(1, Math.floor(sessionMinutes - 1));
         }
     }
 
@@ -217,7 +219,7 @@ class SessionManager {
             this.logout();
         }, this.config.sessionTimeoutMs);
 
-        console.log('⏱️ Timer de sesión reseteado - Advertencia en:', this.config.warningMinutes, 'min, Logout en:', this.config.sessionTimeoutMinutes, 'min');
+        // Timer de sesión reseteado
     }
 
     /**
@@ -233,7 +235,7 @@ class SessionManager {
         // Iniciar countdown
         this.startCountdown();
         
-        console.log('⚠️ Mostrando advertencia de expiración de sesión');
+        // Mostrando advertencia de expiración de sesión
     }
 
     /**
@@ -272,7 +274,7 @@ class SessionManager {
             if (response.ok) {
                 // Reiniciar explícitamente el timer aunque el modal esté visible
                 this.resetSessionTimer(true);
-                console.log('✅ Sesión mantenida activa');
+                // Sesión mantenida activa
                 // Ocultar modal si Bootstrap está disponible
                 if (window.bootstrap && typeof window.bootstrap.Modal === 'function') {
                     const modal = window.bootstrap.Modal.getInstance(document.getElementById('sessionModal'));
@@ -281,15 +283,15 @@ class SessionManager {
             } else {
                 // Si el servidor indica no autorizado, forzar logout
                 if (response.status === 401) {
-                    console.log('🔒 Sesión inválida detectada durante keep-alive');
+                    // Sesión inválida detectada durante keep-alive
                     this.logout();
                 } else {
-                    console.warn('⚠️ Keep-alive respondió con estado:', response.status);
+                    // Keep-alive respondió con estado no esperado
                 }
             }
         } catch (error) {
             // No forzar logout por errores de red esporádicos
-            console.error('❌ Error de red en keep-alive:', error);
+            console.error('Error de red en keep-alive:', error);
             // Intentar verificación de sesión para confirmar estado
             this.checkSessionStatus();
         }
@@ -305,13 +307,29 @@ class SessionManager {
                 credentials: 'same-origin'
             });
             if (!response.ok) {
-                console.log('🔒 Sesión inválida detectada, redirigiendo...');
-                this.logout();
+                // Solo forzar logout en estados claramente de sesión inválida
+                if (response.status === 401 || response.status === 403) {
+                    this.logout();
+                } else {
+                    // No cerrar sesión por errores transitorios del servidor o red
+                    console.warn('Verificación de sesión no OK:', response.status);
+                }
                 return;
             }
-            const data = await response.json().catch(() => null);
-            if (!data || data.authenticated === false) {
-                console.log('🔒 Sesión no autenticada, redirigiendo...');
+            let data = null;
+            try {
+                data = await response.json();
+            } catch (e) {
+                // Evitar logout si la respuesta no es JSON pero el estado fue OK
+                console.warn('Respuesta de verificación no JSON:', e);
+                return;
+            }
+            if (!data) {
+                // Sin datos, asumir válido y reintentar en el siguiente ciclo
+                return;
+            }
+            if (data.authenticated === false || data.code === 'SESSION_EXPIRED') {
+                // Sesión no autenticada/expirada
                 this.logout();
                 return;
             }
@@ -322,10 +340,12 @@ class SessionManager {
                 this.adjustCheckInterval();
                 this.config.sessionTimeoutMs = this.config.sessionTimeoutMinutes * 60 * 1000;
                 this.config.warningTimeMs = this.config.sessionTimeoutMs - (this.config.warningMinutes * 60 * 1000);
+                // Reiniciar timers para aplicar la nueva configuración inmediatamente
+                this.resetSessionTimer(true);
             }
         } catch (error) {
             // Evitar forzar logout por fallas de red temporales
-            console.error('❌ Error de red al verificar sesión:', error);
+            console.error('Error de red al verificar sesión:', error);
         }
     }
 
@@ -343,7 +363,7 @@ class SessionManager {
      */
     logout() {
         this.clearTimers();
-        console.log('🚪 Cerrando sesión...');
+        // Cerrando sesión
         
         // Mostrar mensaje de carga
         document.body.innerHTML = `
@@ -388,7 +408,7 @@ class SessionManager {
      */
     destroy() {
         this.clearTimers();
-        console.log('🔐 SessionManager destruido');
+        // SessionManager destruido
     }
 }
 

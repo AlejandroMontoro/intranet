@@ -1,3 +1,6 @@
+# Plantilla de mensaje de commit (Core)
+# Consulta `docs/COMMIT_STANDARDS.md` y `docs/GIT_QUICK_GUIDE.md` para convenciones y ejemplos
+#
 # <tipo>(<ámbito>): <descripción>
 #
 # Tipos disponibles:
@@ -16,8 +19,8 @@
 # config   - Cambios en configuración
 #
 # Ámbitos comunes:
-# auth, users, menus, config, nomina, empleados, reportes
-# models, controllers, views, assets, database, security
+# auth, users, menus, config, models, controllers, views, assets, database, security
+# Nota: añade ámbitos de módulos reales según tu sistema (ej. payroll, empleados, reportes) y evita nombres acoplados si este repositorio se usa como core.
 #
 # Reglas:
 # - Usar imperativo: "agregar" no "agregado"

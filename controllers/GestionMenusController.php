@@ -38,6 +38,11 @@ class GestionMenusController extends BaseController
         
         // Verificar que sea una petición POST
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            // Auditoría: método no permitido
+            $this->bitacora->registrarEvento('MENU_PETICION', 'denegado', [
+                'tipo_recurso' => 'menu',
+                'descripcion' => getMsg('common.methodNotAllowed', 'Método no permitido')
+            ]);
             $this->sendErrorResponse(getMsg('common.methodNotAllowed', 'Método no permitido'), 405, 'METHOD_NOT_ALLOWED');
             return;
         }
@@ -45,6 +50,11 @@ class GestionMenusController extends BaseController
         $accion = isset($_POST['accion']) ? $_POST['accion'] : '';
         
         if (empty($accion)) {
+            // Auditoría: acción no especificada
+            $this->bitacora->registrarEvento('MENU_PETICION', 'denegado', [
+                'tipo_recurso' => 'menu',
+                'descripcion' => getMsg('common.invalidRequest', 'Acción no especificada')
+            ]);
             $this->sendErrorResponse(getMsg('common.invalidRequest', 'Acción no especificada'), 400, 'INVALID_REQUEST');
             return;
         }
@@ -76,11 +86,21 @@ class GestionMenusController extends BaseController
                     break;
                     
                     default:
+                    // Auditoría: acción inválida
+                    $this->bitacora->registrarEvento('MENU_PETICION', 'denegado', [
+                        'tipo_recurso' => 'menu',
+                        'descripcion' => getMsg('common.invalidAction', 'Acción no válida')
+                    ]);
                     $this->sendErrorResponse(getMsg('common.invalidAction', 'Acción no válida'), 400, 'INVALID_ACTION');
                     break;
             }
         } catch (Exception $e) {
             error_log("Error en GestionMenusController: " . $e->getMessage());
+            // Auditoría: error procesando petición
+            $this->bitacora->registrarEvento('MENU_PETICION', 'error', [
+                'tipo_recurso' => 'menu',
+                'descripcion' => getMsg('common.serverError', 'Excepción procesando petición')
+            ]);
             $this->sendErrorResponse(getMsg('common.serverError', 'Error interno del servidor'), 500, 'SERVER_ERROR');
         }
     }
@@ -91,8 +111,34 @@ class GestionMenusController extends BaseController
     private function obtenerMenus() 
     {
         $id = isset($_POST['id']) ? intval($_POST['id']) : 0;
-        $resultado = $id > 0 ? $this->menuModel->getMenuById($id) : $this->menuModel->getAllMenus();
-        $this->sendSuccessResponse($resultado);
+        try {
+            $resultado = $id > 0 ? $this->menuModel->getMenuById($id) : $this->menuModel->getAllMenus();
+
+            // Auditoría de consulta de menús
+            if ($id > 0) {
+                $this->bitacora->registrarEvento('MENU_CONSULTAR', 'exito', [
+                    'tipo_recurso' => 'menu',
+                    'id_recurso' => $id,
+                    'descripcion' => 'Consulta de menú por ID'
+                ]);
+            } else {
+                $this->bitacora->registrarEvento('MENU_CONSULTAR', 'exito', [
+                    'tipo_recurso' => 'menu',
+                    'descripcion' => 'Listado de menús',
+                    'cantidad' => is_array($resultado) ? count($resultado) : null
+                ]);
+            }
+
+            $this->sendSuccessResponse($resultado);
+        } catch (Exception $e) {
+            // Auditoría de error en consulta
+            $this->bitacora->registrarEvento('MENU_CONSULTAR', 'error', [
+                'tipo_recurso' => 'menu',
+                'id_recurso' => $id > 0 ? $id : null,
+                'descripcion' => 'Error al consultar menús'
+            ]);
+            $this->sendErrorResponse('Error al obtener menús', 500, 'SERVER_ERROR');
+        }
     }
 
     /**

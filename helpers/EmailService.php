@@ -1,13 +1,10 @@
 <?php
 require_once __DIR__ . '/../config/config.php';
 /**
- * Servicio de Email para el Sistema SES Nómina
+ * Servicio de Email del Sistema Core
  * 
  * Maneja el envío de correos electrónicos del sistema
- * Soporta tanto la función mail() nativa de PHP como configuración SMTP
- * 
- * @author Sistema SES Nómina
- * @version 1.0
+ * usando SMTP con autenticación cuando está disponible.
  */
 
 class EmailService {
@@ -34,7 +31,8 @@ class EmailService {
             'timeout' => 30
         ];
         
-        $this->fromEmail = $_ENV['MAIL_FROM_ADDRESS'] ?? 'noreply@ses-nomina.com';
+        // Evitar referencias por defecto a dominios específicos del contenedor
+        $this->fromEmail = $_ENV['MAIL_FROM_ADDRESS'] ?? 'noreply@localhost';
         $this->fromName = $_ENV['MAIL_FROM_NAME'] ?? getSystemNameOrDefault('Core');
     }
     
@@ -50,17 +48,23 @@ class EmailService {
      * Configura PHP para usar SMTP a través de sendmail
      */
     private function configurarSMTP() {
-
-        error_log("[SMTP DEBUG] Configurando SMTP...");
-        error_log("[SMTP DEBUG] Host: " . $this->config['host']);
-        error_log("[SMTP DEBUG] Username: " . $this->config['username']);
+        // Logs de configuración solo en modo debug
+        $debugEnabled = (defined('APP_DEBUG') && APP_DEBUG === true) || (isset($_ENV['APP_DEBUG']) && $_ENV['APP_DEBUG'] === true);
+        if ($debugEnabled) {
+            error_log("[SMTP DEBUG] Configurando SMTP...");
+            error_log("[SMTP DEBUG] Host: " . $this->config['host']);
+            // Evitar exponer password; username solo se muestra en modo debug
+            error_log("[SMTP DEBUG] Username: " . ($this->config['username'] !== '' ? '[configured]' : '[empty]'));
+        }
         
         // En Windows con XAMPP, usamos sendmail para SMTP con autenticación
         if (!empty($this->config['username']) && !empty($this->config['password'])) {
             // Configurar sendmail como método de envío
             $sendmailPath = '"C:\xampp\sendmail\sendmail.exe" -t';
             ini_set('sendmail_path', $sendmailPath);
-            error_log("[SMTP DEBUG] Configurado sendmail_path: " . $sendmailPath);
+            if ($debugEnabled) {
+                error_log("[SMTP DEBUG] Configurado sendmail_path: " . $sendmailPath);
+            }
             
             // Configurar sendmail.ini si existe
             $this->configurarSendmail();
@@ -68,12 +72,16 @@ class EmailService {
             // Fallback a configuración SMTP directa (sin autenticación)
             ini_set('SMTP', $this->config['host']);
             ini_set('smtp_port', $this->config['port']);
-            error_log("[SMTP DEBUG] Configurado SMTP directo: " . $this->config['host'] . ":" . $this->config['port']);
+            if ($debugEnabled) {
+                error_log("[SMTP DEBUG] Configurado SMTP directo: " . $this->config['host'] . ":" . $this->config['port']);
+            }
         }
         
         // Verificar configuración final
-        error_log("[SMTP DEBUG] sendmail_path final: " . ini_get('sendmail_path'));
-        error_log("[SMTP DEBUG] SMTP final: " . ini_get('SMTP'));
+        if ($debugEnabled) {
+            error_log("[SMTP DEBUG] sendmail_path final: " . ini_get('sendmail_path'));
+            error_log("[SMTP DEBUG] SMTP final: " . ini_get('SMTP'));
+        }
     }
     
     /**
@@ -111,7 +119,7 @@ class EmailService {
     }
     
     /**
-     * Envía un email de recuperación de contraseña
+     * Envía un email de recuperación de contraseña (contenido plano)
      * 
      * @param array $userData Datos del usuario (debe incluir 'email', 'nombres', 'apellidos')
      * @param string $newPassword Nueva contraseña generada
@@ -134,17 +142,16 @@ class EmailService {
                 $ccEmails = $this->configModel->obtenerTodosLosEmailsNotificacion();
             }
             
-            // Preparar contenido del email
+            // Preparar contenido del email (solo texto plano)
             $subject = 'Recuperación de Contraseña - ' . getSystemNameOrDefault('Core');
-            $htmlBody = $this->generarHtmlRecuperacion($userData, $newPassword);
             $textBody = $this->generarTextoRecuperacion($userData, $newPassword);
             
             // Preparar destinatarios
             $toEmail = $userData['email'];
             $toName = trim($userData['nombres'] . ' ' . ($userData['apellidos'] ?? ''));
             
-            // Intentar envío
-            $resultado = $this->enviarEmail($toEmail, $toName, $subject, $htmlBody, $textBody, $ccEmails);
+            // Intentar envío (solo texto plano)
+            $resultado = $this->enviarEmail($toEmail, $toName, $subject, $textBody, $ccEmails);
             
             // Log del resultado
             $this->logEnvio($resultado, $toEmail, $subject);
@@ -162,17 +169,16 @@ class EmailService {
     }
     
     /**
-     * Envía un email usando la configuración SMTP
+     * Envía un email usando la configuración SMTP (contenido plano)
      */
-    private function enviarEmail($toEmail, $toName, $subject, $htmlBody, $textBody, $ccEmails = []) {
-        // Envío real usando SMTPMailer con autenticación
-        return $this->enviarEmailSMTP($toEmail, $toName, $subject, $htmlBody, $textBody, $ccEmails);
+    private function enviarEmail($toEmail, $toName, $subject, $textBody, $ccEmails = []) {
+        return $this->enviarEmailSMTP($toEmail, $toName, $subject, $textBody, $ccEmails);
     }
     
     /**
-     * Envía email usando SMTPMailer con autenticación
+     * Envía email usando SMTPMailer con autenticación (contenido plano)
      */
-    private function enviarEmailSMTP($toEmail, $toName, $subject, $htmlBody, $textBody, $ccEmails = []) {
+    private function enviarEmailSMTP($toEmail, $toName, $subject, $textBody, $ccEmails = []) {
         try {
             // Incluir la clase SMTPMailer
             require_once __DIR__ . '/SMTPMailer.php';
@@ -191,11 +197,11 @@ class EmailService {
             // Crear instancia del mailer
             $mailer = new SMTPMailer($smtpConfig);
             
-            // Preparar headers
+            // Preparar headers (texto plano)
             $headers = [
                 'From' => "{$this->fromName} <{$this->fromEmail}>",
                 'Reply-To' => $this->fromEmail,
-                'Content-Type' => 'text/html; charset=UTF-8',
+                'Content-Type' => 'text/plain; charset=UTF-8',
                 'MIME-Version' => '1.0'
             ];
             
@@ -204,8 +210,8 @@ class EmailService {
                 $headers['Cc'] = implode(', ', $ccEmails);
             }
             
-            // Enviar email
-            $result = $mailer->sendMail($toEmail, $subject, $htmlBody, $headers);
+            // Enviar email (solo texto)
+            $result = $mailer->sendMail($toEmail, $subject, $textBody, $headers);
             
             if ($result) {
                 return [
@@ -232,119 +238,13 @@ class EmailService {
     
 
     
-    /**
-     * Prepara los headers del email
-     */
-    private function prepararHeaders($toName, $ccEmails = []) {
-        $headers = "From: {$this->fromName} <{$this->fromEmail}>\r\n";
-        $headers .= "Reply-To: {$this->fromEmail}\r\n";
-        $headers .= "X-Mailer: {$this->fromName} EmailService\r\n";
-        $headers .= "MIME-Version: 1.0\r\n";
-        
-        // Agregar CC si hay emails
-        if (!empty($ccEmails)) {
-            $ccList = implode(', ', array_filter($ccEmails));
-            if (!empty($ccList)) {
-                $headers .= "Cc: {$ccList}\r\n";
-            }
-        }
-        
-        return $headers;
-    }
-    
-    /**
-     * Prepara el cuerpo multipart del email
-     */
-    private function prepararCuerpoMultipart($htmlBody, $textBody, $boundary) {
-        $body = "--{$boundary}\r\n";
-        $body .= "Content-Type: text/plain; charset=UTF-8\r\n";
-        $body .= "Content-Transfer-Encoding: 8bit\r\n\r\n";
-        $body .= $textBody . "\r\n\r\n";
-        
-        $body .= "--{$boundary}\r\n";
-        $body .= "Content-Type: text/html; charset=UTF-8\r\n";
-        $body .= "Content-Transfer-Encoding: 8bit\r\n\r\n";
-        $body .= $htmlBody . "\r\n\r\n";
-        
-        $body .= "--{$boundary}--\r\n";
-        
-        return $body;
-    }
-    
-    /**
-     * Genera el contenido HTML para el email de recuperación
-     */
-    private function generarHtmlRecuperacion($userData, $newPassword) {
-        $systemName = getSystemNameOrDefault('Core');
-        $systemDescription = defined('APP_DESCRIPTION') ? APP_DESCRIPTION : 'Sistema de Gestión';
-        $nombreCompleto = trim($userData['nombres'] . ' ' . ($userData['apellidos'] ?? ''));
-        $fechaActual = date('d/m/Y H:i');
-        
-        return "
-        <!DOCTYPE html>
-        <html lang='es'>
-        <head>
-            <meta charset='UTF-8'>
-            <meta name='viewport' content='width=device-width, initial-scale=1.0'>
-            <title>Recuperación de Contraseña</title>
-            <style>
-                body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
-                .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-                .header { background-color: #007bff; color: white; padding: 20px; text-align: center; }
-                .content { padding: 20px; background-color: #f8f9fa; }
-                .password-box { background-color: #e9ecef; padding: 15px; border-left: 4px solid #007bff; margin: 20px 0; }
-                .footer { padding: 20px; text-align: center; font-size: 12px; color: #666; }
-                .warning { background-color: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; margin: 20px 0; border-radius: 4px; }
-            </style>
-        </head>
-        <body>
-            <div class='container'>
-                <div class='header'>
-                    <h1>{$systemName}</h1>
-                    <h2>Recuperación de Contraseña</h2>
-                </div>
-                
-                <div class='content'>
-                    <p>Estimado/a <strong>{$nombreCompleto}</strong>,</p>
-                    
-                    <p>Hemos recibido una solicitud para restablecer la contraseña de su cuenta en el sistema {$systemName}.</p>
-                    
-                    <div class='password-box'>
-                        <h3>Su nueva contraseña temporal es:</h3>
-                        <p style='font-size: 18px; font-weight: bold; color: #007bff;'>{$newPassword}</p>
-                    </div>
-                    
-                    <div class='warning'>
-                        <h4>⚠️ Importante:</h4>
-                        <ul>
-                            <li>Esta es una contraseña temporal generada automáticamente</li>
-                            <li>Por seguridad, le recomendamos cambiarla inmediatamente después de iniciar sesión</li>
-                            <li>Puede cambiar su contraseña desde su perfil de usuario</li>
-                            <li>Si no solicitó este cambio, contacte al administrador del sistema</li>
-                        </ul>
-                    </div>
-                    
-                    <p>Para acceder al sistema, visite: <a href='" . BASE_URL . "'>" . BASE_URL . "</a></p>
-                    
-                    <p>Si tiene alguna pregunta o necesita asistencia, no dude en contactar al equipo de soporte.</p>
-                </div>
-                
-                <div class='footer'>
-                    <p>Este email fue enviado automáticamente el {$fechaActual}</p>
-                    <p>{$systemName} - {$systemDescription}</p>
-                    <p>Por favor, no responda a este email.</p>
-                </div>
-            </div>
-        </body>
-        </html>";
-    }
     
     /**
      * Genera el contenido en texto plano para el email de recuperación
      */
     private function generarTextoRecuperacion($userData, $newPassword) {
         $nombreCompleto = trim($userData['nombres'] . ' ' . ($userData['apellidos'] ?? ''));
-        $fechaActual = date('d/m/Y H:i');
+        $fechaActual = date('Y-m-d H:i');
         $systemName = getSystemNameOrDefault('Core');
         $systemDescription = defined('APP_DESCRIPTION') ? APP_DESCRIPTION : 'Sistema de Gestión';
         $systemNameUpper = mb_strtoupper($systemName, 'UTF-8');

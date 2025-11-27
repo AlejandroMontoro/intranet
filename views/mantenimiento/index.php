@@ -138,9 +138,27 @@ if (strpos($_SERVER['REQUEST_URI'], '/views/') !== false) {
         </div>
         
         <div class="version">
-            <?php echo $systemConfig['nombre_sistema'] ?? 'SES Core'; ?> – Versión <?php echo $systemConfig['version_sistema'] ?? '1.0.0'; ?>
+            <?php echo $systemConfig['nombre_sistema'] ?? 'SES Core'; ?> – Versión <?php echo $systemConfig['version_sistema'] ?? (defined('APP_VERSION') ? APP_VERSION : '1.0.0'); ?>
         </div>
     </div>
 </div>
 
 <script src="<?php echo BASE_URL; ?>assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script>
+// Limpieza defensiva en la página de mantenimiento por si llega con backdrops activos
+document.addEventListener('DOMContentLoaded', function(){
+    try {
+        document.body.classList.remove('modal-open');
+        document.querySelectorAll('.modal-backdrop').forEach(function(el){ el.remove(); });
+        document.querySelectorAll('.modal.show').forEach(function(m){
+            try {
+                var inst = (window.bootstrap && typeof window.bootstrap.Modal === 'function')
+                    ? window.bootstrap.Modal.getInstance(m) : null;
+                if (inst) inst.hide();
+            } catch (_) {}
+            m.classList.remove('show');
+            m.setAttribute('aria-hidden', 'true');
+        });
+    } catch (_) {}
+});
+</script>

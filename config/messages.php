@@ -194,6 +194,22 @@ $MESSAGES_PHP = [
     'invalidRequest' => 'Solicitud inválida',
     'errorPreparingQuery' => 'Error preparando consulta'
   ],
+  // Claves genéricas para acciones comunes usadas en UI y controladores
+  'generales' => [
+    'accionEliminar' => 'Eliminar',
+    'accionCancelar' => 'Cancelar',
+    'accionConfirmar' => 'Confirmar',
+    'accionAceptar' => 'Aceptar',
+    'accionEditar' => 'Editar',
+    'accionVerUsuarios' => 'Ver usuarios',
+    'accionVerDetalles' => 'Ver detalles',
+    'accionDesactivar' => 'Desactivar',
+    'accionActivar' => 'Activar',
+    'accionDarDeBaja' => 'Dar de baja',
+    'estadoDadoBajaPermanente' => 'Dado de baja permanentemente',
+    'estadoDesconocido' => 'Estado desconocido',
+    'estadoUsuarioEliminado' => 'Usuario eliminado'
+  ],
   'configuracion' => [
     'menus' => [
       'pageTitle' => 'Gestión de Menús',

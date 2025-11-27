@@ -32,7 +32,7 @@ class MenuModel
      */
     public function getAllMenus() 
     {
-        $sql = "SELECT * FROM menus WHERE estatus = 'A' ORDER BY orden";
+        $sql = "SELECT * FROM `core_menus` WHERE estatus = 'A' ORDER BY orden";
         $result = mysqli_query($this->conn, $sql);
         
         if (!$result) {
@@ -58,7 +58,7 @@ class MenuModel
             return null;
         }
         
-        $stmt = mysqli_prepare($this->conn, "SELECT * FROM menus WHERE id = ? AND estatus = 'A'");
+        $stmt = mysqli_prepare($this->conn, "SELECT * FROM `core_menus` WHERE id = ? AND estatus = 'A'");
         
         if (!$stmt) {
             throw new Exception('Error en preparación de consulta: ' . $this->conn->error);
@@ -135,7 +135,7 @@ class MenuModel
                 ];
             }
             
-            $sql = "INSERT INTO menus (nombre_menu, icono, orden, menu_padre_id, es_submenu, data_url, estatus) VALUES (?, ?, ?, ?, ?, ?, 'A')";
+        $sql = "INSERT INTO `core_menus` (nombre_menu, icono, orden, menu_padre_id, es_submenu, data_url, estatus) VALUES (?, ?, ?, ?, ?, ?, 'A')";
             $stmt = mysqli_prepare($this->conn, $sql);
             
             if (!$stmt) {
@@ -262,7 +262,7 @@ class MenuModel
                 ];
             }
             
-            $sql = "UPDATE menus SET nombre_menu = ?, icono = ?, orden = ?, menu_padre_id = ?, es_submenu = ?, data_url = ? WHERE id = ? AND estatus = 'A'";
+        $sql = "UPDATE `core_menus` SET nombre_menu = ?, icono = ?, orden = ?, menu_padre_id = ?, es_submenu = ?, data_url = ? WHERE id = ? AND estatus = 'A'";
             $stmt = mysqli_prepare($this->conn, $sql);
             
             if (!$stmt) {
@@ -361,7 +361,7 @@ class MenuModel
                 ];
             }
             
-            $stmt = mysqli_prepare($this->conn, "UPDATE menus SET estatus = 'B' WHERE id = ?");
+        $stmt = mysqli_prepare($this->conn, "UPDATE `core_menus` SET estatus = 'B' WHERE id = ?");
             
             if (!$stmt) {
                 return [
@@ -421,8 +421,8 @@ class MenuModel
             return array();
         }
         
-        $sql = "SELECT m.* FROM menus m 
-                INNER JOIN rol_menu rm ON m.id = rm.menu_id 
+        $sql = "SELECT m.* FROM `core_menus` m
+            INNER JOIN `core_rol_menu` rm ON m.id = rm.menu_id
                 WHERE rm.rol_id = ? AND m.estatus = 'A' 
                 ORDER BY m.menu_padre_id, m.orden";
         
@@ -457,7 +457,7 @@ class MenuModel
      */
     private function hasSubmenus($menuId) 
     {
-        $stmt = mysqli_prepare($this->conn, "SELECT COUNT(*) as count FROM menus WHERE menu_padre_id = ? AND estatus = 'A'");
+        $stmt = mysqli_prepare($this->conn, "SELECT COUNT(*) as count FROM `core_menus` WHERE menu_padre_id = ? AND estatus = 'A'");
         
         if (!$stmt) {
             return false;
@@ -482,7 +482,7 @@ class MenuModel
     public function existeNombreMenu($nombre, $excluirId = null) 
     {
         try {
-            $sql = "SELECT COUNT(*) as count FROM menus WHERE nombre_menu = ? AND estatus = 'A'";
+        $sql = "SELECT COUNT(*) as count FROM `core_menus` WHERE nombre_menu = ? AND estatus = 'A'";
             $params = [$nombre];
             
             if ($excluirId !== null) {
@@ -553,7 +553,7 @@ class MenuModel
     {
         try {
             // Obtener el menú padre del posible descendiente
-            $sql = "SELECT menu_padre_id FROM menus WHERE id = ? AND estatus = 'A'";
+        $sql = "SELECT menu_padre_id FROM `core_menus` WHERE id = ? AND estatus = 'A'";
             $stmt = mysqli_prepare($this->conn, $sql);
             
             if (!$stmt) {
@@ -598,7 +598,7 @@ class MenuModel
     public function validarOrdenUnico($orden, $menuPadreId = null, $excluirId = null) 
     {
         try {
-            $sql = "SELECT COUNT(*) as count FROM menus WHERE orden = ? AND estatus = 'A'";
+        $sql = "SELECT COUNT(*) as count FROM `core_menus` WHERE orden = ? AND estatus = 'A'";
             $params = [$orden];
             $types = "i";
             
@@ -647,14 +647,14 @@ class MenuModel
     {
         try {
             if ($menuPadreId === null) {
-                $sql = "SELECT MAX(orden) AS max_orden FROM menus WHERE estatus = 'A' AND (menu_padre_id IS NULL OR menu_padre_id = 0)";
+        $sql = "SELECT MAX(orden) AS max_orden FROM `core_menus` WHERE estatus = 'A' AND (menu_padre_id IS NULL OR menu_padre_id = 0)";
                 $stmt = mysqli_prepare($this->conn, $sql);
                 if (!$stmt) {
                     error_log("Error preparando consulta getNextOrder (principal): " . $this->conn->error);
                     return 1;
                 }
             } else {
-                $sql = "SELECT MAX(orden) AS max_orden FROM menus WHERE estatus = 'A' AND menu_padre_id = ?";
+        $sql = "SELECT MAX(orden) AS max_orden FROM `core_menus` WHERE estatus = 'A' AND menu_padre_id = ?";
                 $stmt = mysqli_prepare($this->conn, $sql);
                 if (!$stmt) {
                     error_log("Error preparando consulta getNextOrder (submenu): " . $this->conn->error);

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/config.php';
 /**
  * Modelo de Autenticación
  * Maneja la validación de usuarios y operaciones de seguridad
@@ -39,7 +40,7 @@ class AuthModel {
         
         // Optimización: Consulta específica que aprovecha índice en id_usuario para core_db
         // Solo seleccionamos los campos necesarios para mejorar rendimiento
-        $stmt = $this->conn->prepare("SELECT id_usuario, password, nombres, apellidos, email, estatus FROM usuarios WHERE id_usuario = ? AND estatus = 'A' LIMIT 1");
+        $stmt = $this->conn->prepare("SELECT id_usuario, password, nombres, apellidos, email, estatus FROM `core_usuarios` WHERE id_usuario = ? AND estatus = 'A' LIMIT 1");
         
         // Verificar si la preparación fue exitosa
         if ($stmt === false) {
@@ -86,7 +87,7 @@ class AuthModel {
      * @param int $userId ID del usuario
      */
     private function updateLastAccess($userId) {
-        $stmt = $this->conn->prepare("UPDATE usuarios SET ultimo_login = NOW() WHERE id_usuario = ?");
+        $stmt = $this->conn->prepare("UPDATE `core_usuarios` SET ultimo_login = NOW() WHERE id_usuario = ?");
         if ($stmt) {
             $stmt->bind_param("i", $userId);
             $stmt->execute();
@@ -102,7 +103,7 @@ class AuthModel {
      * @return bool True si existe, false si no
      */
     public function existeUsuarioPorEmail($email) {
-        $stmt = $this->conn->prepare("SELECT 1 FROM usuarios WHERE email = ? AND estatus = 'A' LIMIT 1");
+        $stmt = $this->conn->prepare("SELECT 1 FROM `core_usuarios` WHERE email = ? AND estatus = 'A' LIMIT 1");
         if (!$stmt) {
             return false;
         }
@@ -124,7 +125,7 @@ class AuthModel {
      * @return array|false Datos del usuario o false si no existe
      */
     public function obtenerUsuarioPorId($usuarioId) {
-        $stmt = $this->conn->prepare("SELECT id_usuario, nombres, apellidos, email, estatus FROM usuarios WHERE id_usuario = ? LIMIT 1");
+        $stmt = $this->conn->prepare("SELECT id_usuario, nombres, apellidos, email, estatus FROM `core_usuarios` WHERE id_usuario = ? LIMIT 1");
         if (!$stmt) {
             error_log("Error preparando consulta obtenerUsuarioPorId: " . $this->conn->error);
             return false;
@@ -149,9 +150,9 @@ class AuthModel {
         $stmt = $this->conn->prepare("
             SELECT u.id_usuario, u.nombres, u.apellidos, u.email, u.estatus,
                    r.id as rol_id, r.nombre as nombre_rol
-            FROM usuarios u
-            LEFT JOIN usuario_roles ur ON u.id_usuario = ur.usuario_id
-            LEFT JOIN roles r ON ur.rol_id = r.id AND r.estatus = 'A'
+            FROM `core_usuarios` u
+            LEFT JOIN `core_usuario_roles` ur ON u.id_usuario = ur.usuario_id
+            LEFT JOIN `core_roles` r ON ur.rol_id = r.id AND r.estatus = 'A'
             WHERE u.id_usuario = ? AND u.estatus = 'A'
             LIMIT 1
         ");

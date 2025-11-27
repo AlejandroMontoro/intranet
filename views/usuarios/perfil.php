@@ -44,11 +44,26 @@ if (!$userData) {
                 <!-- Información Personal -->
                 <div class="col-lg-8">
                     <div class="card mb-3">
-                        <div class="card-header d-flex justify-content-between align-items-center py-2">
-                            <h6 class="mb-0"><i class="bi bi-person-badge me-2"></i><?php echo getMsg('views.usuarios.perfil.personalInfo.title'); ?></h6>
-                            <button type="button" class="btn btn-outline-primary btn-sm" id="btnEditarPerfil">
-                                <i class="bi bi-pencil me-1"></i><?php echo getMsg('views.usuarios.perfil.personalInfo.btnEditar'); ?>
-                            </button>
+                        <div class="card-header d-flex justify-content-between align-items-center flex-wrap py-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <h6 class="mb-0"><i class="bi bi-person-badge me-2"></i><?php echo getMsg('views.usuarios.perfil.personalInfo.title'); ?></h6>
+                                <small id="editBadge" class="text-info d-none">
+                                    <?php echo getMsg('views.usuarios.perfil.personalInfo.editAlertHtml'); ?>
+                                </small>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <div id="editActions" class="d-none d-flex gap-2">
+                                    <button type="button" class="btn btn-success btn-sm" id="btnGuardarPerfil">
+                                        <i class="bi bi-check-lg me-1"></i><?php echo getMsg('views.usuarios.perfil.personalInfo.btnGuardar'); ?>
+                                    </button>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="btnCancelarEdicion">
+                                        <i class="bi bi-x-lg me-1"></i><?php echo getMsg('views.usuarios.perfil.personalInfo.btnCancelar'); ?>
+                                    </button>
+                                </div>
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="btnEditarPerfil">
+                                    <i class="bi bi-pencil me-1"></i><?php echo getMsg('views.usuarios.perfil.personalInfo.btnEditar'); ?>
+                                </button>
+                            </div>
                         </div>
                         <div class="card-body py-3">
                             <form id="formPerfil">
@@ -96,7 +111,7 @@ if (!$userData) {
                                                 <i class="bi bi-calendar-plus me-1"></i><?php echo getMsg('views.usuarios.perfil.personalInfo.fechaRegistroLabel'); ?>
                                             </label>
                                             <p class="form-control-plaintext fw-semibold text-muted small mb-0">
-                                                <?php echo isset($userData['fecha_creacion']) ? date('d/m/Y H:i', strtotime($userData['fecha_creacion'])) : getMsg('common.noDisponible'); ?>
+                    <?php echo isset($userData['fecha_creacion']) ? date('Y-m-d H:i', strtotime($userData['fecha_creacion'])) : getMsg('common.noDisponible'); ?>
                                             </p>
                                         </div>
                                     </div>
@@ -106,25 +121,12 @@ if (!$userData) {
                                                 <i class="bi bi-clock-history me-1"></i><?php echo getMsg('views.usuarios.perfil.personalInfo.ultimoAccesoLabel'); ?>
                                             </label>
                                             <p class="form-control-plaintext fw-semibold text-muted small mb-0">
-                                                <?php echo isset($userData['ultimo_login']) ? date('d/m/Y H:i', strtotime($userData['ultimo_login'])) : getMsg('common.noDisponible'); ?>
+                    <?php echo isset($userData['ultimo_login']) ? date('Y-m-d H:i', strtotime($userData['ultimo_login'])) : getMsg('common.noDisponible'); ?>
                                             </p>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="d-none" id="botonesEdicion">
-                                    <div class="alert alert-info py-1 mb-2">
-                                        <i class="bi bi-info-circle me-1"></i>
-                                        <?php echo getMsg('views.usuarios.perfil.personalInfo.editAlertHtml'); ?>
-                                    </div>
-                                    <div class="d-flex gap-2">
-                                        <button type="button" class="btn btn-success btn-sm" id="btnGuardarPerfil">
-                                            <i class="bi bi-check-lg me-1"></i><?php echo getMsg('views.usuarios.perfil.personalInfo.btnGuardar'); ?>
-                                        </button>
-                                        <button type="button" class="btn btn-secondary btn-sm" id="btnCancelarEdicion">
-                                            <i class="bi bi-x-lg me-1"></i><?php echo getMsg('views.usuarios.perfil.personalInfo.btnCancelar'); ?>
-                                        </button>
-                                    </div>
-                                </div>
+                                <!-- Controles de edición moved al encabezado para evitar expansión -->
                             </form>
                         </div>
                     </div>

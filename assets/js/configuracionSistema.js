@@ -46,7 +46,7 @@ function cargarConfiguracion() {
                         // Manejo especial para selects
                         else if (input.tagName === 'SELECT') {
                             input.value = data[campo];
-                            if (input.id === 'topbar_theme') {
+                            if (input.id === 'color_menu') {
                                 // Asegurar que el sidebar respete el tema cargado desde BD
                                 updateSidebarThemePreview(input.value);
                                 applySidebarTheme(input.value);
@@ -122,7 +122,7 @@ document.getElementById("formConfiguracionSistema").addEventListener("submit", f
             if (data.success) {
                 ModalHandler.success("Configuración actualizada correctamente.", function () {
                     // Actualizar vista previa y aplicar tema sin recargar
-                    const select = document.getElementById('topbar_theme');
+                    const select = document.getElementById('color_menu');
                     if (select) {
                         updateSidebarThemePreview(select.value);
                         applySidebarTheme(select.value);
@@ -163,15 +163,13 @@ function guardarEstadoInicialMantenimiento() {
 function manejarMensajeMantenimiento() {
     const checkboxMantenimiento = document.getElementById('modo_mantenimiento');
     const cambioEstado = checkboxMantenimiento ? (checkboxMantenimiento.checked !== estadoInicialMantenimiento) : false;
-
-    // Usar Toast si está disponible, fallback al mensaje inline
-    const toastEl = document.getElementById('maintenance-change-toast');
-    const toast = (toastEl && typeof bootstrap !== 'undefined' && bootstrap.Toast)
-        ? bootstrap.Toast.getOrCreateInstance(toastEl, { autohide: true, delay: 5000 })
-        : null;
-
-    if (toast) {
-        if (cambioEstado) toast.show(); else toast.hide();
+    if (cambioEstado) {
+        const msg = checkboxMantenimiento && checkboxMantenimiento.checked
+            ? 'Has activado el modo mantenimiento. Recuerda guardar la configuración para aplicar.'
+            : 'Has desactivado el modo mantenimiento. Recuerda guardar la configuración para aplicar.';
+        if (window.ModalHandler && typeof window.ModalHandler.info === 'function') {
+            window.ModalHandler.info(msg);
+        }
     }
 }
 
@@ -185,22 +183,11 @@ function inicializarEventosMantenimiento() {
         // Agregar evento de cambio al checkbox
         checkboxMantenimiento.addEventListener('change', manejarMensajeMantenimiento);
         
-        console.log('Evento del checkbox de mantenimiento inicializado correctamente');
     } else {
         console.error('No se encontraron los elementos del modo mantenimiento');
     }
     
-    // Ocultar el mensaje después de guardar exitosamente
-    const formConfiguracion = document.getElementById("formConfiguracionSistema");
-    if (formConfiguracion) {
-        formConfiguracion.addEventListener('submit', function() {
-            // Ocultar toast si existe
-            const toastEl = document.getElementById('maintenance-change-toast');
-            if (toastEl && typeof bootstrap !== 'undefined' && bootstrap.Toast) {
-                try { bootstrap.Toast.getOrCreateInstance(toastEl).hide(); } catch (e) {}
-            }
-        });
-    }
+    // Se usan modales informativos
 }
 
 // Inicializar cuando el DOM esté listo
@@ -211,72 +198,36 @@ if (document.readyState === 'loading') {
     inicializarEventosMantenimiento();
 }
 
-// =============================
 // Recordatorio de guardado: Tema del sidebar
-// =============================
 let estadoInicialTheme = null;
 
 // Guardar el estado inicial del tema seleccionado
 function guardarEstadoInicialTheme() {
-    const select = document.getElementById('topbar_theme');
+    const select = document.getElementById('color_menu');
     if (select) {
         estadoInicialTheme = select.value;
     }
 }
 
-// Obtener/crear instancia de Bootstrap Toast para el tema
-function getThemeToast() {
-    const toastEl = document.getElementById('theme-change-toast');
-    if (!toastEl || typeof bootstrap === 'undefined' || !bootstrap.Toast) return null;
-    try {
-        return bootstrap.Toast.getOrCreateInstance(toastEl, { autohide: true, delay: 5000 });
-    } catch (e) {
-        console.warn('No se pudo crear la instancia de Toast:', e);
-        return null;
-    }
-}
-
-// Mostrar/ocultar aviso con Toast al cambiar el tema
+// Mostrar aviso con modal informativo al cambiar el tema
 function manejarMensajeTheme() {
-    const select = document.getElementById('topbar_theme');
-    const toast = getThemeToast();
-    const mensajeFallback = document.getElementById('mensaje-recordatorio-theme');
+    const select = document.getElementById('color_menu');
     if (!select) return;
     const hayCambio = estadoInicialTheme !== null && select.value !== estadoInicialTheme;
-    if (toast) {
-        if (hayCambio) toast.show(); else toast.hide();
-    } else if (mensajeFallback) {
-        // Fallback a alert inline si no hay Bootstrap Toast
-        if (hayCambio) {
-            mensajeFallback.classList.remove('d-none');
-            mensajeFallback.classList.add('show');
-        } else {
-            mensajeFallback.classList.add('d-none');
-            mensajeFallback.classList.remove('show');
-        }
+    if (hayCambio && window.ModalHandler && typeof window.ModalHandler.info === 'function') {
+        window.ModalHandler.info('Has cambiado el color del menú lateral. Recuerda guardar la configuración para aplicar.');
     }
 }
 
-// Inicializar eventos del tema (ocultar mensaje al enviar)
+// Inicializar eventos del tema
 function inicializarEventosTheme() {
     const formConfiguracion = document.getElementById('formConfiguracionSistema');
     if (formConfiguracion) {
-        formConfiguracion.removeEventListener('submit', formConfiguracion.__hideThemeMsgHandler || (()=>{}));
-        const hideHandler = function() {
-            const toast = getThemeToast();
-            if (toast) toast.hide();
-            const mensajeFallback = document.getElementById('mensaje-recordatorio-theme');
-            if (mensajeFallback) {
-                mensajeFallback.classList.add('d-none');
-                mensajeFallback.classList.remove('show');
-            }
-        };
-        formConfiguracion.addEventListener('submit', hideHandler);
-        formConfiguracion.__hideThemeMsgHandler = hideHandler;
+        
     }
 }
 
-// Vista previa de color del menú lateral
+        // Vista previa del tema del sidebar
 function updateSidebarThemePreview(theme) {
     try {
         const swatch = document.getElementById('sidebarThemePreview');
@@ -290,10 +241,21 @@ function updateSidebarThemePreview(theme) {
             'navy': '#0b3d91',
             'secondary': '#6c757d',
             'danger': '#dc3545',
-            'orange': '#ff7b54'
+            'orange': '#ff7b54',
+            'serdina-gold': '#B89D27',
+            'charcoal': '#262425',
+            'gray-98': '#959697',
+            'jet': '#1D1E1C',
+            'rc-red': '#E2211C',
+            'rc-blue': '#005CB9',
+            'kwx-red': '#ED1C24',
+            'cordina-red': '#D90D1E',
+            'cordina-green': '#007220',
+            'oceano-blue': '#0078BF'
         };
+        // Listado individual sin combinaciones
         const color = map[String(theme).toLowerCase()] || map['default'];
-        swatch.style.backgroundColor = color;
+        swatch.style.background = color;
     } catch(err) { console.warn('No se pudo actualizar la vista previa del tema:', err); }
 }
 
@@ -310,9 +272,9 @@ function applySidebarTheme(theme) {
     } catch(err) { console.warn('No se pudo aplicar el tema al sidebar:', err); }
 }
 
-// Vincular cambio de select para actualizar vista previa (sin depender de DOMContentLoaded)
+// Vincular cambio de select para actualizar vista previa
 (function bindThemeSelect() {
-    const select = document.getElementById('topbar_theme');
+    const select = document.getElementById('color_menu');
     if (!select) return;
     // Evitar múltiples listeners en recargas dinámicas
     select.removeEventListener('change', select.__themeChangeHandler || (()=>{}));
@@ -326,9 +288,10 @@ function applySidebarTheme(theme) {
     };
     select.addEventListener('change', handler);
     select.__themeChangeHandler = handler;
-    // No aplicar tema en la inicialización aquí.
-    // El tema se aplicará tras cargar configuración desde BD (cargarConfiguracion()).
+    // El tema se aplica tras cargar configuración desde BD.
 })();
+
+//
 
 })(); // Fin de la IIFE
 

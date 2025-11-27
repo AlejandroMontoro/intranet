@@ -40,7 +40,7 @@ class UsuarioModel
      */
     public function obtenerPorId($id_usuario) 
     {
-        $stmt = $this->conn->prepare("SELECT id_usuario, nombres, apellidos, email, estatus, fecha_creacion, ultimo_login FROM usuarios WHERE id_usuario = ?");
+        $stmt = $this->conn->prepare("SELECT id_usuario, nombres, apellidos, email, estatus, fecha_creacion, ultimo_login FROM `core_usuarios` WHERE id_usuario = ?");
         
         if (!$stmt) {
             throw new Exception('Error preparando consulta: ' . $this->conn->error);
@@ -62,7 +62,7 @@ class UsuarioModel
      */
     public function obtenerPorEmail($email) 
     {
-        $stmt = $this->conn->prepare("SELECT id_usuario, nombres, apellidos, email, estatus, fecha_creacion, ultimo_login FROM usuarios WHERE email = ?");
+        $stmt = $this->conn->prepare("SELECT id_usuario, nombres, apellidos, email, estatus, fecha_creacion, ultimo_login FROM `core_usuarios` WHERE email = ?");
         
         if (!$stmt) {
             throw new Exception('Error preparando consulta: ' . $this->conn->error);
@@ -83,7 +83,7 @@ class UsuarioModel
      */
     public function obtenerTodos() 
     {
-        $stmt = $this->conn->prepare("SELECT id_usuario, nombres, apellidos, email, estatus, fecha_creacion, ultimo_login FROM usuarios ORDER BY nombres, apellidos");
+        $stmt = $this->conn->prepare("SELECT id_usuario, nombres, apellidos, email, estatus, fecha_creacion, ultimo_login FROM `core_usuarios` ORDER BY nombres, apellidos");
         
         if (!$stmt) {
             throw new Exception('Error preparando consulta: ' . $this->conn->error);
@@ -104,7 +104,7 @@ class UsuarioModel
      */
     public function crear($datos) 
     {
-        $stmt = $this->conn->prepare("INSERT INTO usuarios (id_usuario, password, nombres, apellidos, email, estatus) VALUES (?, ?, ?, ?, ?, ?)");
+        $stmt = $this->conn->prepare("INSERT INTO `core_usuarios` (id_usuario, password, nombres, apellidos, email, estatus) VALUES (?, ?, ?, ?, ?, ?)");
         
         if (!$stmt) {
             throw new Exception('Error preparando consulta: ' . $this->conn->error);
@@ -179,7 +179,7 @@ class UsuarioModel
             return false;
         }
 
-        $sql = "UPDATE usuarios SET " . implode(', ', $campos) . " WHERE id_usuario = ?";
+        $sql = "UPDATE `core_usuarios` SET " . implode(', ', $campos) . " WHERE id_usuario = ?";
         $valores[] = $id_usuario;
         $tipos .= 'i';
 
@@ -203,7 +203,7 @@ class UsuarioModel
      */
     public function eliminar($id_usuario) 
     {
-        $stmt = $this->conn->prepare("UPDATE usuarios SET estatus = 'D' WHERE id_usuario = ?");
+        $stmt = $this->conn->prepare("UPDATE `core_usuarios` SET estatus = 'D' WHERE id_usuario = ?");
         
         if (!$stmt) {
             throw new Exception('Error preparando consulta: ' . $this->conn->error);
@@ -223,7 +223,7 @@ class UsuarioModel
      */
     public function existe($id_usuario) 
     {
-        $stmt = $this->conn->prepare("SELECT 1 FROM usuarios WHERE id_usuario = ? LIMIT 1");
+        $stmt = $this->conn->prepare("SELECT 1 FROM `core_usuarios` WHERE id_usuario = ? LIMIT 1");
         
         if (!$stmt) {
             throw new Exception('Error preparando consulta: ' . $this->conn->error);
@@ -247,10 +247,10 @@ class UsuarioModel
     public function emailEnUso($email, $excluir_id = null) 
     {
         if ($excluir_id) {
-            $stmt = $this->conn->prepare("SELECT 1 FROM usuarios WHERE email = ? AND id_usuario != ? LIMIT 1");
+        $stmt = $this->conn->prepare("SELECT 1 FROM `core_usuarios` WHERE email = ? AND id_usuario != ? LIMIT 1");
             $stmt->bind_param("si", $email, $excluir_id);
         } else {
-            $stmt = $this->conn->prepare("SELECT 1 FROM usuarios WHERE email = ? LIMIT 1");
+        $stmt = $this->conn->prepare("SELECT 1 FROM `core_usuarios` WHERE email = ? LIMIT 1");
             $stmt->bind_param("s", $email);
         }
         
@@ -273,7 +273,7 @@ class UsuarioModel
      */
     public function actualizarUltimoLogin($id_usuario) 
     {
-        $stmt = $this->conn->prepare("UPDATE usuarios SET ultimo_login = NOW() WHERE id_usuario = ?");
+        $stmt = $this->conn->prepare("UPDATE `core_usuarios` SET ultimo_login = NOW() WHERE id_usuario = ?");
         
         if (!$stmt) {
             throw new Exception('Error preparando consulta: ' . $this->conn->error);
@@ -296,7 +296,7 @@ class UsuarioModel
      */
     public function actualizarPerfil($id_usuario, $nombres, $apellidos, $email) 
     {
-        $stmt = $this->conn->prepare("UPDATE usuarios SET nombres = ?, apellidos = ?, email = ? WHERE id_usuario = ?");
+        $stmt = $this->conn->prepare("UPDATE `core_usuarios` SET nombres = ?, apellidos = ?, email = ? WHERE id_usuario = ?");
         
         if (!$stmt) {
             throw new Exception('Error preparando consulta: ' . $this->conn->error);
@@ -317,7 +317,7 @@ class UsuarioModel
      */
     public function verificarPassword($id_usuario, $password) 
     {
-        $stmt = $this->conn->prepare("SELECT password FROM usuarios WHERE id_usuario = ?");
+        $stmt = $this->conn->prepare("SELECT password FROM `core_usuarios` WHERE id_usuario = ?");
         
         if (!$stmt) {
             throw new Exception('Error preparando consulta: ' . $this->conn->error);
@@ -347,7 +347,7 @@ class UsuarioModel
         require_once __DIR__ . '/AuthModel.php';
         $passwordHash = AuthModel::hashPassword($nueva_password);
         
-        $stmt = $this->conn->prepare("UPDATE usuarios SET password = ? WHERE id_usuario = ?");
+        $stmt = $this->conn->prepare("UPDATE `core_usuarios` SET password = ? WHERE id_usuario = ?");
         
         if (!$stmt) {
             throw new Exception('Error preparando consulta: ' . $this->conn->error);
@@ -373,7 +373,7 @@ class UsuarioModel
                    CONCAT(u.nombres, ' ', u.apellidos) as nombre_completo,
                    CONCAT(u.id_usuario) as usuario,
                    'Usuario' as rol_nombre
-            FROM usuarios u 
+            FROM `core_usuarios` u
             WHERE u.id_usuario = ?
         ");
         

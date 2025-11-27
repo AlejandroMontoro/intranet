@@ -39,7 +39,7 @@ class BitacoraServicio
             $ctx['id_usuario'] = $_SESSION['usuario_id'] ?? $_SESSION['user_id'] ?? null;
         }
         if (!isset($ctx['id_rol'])) {
-            $ctx['id_rol'] = $_SESSION['rol_id'] ?? null; // si existe en sesión
+            $ctx['id_rol'] = (defined('ROL_ID') ? ROL_ID : ($_SESSION['rol_id'] ?? null));
         }
 
         // Red y agente

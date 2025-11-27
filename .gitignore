@@ -1,6 +1,7 @@
 # ===========================
-# Gitignore para SES-Nómina
-# Sistema de Gestión de Nóminas en PHP
+# Gitignore del Core
+# Base PHP MVC y frontend
+# Nota: adapta rutas ignoradas a tu carpeta y módulos reales
 # ===========================
 
 # ===========================

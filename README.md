@@ -1,9 +1,17 @@
-# SES-Nómina
+# Sistema Core
 
-Sistema web para gestión de nóminas, desarrollado en PHP (vanilla) con arquitectura MVC y componentes frontend sencillos.
+Sistema base en PHP (vanilla) con arquitectura MVC y componentes frontend sencillos.
+Nota: ajusta nombres y rutas según tu entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (por ejemplo `/ses-nomina` o `/ses-core`), y el nombre del sistema se define vía configuración (p.ej. `MAIL_FROM_NAME`).
 
 ## Descripción
-SES-Nómina ofrece administración de usuarios, menús, roles y módulos básicos de empresa y reportes. El proyecto prioriza buenas prácticas, seguridad y una estructura clara para mantenimiento.
+Incluye administración de usuarios, menús, roles y módulos básicos. El proyecto prioriza buenas prácticas, seguridad y una estructura clara para mantenimiento.
+
+## Documentación Clave
+- Índice: `docs/README.md` (categorías y enlaces rápidos)
+- `docs/ARCHITECTURA.md`: visión general del sistema, estructura y flujo de datos.
+- `docs/API_CONVENCIONES.md`: convenciones de controladores y respuestas JSON.
+- `docs/UI_STANDARDS.md`: estándares visuales, modales y políticas de frontend.
+- `docs/COMMIT_STANDARDS.md` y `docs/GIT_QUICK_GUIDE.md`: flujo y mensajes de commit.
 
 ## Tecnologías
 - Backend: PHP 7.3+
@@ -12,9 +20,19 @@ SES-Nómina ofrece administración de usuarios, menús, roles y módulos básico
 - Servidor: Apache (XAMPP) o servidor embebido de PHP
 - Arquitectura: MVC
 
-## Estructura del Proyecto Actual
+## Estructura del Proyecto
 ```
-ses-nomina/
+<carpeta-del-proyecto>/
+├── docs/                   # Documentación organizada del proyecto
+│   ├── ARCHITECTURA.md
+│   ├── API_CONVENCIONES.md
+│   ├── UI_STANDARDS.md
+│   ├── DESARROLLO_MODULOS.md
+│   ├── CODE_QUALITY_GUIDE.md
+│   ├── COMMIT_STANDARDS.md
+│   ├── GIT_QUICK_GUIDE.md
+│   ├── MENU_VALIDATIONS_DOCUMENTATION.md
+│   └── CORE_EXTENSION_GUIDE.md
 ├── api/
 │   └── session_check.php
 ├── assets/
@@ -29,13 +47,11 @@ ses-nomina/
 ├── includes/                 # Módulos compartidos (render avatar, loader de menú)
 ├── models/                   # Modelos (Auth, Menú, Rol, Usuario, Configuración)
 ├── views/                    # Vistas (auth, configuracion, usuarios, reportes, etc.)
-│   └── partials/             # Plantillas UI (header, footer, menú) que consumen includes/
+│   └── (sin partials)        # El layout se sirve desde `includes/menu.php`
 ├── index.php                 # Entrada principal
 ├── keep_alive.php            # Ping de sesión
 ├── README.md                 # Este archivo
-├── UI_STANDARDS.md           # Guía de estilos UI
-├── COMMIT_STANDARDS.md       # Estándares de commits
-├── GIT_QUICK_GUIDE.md        # Guía rápida de Git
+├── README.md                 # Este archivo
 └── setup-git-standards.ps1   # Script opcional para configurar mensajes de commit
 ```
 
@@ -45,12 +61,12 @@ El sistema carga variables desde `.env` (mediante `config/config.php`). Valores 
 - `DB_HOST` (default `localhost`)
 - `DB_USER` (default `root`)
 - `DB_PASS` (default `root`) → En XAMPP suele ser vacío `""`
-- `DB_NAME` (default `core_db`) → Recomendada: `ses_nomina`
+- `DB_NAME` (default `core_db`)
 - `DB_CHARSET` (default `utf8mb4`)
 - `APP_ENV` (default `production`) → `development` en local
 - `APP_DEBUG` (default `false`)
 - `SESSION_TIMEOUT_DEFAULT` (default `60` minutos)
-- `BASE_URL_PATH` (default `/ses-core`) → Debe ser `/ses-nomina`
+- `BASE_URL_PATH` → Debe coincidir con la carpeta del proyecto bajo htdocs (ej. `/ses-nomina` o `/ses-core`)
 
 Ejemplo `.env` recomendado para local (Windows/XAMPP):
 ```
@@ -64,23 +80,35 @@ DB_PASS=
 DB_NAME=ses_nomina
 DB_CHARSET=utf8mb4
 
-# IMPORTANTE: Coincidir con la carpeta bajo htdocs
-BASE_URL_PATH=/ses-nomina
+# IMPORTANTE: Coincidir con la carpeta bajo htdocs (ej. /ses-nomina o /ses-core)
+BASE_URL_PATH=/<tu-carpeta>
 ```
 
-## Puesta en Marcha
+## Arranque Rápido de Desarrollo
+1. Clona y coloca el proyecto en `C:\xampp\htdocs\<tu-carpeta>\`.
+2. Crea `.env` usando el ejemplo anterior y ajusta `BASE_URL_PATH=/<tu-carpeta>`.
+3. Arranca MySQL desde XAMPP y crea la base de datos `ses_nomina`.
+4. Servidor embebido (recomendado en desarrollo):
+   - PowerShell:
+     ```
+     C:\xampp\php\php.exe -S localhost:8010 -t C:\xampp\htdocs
+     ```
+  - Accede a `http://localhost:8010/<tu-carpeta>/views/auth/login.php`.
+5. Revisa `docs/ARCHITECTURA.md`, `docs/API_CONVENCIONES.md` y `docs/UI_STANDARDS.md` antes de crear módulos.
+
+## Puesta en Marcha (Alternativa Apache)
 ### Opción A: Apache (XAMPP)
-1. Copia el proyecto en `C:\xampp\htdocs\ses-nomina\`.
+1. Copia el proyecto en `C:\xampp\htdocs\<tu-carpeta>\`.
 2. Arranca Apache y MySQL desde el panel de XAMPP.
-3. Navega a `http://localhost/ses-nomina/`.
+3. Navega a `http://localhost/<tu-carpeta>/`.
 
 ### Opción B: Servidor embebido de PHP
 - Servir htdocs como doc-root para respetar `BASE_URL_PATH=/ses-nomina`:
   - PowerShell:
-    ````
+    ```
     C:\xampp\php\php.exe -S localhost:8010 -t C:\xampp\htdocs
-    ````
-  - Navega a: `http://localhost:8010/ses-nomina/`
+    ```
+  - Navega a: `http://localhost:8010/<tu-carpeta>/`
 
 Nota: Si accedes a vistas protegidas sin sesión, verás `401 Unauthorized` en llamadas a controladores; inicia sesión en `views/auth/login.php`.
 
@@ -93,7 +121,7 @@ Nota: Si accedes a vistas protegidas sin sesión, verás `401 Unauthorized` en l
 
 ## Auditoría (Bitácora)
 - Servicio: `helpers/BitacoraServicio.php` con modelo `models/BitacoraModel.php`.
-- Tabla: `bitacora_eventos` (crear con `tools/migrate_bitacora_eventos.php`).
+- Tabla: `bitacora_eventos`.
 - Estados: `exito`, `denegado`, `error`.
 - Campos de contexto recomendados: `id_usuario`, `id_rol`, `tipo_recurso`, `id_recurso`, `descripcion`, `direccion_ip`, `agente_usuario`, `id_sesion`, `id_solicitud`, `origen`, `metodo_http`, `ruta`.
 
@@ -115,8 +143,7 @@ Normalización aplicada:
 - Contexto autocompletado con IP, User-Agent, sesión y solicitud.
 - En login exitoso se persiste `$_SESSION['rol_id']` para completar `id_rol` en la bitácora.
 
-Creación de tabla:
-- Recomendado: `C:\xampp\php\php.exe tools\migrate_bitacora_eventos.php` (fuente autorizada).
+
 
 Verificación rápida:
 - `SELECT accion, estado_evento, tipo_recurso, id_usuario, id_rol, id_recurso, descripcion, fecha_hora FROM bitacora_eventos ORDER BY fecha_hora DESC LIMIT 20;`
@@ -133,19 +160,10 @@ Verificación rápida:
 
 ## Mantenimiento y Limpieza
 - Se han retirado referencias y archivos no usados para mantener el proyecto liviano.
-- Eliminados archivos de prueba/temporales: `tools/ping.txt`, `tools/test_sugerencia_orden.php`.
 - Verificado: no existen iconos comentados (p. ej., `bi-*`) en el código.
 
 ## Herramientas de Desarrollo y Exclusiones de Despliegue
-- Los siguientes scripts y archivos están destinados exclusivamente a tareas de desarrollo/diagnóstico y no deben desplegarse en producción:
-  - `tools/db_introspect.php` → inspección de estructura de BD.
-  - `tools/migrate_bitacora_eventos.php` → creación/actualización de la tabla `bitacora_eventos`.
-  - `tools/bitacora_eventos_schema.sql` → esquema fuente autorizado de la bitácora.
-  - `tools/temp_check_table.php` → script temporal de revisión de tabla (movido desde raíz).
-
-- Recomendación de exclusión en despliegues:
-  - Excluir el directorio `tools/` del bundle de producción.
-  - Evitar incluir cualquier archivo que comience con `temp_*.php`.
+No se incluyen herramientas de desarrollo en el CORE final; el despliegue no contiene carpeta `tools/`.
 
 - Librerías no utilizadas retiradas:
   - `assets/libs/chartjs/` fue eliminada al no haber vistas que consuman Chart.js actualmente.
@@ -171,6 +189,12 @@ Verificación rápida:
 - Sigue la arquitectura MVC y las guías de UI.
 - Documenta cambios en controladores/JS cuando corresponda.
 
+## Enlaces Útiles
+- Arquitectura: `docs/ARCHITECTURA.md`
+- API: `docs/API_CONVENCIONES.md`
+- UI: `docs/UI_STANDARDS.md`
+- Desarrollo de Módulos: `docs/DESARROLLO_MODULOS.md` (guía paso a paso)
+
 ## Licencia
 Proyecto interno. Define la licencia si se distribuye externamente.
 
@@ -178,3 +202,46 @@ Proyecto interno. Define la licencia si se distribuye externamente.
 - Documentación: este README y archivos `.md` del repositorio.
 - Issues: gestiona incidencias en el sistema de seguimiento correspondiente.
 # SES Core – Notas de uso
+## Estado CORE Final
+
+Este repositorio se encuentra en estado CORE final. El CORE es estable y no debe modificarse, salvo ajustes estrictamente necesarios para redefinir variables específicas al crear un nuevo sistema basado en este CORE.
+
+- Sin pruebas unitarias incluidas; el CORE está orientado a producción.
+- Logging controlado mediante `error_log()` con mensajes no sensibles; habilitar detalles sólo con `APP_DEBUG=true`.
+- Bitácora consolidada en `bitacora_eventos` vía `helpers/BitacoraServicio.php`.
+- Módulos de ejemplo: usuarios, roles, menús, configuración del sistema.
+
+### Variables reconfigurables (ambientales / configuración)
+
+Estas variables pueden redefinirse para nuevos sistemas sin modificar el CORE:
+
+- `APP_NAME`, `APP_DESCRIPTION`, `APP_VERSION`
+- `APP_LOGO`, `APP_COLOR_MENU`
+- `SESSION_TIMEOUT_DEFAULT`
+- `APP_DEBUG` (usar `false` en producción)
+- `ADMIN_EMAIL`, `ADMIN_EMAIL_CC`
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NOMBRES`, `ADMIN_APELLIDOS` (para seed mínimo)
+
+Las vistas y componentes toman estos valores desde base de datos (`core_configuracion_sistema`) mediante `getSystemConfig()`. Si la tabla no existe o está vacía, el CORE puede inicializar un registro por defecto (id=1, estatus='A').
+
+### Extensibilidad sin modificar el CORE
+
+Para añadir un nuevo módulo (ej. Inventario, Ventas), sigue este patrón:
+
+1. Crear Controller en `controllers/` extendiendo `BaseController` y usar respuestas JSON estándar.
+2. Crear Model en `models/` con conexión vía `getDbConnection()` y validaciones internas.
+3. Crear vistas en `views/<modulo>/` y JS/CSS asociados en `assets/js` y `assets/css`.
+4. Registrar menú(s) del módulo en `core_menus` y asignarlos a roles vía `RolMenuController`.
+5. Integrar auditoría con `BitacoraServicio::registrarEvento(accion, estado, contexto)` para operaciones críticas.
+
+Reglas:
+- No modificar archivos del CORE salvo variables reconfigurables descritas.
+- No acoplar controladores a detalles específicos de otros módulos; usar contratos API y servicios comunes.
+- Mantener `estatus` como estado canónico, evitar campos obsoletos como `activo`.
+
+### Auditoría rápida de producción
+
+- `APP_DEBUG=false`, `display_errors=0`.
+- `core_configuracion_sistema` con registro activo id=1.
+- Asignación de menús a roles verificada en `core_rol_menu`.
+- Bitácora funcional (`bitacora_eventos`) para eventos de seguridad y cambios.

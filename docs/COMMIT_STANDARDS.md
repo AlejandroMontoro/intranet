@@ -1,6 +1,7 @@
-# Estándares de Mensajes de Commit
+# Estándares de Mensajes de Commit (Core)
 
-Este documento establece las convenciones para los mensajes de commit en el proyecto SES-Nómina, siguiendo las mejores prácticas de desarrollo colaborativo.
+Este documento establece las convenciones para los mensajes de commit en el proyecto Core, siguiendo las mejores prácticas de desarrollo colaborativo.
+Nota: adapta nombres y rutas al entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/ses-nomina` o `/ses-core`), y el nombre del sistema debe definirse en configuración (p.ej. `MAIL_FROM_NAME`).
 
 ## Formato General
 
@@ -37,7 +38,7 @@ Este documento establece las convenciones para los mensajes de commit en el proy
   - `fix(controllers): corregir tipo_recurso en registrarEvento`
   - `refactor(models): normalizar id_rol/id_recurso en BitacoraModel`
   - `perf(helpers): optimizar BitacoraServicio para menor overhead`
- - Referencias de contexto: mencionar `README.md` y `CODE_QUALITY_GUIDE.md` cuando se actualicen.
+- Referencias de contexto: mencionar `README.md` y `docs/CODE_QUALITY_GUIDE.md` cuando se actualicen.
 
 ## 🎯 Ámbitos (Scope)
 
@@ -46,7 +47,7 @@ Este documento establece las convenciones para los mensajes de commit en el proy
 - **users**: Gestión de usuarios
 - **menus**: Sistema de menús
 - **config**: Configuración del sistema
-- **nomina**: Módulo de nóminas
+- **payroll**: Módulo de pagos/remuneraciones (usa nombre genérico si tu core no gestiona ese dominio)
 - **empleados**: Gestión de empleados
 - **reportes**: Sistema de reportes
 
@@ -63,7 +64,7 @@ Este documento establece las convenciones para los mensajes de commit en el proy
 ### Funcionalidades Nuevas
 ```
 feat(auth): agregar autenticación con Argon2ID
-feat(nomina): implementar cálculo automático de deducciones
+feat(payroll): implementar cálculo automático de deducciones
 feat(reportes): agregar exportación a PDF
 ```
 

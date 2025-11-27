@@ -41,8 +41,8 @@ class ConfiguracionSistemaModel {
         // Consulta optimizada con prepared statement y campos específicos
         $stmt = $this->conn->prepare("SELECT id, nombre_sistema, descripcion_sistema, logo_sistema,
                                              session_timeout_minutos, modo_mantenimiento, mensaje_mantenimiento,
-                                             version_sistema, email_administrador, email_cc, topbar_theme
-                                      FROM configuracion_sistema
+                                             version_sistema, email_administrador, email_cc, color_menu
+                                      FROM `core_configuracion_sistema`
                                       WHERE estatus = 'A'
                                       LIMIT 1");
         
@@ -88,7 +88,7 @@ class ConfiguracionSistemaModel {
                 $data['logo_sistema'] = $configActual['logo_sistema'] ?? '';
             }
             
-            // Preparar consulta optimizada (dinámica si existe topbar_theme)
+            // Preparar consulta optimizada (dinámica si existe color_menu)
             $updateFields = [
                 'nombre_sistema = ?',
                 'descripcion_sistema = ?',
@@ -113,12 +113,12 @@ class ConfiguracionSistemaModel {
                 &$data['version_sistema'],
                 &$email_administrador,
                 &$email_cc,
-                &$data['topbar_theme']
+                &$data['color_menu']
             ];
 
-            // topbar_theme es fijo en la actualización
-            $updateFields[] = 'topbar_theme = ?';
-            $sql = 'UPDATE configuracion_sistema SET ' . implode(', ', $updateFields) . " WHERE id = 1 AND estatus = 'A'";
+            // color_menu es fijo en la actualización
+            $updateFields[] = 'color_menu = ?';
+            $sql = 'UPDATE `core_configuracion_sistema` SET ' . implode(', ', $updateFields) . " WHERE id = 1 AND estatus = 'A'";
             $stmt = $this->conn->prepare($sql);
 
             if (!$stmt) {
@@ -232,7 +232,7 @@ class ConfiguracionSistemaModel {
      * @return bool True si está en mantenimiento
      */
     public function estaEnMantenimiento() {
-        $stmt = $this->conn->prepare("SELECT modo_mantenimiento FROM configuracion_sistema WHERE estatus = 'A' LIMIT 1");
+        $stmt = $this->conn->prepare("SELECT modo_mantenimiento FROM `core_configuracion_sistema` WHERE estatus = 'A' LIMIT 1");
         
         if (!$stmt) {
             return false;

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/config.php';
 
 /**
  * Modelo para gestión de asignaciones de menús a roles
@@ -22,7 +23,7 @@ class RolMenuModel
     {
         try {
             $sql = "SELECT id, nombre, descripcion, estatus, fecha_creacion 
-                    FROM roles 
+                    FROM `core_roles` 
                     WHERE estatus = 'A' 
                     ORDER BY nombre";
             
@@ -60,8 +61,8 @@ class RolMenuModel
                             WHEN m.menu_padre_id IS NULL THEN 'Principal'
                             ELSE 'Submenú'
                         END as tipo_menu
-                    FROM menus m
-                    LEFT JOIN menus p ON m.menu_padre_id = p.id
+                    FROM `core_menus` m
+                    LEFT JOIN `core_menus` p ON m.menu_padre_id = p.id
                     WHERE m.estatus = 'A' 
                     ORDER BY 
                         COALESCE(m.menu_padre_id, m.id), 
@@ -102,9 +103,9 @@ class RolMenuModel
                             ELSE 'Submenu'
                         END as nivel,
                         rm.fecha_registro
-                    FROM rol_menu rm
-                    INNER JOIN roles r ON rm.rol_id = r.id
-                    INNER JOIN menus m ON rm.menu_id = m.id
+                    FROM `core_rol_menu` rm
+                    INNER JOIN `core_roles` r ON rm.rol_id = r.id
+                    INNER JOIN `core_menus` m ON rm.menu_id = m.id
                     WHERE r.estatus = 'A' AND m.estatus = 'A'
                     ORDER BY r.nombre, m.orden, m.nombre_menu";
             
@@ -128,8 +129,8 @@ class RolMenuModel
     {
         try {
             $sql = "SELECT m.id, m.nombre_menu, m.url, m.icono, m.orden 
-                    FROM menus m 
-                    INNER JOIN rol_menu rm ON m.id = rm.menu_id 
+                    FROM `core_menus` m 
+                    INNER JOIN `core_rol_menu` rm ON m.id = rm.menu_id 
                     WHERE rm.rol_id = ? AND m.estatus = 'A' 
                     ORDER BY m.orden, m.nombre_menu";
             
@@ -154,8 +155,8 @@ class RolMenuModel
     {
         try {
             $sql = "SELECT rm.rol_id, r.nombre, r.descripcion
-                    FROM rol_menu rm
-                    INNER JOIN roles r ON rm.rol_id = r.id
+                    FROM `core_rol_menu` rm
+                    INNER JOIN `core_roles` r ON rm.rol_id = r.id
                     WHERE rm.menu_id = ? AND r.estatus = 'A'
                     ORDER BY r.nombre";
             
@@ -190,7 +191,7 @@ class RolMenuModel
                 ];
             }
             
-            $sql = "INSERT INTO rol_menu (rol_id, menu_id, usuario_registra, fecha_registro) 
+            $sql = "INSERT INTO `core_rol_menu` (rol_id, menu_id, usuario_registra, fecha_registro) 
                     VALUES (?, ?, ?, NOW())";
             
             $stmt = $this->conn->prepare($sql);
@@ -228,7 +229,7 @@ class RolMenuModel
     public function removeMenuFromRole($rolId, $menuId)
     {
         try {
-            $sql = "DELETE FROM rol_menu 
+            $sql = "DELETE FROM `core_rol_menu` 
                     WHERE rol_id = ? AND menu_id = ?";
             
             $stmt = $this->conn->prepare($sql);
@@ -254,14 +255,14 @@ class RolMenuModel
             $this->conn->begin_transaction();
             
             // Eliminar todas las asignaciones actuales del rol
-            $sql = "DELETE FROM rol_menu WHERE rol_id = ?";
+            $sql = "DELETE FROM `core_rol_menu` WHERE rol_id = ?";
             $stmt = $this->conn->prepare($sql);
             $stmt->bind_param("i", $rolId);
             $stmt->execute();
             
             // Asignar los nuevos menús
             if (!empty($menuIds)) {
-                $sql = "INSERT INTO rol_menu (rol_id, menu_id, usuario_registra, fecha_registro) 
+                $sql = "INSERT INTO `core_rol_menu` (rol_id, menu_id, usuario_registra, fecha_registro) 
                         VALUES (?, ?, ?, NOW())";
                 
                 $stmt = $this->conn->prepare($sql);
@@ -291,7 +292,7 @@ class RolMenuModel
     {
         try {
             $sql = "SELECT COUNT(*) as count 
-                    FROM rol_menu 
+                    FROM `core_rol_menu` 
                     WHERE rol_id = ? AND menu_id = ?";
             
             $stmt = $this->conn->prepare($sql);
@@ -316,25 +317,25 @@ class RolMenuModel
             $stats = [];
             
             // Total de roles activos
-            $sql = "SELECT COUNT(*) as total FROM roles WHERE estatus = 'A'";
+            $sql = "SELECT COUNT(*) as total FROM `core_roles` WHERE estatus = 'A'";
             $result = $this->conn->query($sql);
             $stats['total_roles'] = $result->fetch_assoc()['total'];
             
             // Total de menús activos
-            $sql = "SELECT COUNT(*) as total FROM menus WHERE estatus = 'A'";
+            $sql = "SELECT COUNT(*) as total FROM `core_menus` WHERE estatus = 'A'";
             $result = $this->conn->query($sql);
             $stats['total_menus'] = $result->fetch_assoc()['total'];
             
             // Total de asignaciones
-            $sql = "SELECT COUNT(*) as total FROM rol_menu";
+            $sql = "SELECT COUNT(*) as total FROM `core_rol_menu`";
             $result = $this->conn->query($sql);
             $stats['total_assignments'] = $result->fetch_assoc()['total'];
             
             // Roles sin menús asignados
             $sql = "SELECT COUNT(*) as total 
-                    FROM roles r 
+                    FROM `core_roles` r 
                     WHERE r.estatus = 'A' 
-                    AND r.id NOT IN (SELECT DISTINCT rol_id FROM rol_menu)";
+                    AND r.id NOT IN (SELECT DISTINCT rol_id FROM `core_rol_menu`)";
             $result = $this->conn->query($sql);
             $stats['roles_without_menus'] = $result->fetch_assoc()['total'];
             
@@ -375,7 +376,7 @@ class RolMenuModel
         if (!is_numeric($id) || $id <= 0) {
             return null;
         }
-        $stmt = $this->conn->prepare("SELECT * FROM menus WHERE id = ? AND estatus = 'A'");
+        $stmt = $this->conn->prepare("SELECT * FROM `core_menus` WHERE id = ? AND estatus = 'A'");
         if (!$stmt) {
             throw new Exception('Error en preparación de consulta: ' . $this->conn->error);
         }

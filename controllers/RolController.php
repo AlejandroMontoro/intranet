@@ -52,10 +52,20 @@ class RolController extends BaseController {
                     $this->obtenerUsuariosDelRol();
                     break;
                 default:
+                    // Auditoría: petición inválida en módulo Roles
+                    $this->bitacora->registrarEvento('ROL_PETICION', 'denegado', [
+                        'tipo_recurso' => 'rol',
+                        'descripcion' => 'Acción no válida'
+                    ]);
                     $this->sendErrorResponse('Acción no válida', 400, 'INVALID_ACTION');
                     break;
             }
         } catch (Exception $e) {
+            // Auditoría: error procesando petición en módulo Roles
+            $this->bitacora->registrarEvento('ROL_PETICION', 'error', [
+                'tipo_recurso' => 'rol',
+                'descripcion' => 'Excepción procesando petición'
+            ]);
             $this->sendErrorResponse('Error interno del servidor', 500, 'SERVER_ERROR');
         }
     }
@@ -99,8 +109,17 @@ class RolController extends BaseController {
                 ];
             }
             
+            // Auditoría de consulta de roles
+            $this->bitacora->registrarEvento('ROL_CONSULTAR', 'exito', [
+                'tipo_recurso' => 'rol',
+                'descripcion' => 'Listado de roles'
+            ]);
             $this->sendSuccessResponse($data);
         } catch (Exception $e) {
+            $this->bitacora->registrarEvento('ROL_CONSULTAR', 'error', [
+                'tipo_recurso' => 'rol',
+                'descripcion' => $e->getMessage()
+            ]);
             $this->sendErrorResponse('Error al obtener la lista de roles', 500, 'SERVER_ERROR');
         }
     }
@@ -380,14 +399,32 @@ class RolController extends BaseController {
         $id = $_POST['id'] ?? 0;
         
         if (!$id) {
+            // Auditoría de consulta denegada por falta de ID
+            $this->bitacora->registrarEvento('ROL_USUARIOS_CONSULTAR', 'denegado', [
+                'tipo_recurso' => 'rol',
+                'descripcion' => 'ID de rol requerido para consultar usuarios'
+            ]);
             $this->sendErrorResponse('ID de rol requerido', 400, 'REQUIRED_FIELD');
             return;
         }
         
         try {
             $usuarios = $this->rolModel->obtenerUsuariosDelRol($id);
+            // Auditoría de consulta exitosa
+            $this->bitacora->registrarEvento('ROL_USUARIOS_CONSULTAR', 'exito', [
+                'tipo_recurso' => 'rol',
+                'id_recurso' => (int)$id,
+                'descripcion' => 'Consulta de usuarios del rol',
+                'cantidad' => is_array($usuarios) ? count($usuarios) : null
+            ]);
             $this->sendSuccessResponse($usuarios);
         } catch (Exception $e) {
+            // Auditoría de error en consulta
+            $this->bitacora->registrarEvento('ROL_USUARIOS_CONSULTAR', 'error', [
+                'tipo_recurso' => 'rol',
+                'id_recurso' => (int)$id,
+                'descripcion' => 'Error al consultar usuarios del rol'
+            ]);
             $this->sendErrorResponse('Error al obtener usuarios del rol', 500, 'SERVER_ERROR');
         }
     }
@@ -399,34 +436,34 @@ class RolController extends BaseController {
         $botones = '<div class="d-flex gap-1">';
 
         // Ver usuarios
-        $botones .= '<i class="bi bi-people text-info fs-5 cursor-pointer action-icon" onclick="verUsuariosRol(' . $rol['id'] . ')" title="Ver usuarios"></i>';
+        $botones .= '<i class="bi bi-people text-info fs-5 cursor-pointer action-icon" onclick="verUsuariosRol(' . $rol['id'] . ')" title="' . getMsg('generales.accionVerUsuarios', 'Ver usuarios') . '"></i>';
 
         // Editar (solo si no está cancelado)
         if ($rol['estatus'] !== 'B') {
-            $botones .= '<i class="bi bi-pencil text-primary fs-5 cursor-pointer action-icon" onclick="editarRol(' . $rol['id'] . ')" title="Editar"></i>';
+            $botones .= '<i class="bi bi-pencil text-primary fs-5 cursor-pointer action-icon" onclick="editarRol(' . $rol['id'] . ')" title="' . getMsg('generales.accionEditar', 'Editar') . '"></i>';
         }
 
         // Botones de estado según el estatus actual
         switch ($rol['estatus']) {
             case 'A':
-                $botones .= '<i class="bi bi-toggle-on text-success fs-5 cursor-pointer action-icon" onclick="cambiarEstadoRol(' . $rol['id'] . ', this, 0)" title="Desactivar"></i>';
-                $botones .= '<i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" onclick="cancelarRol(' . $rol['id'] . ')" title="Dar de baja"></i>';
+                $botones .= '<i class="bi bi-toggle-on text-success fs-5 cursor-pointer action-icon" onclick="cambiarEstadoRol(' . $rol['id'] . ', this, 0)" title="' . getMsg('generales.accionDesactivar', 'Desactivar') . '"></i>';
+                $botones .= '<i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" onclick="cancelarRol(' . $rol['id'] . ')" title="' . getMsg('generales.accionDarDeBaja', 'Dar de baja') . '"></i>';
                 break;
             case 'D':
-                $botones .= '<i class="bi bi-toggle-off text-warning fs-5 cursor-pointer action-icon" onclick="cambiarEstadoRol(' . $rol['id'] . ', this, 1)" title="Activar"></i>';
-                $botones .= '<i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" onclick="cancelarRol(' . $rol['id'] . ')" title="Dar de baja"></i>';
+                $botones .= '<i class="bi bi-toggle-off text-warning fs-5 cursor-pointer action-icon" onclick="cambiarEstadoRol(' . $rol['id'] . ', this, 1)" title="' . getMsg('generales.accionActivar', 'Activar') . '"></i>';
+                $botones .= '<i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" onclick="cancelarRol(' . $rol['id'] . ')" title="' . getMsg('generales.accionDarDeBaja', 'Dar de baja') . '"></i>';
                 break;
             case 'B':
                 // Los roles dados de baja no pueden cambiar de estado
-                $botones .= '<i class="bi bi-x-circle-fill text-muted fs-5" title="Dado de baja permanentemente"></i>';
+                $botones .= '<i class="bi bi-x-circle-fill text-muted fs-5" title="' . getMsg('generales.estadoDadoBajaPermanente', 'Dado de baja permanentemente') . '"></i>';
                 break;
             default:
-                $botones .= '<i class="bi bi-question-circle text-muted fs-5" title="Estado desconocido"></i>';
+                $botones .= '<i class="bi bi-question-circle text-muted fs-5" title="' . getMsg('generales.estadoDesconocido', 'Estado desconocido') . '"></i>';
         }
 
         // Eliminar (solo si no tiene usuarios y no está dado de baja)
         if ($rol['total_usuarios'] == 0 && $rol['estatus'] !== 'B') {
-            $botones .= '<i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" onclick="confirmarEliminarRol(' . $rol['id'] . ')" title="Eliminar"></i>';
+    $botones .= '<i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" onclick="confirmarEliminarRol(' . $rol['id'] . ')" title="' . getMsg('generales.accionEliminar', 'Eliminar') . '"></i>';
         }
 
         $botones .= '</div>';

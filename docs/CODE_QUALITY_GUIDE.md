@@ -1,6 +1,7 @@
-# Guía Global de Calidad de Código (SES Nómina)
+# Guía Global de Calidad de Código (Core)
 
-Esta guía establece estándares de calidad para el backend (PHP), frontend (JS/CSS), manejo de sesiones, seguridad y configuración. Aplica a todo el repositorio `ses-nomina`.
+Esta guía establece estándares de calidad para el backend (PHP), frontend (JS/CSS), manejo de sesiones, seguridad y configuración. Aplica a todo el repositorio.
+Nota: adapta nombres y rutas según tu entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/ses-nomina` o `/ses-core`) y los nombres visibles del sistema deben configurarse (p.ej. `MAIL_FROM_NAME`).
 
 ## Principios Generales
 - Código claro, legible y mínimo: evitar complejidad innecesaria.
@@ -25,9 +26,10 @@ Esta guía establece estándares de calidad para el backend (PHP), frontend (JS/
   - No incluir lógica de backend ni SQL.
   - Usar `BASE_URL` para recursos y rutas.
   - Minimizar PHP en plantillas; solo lectura de datos ya preparados.
+  - Textos de UI desde controladores: usar `getMsg('generales.*', 'fallback')` u otras claves de módulo para centralizar.
 - Configuración y entorno:
   - Cargar variables desde `.env` (vía `config/config.php`).
-  - Mantener `BASE_URL_PATH` alineado al directorio en htdocs (ej. `/ses-nomina`).
+  - Mantener `BASE_URL_PATH` alineado a la carpeta del proyecto bajo `htdocs` (ej. `/ses-nomina` o `/ses-core`).
   - No versionar secretos; usar `.env` y ejemplos en `.env.example`.
 - Sesiones:
   - Iniciar sesión solo si no está iniciada: `if (session_status() === PHP_SESSION_NONE) session_start();`.
@@ -54,6 +56,7 @@ Esta guía establece estándares de calidad para el backend (PHP), frontend (JS/
 - AJAX y fetch:
   - Usar `fetch` con `credentials: 'same-origin'` cuando aplique.
   - Manejar estados y errores: notificar al usuario mediante `ModalHandler`.
+  - Textos de UI: no hardcodear; usar `window.MESSAGES` para etiquetas de botones y títulos.
 - Reutilización:
   - Evitar duplicación de funciones; extraer helpers comunes.
   - Usar `SessionManager` para verificación y mantenimiento de sesión.
@@ -68,7 +71,7 @@ Esta guía establece estándares de calidad para el backend (PHP), frontend (JS/
 - Claves relevantes:
   - `APP_ENV`, `APP_DEBUG`, `SESSION_TIMEOUT_DEFAULT`.
   - `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`, `DB_CHARSET`.
-  - `BASE_URL_PATH` (ej. `/ses-nomina`).
+  - `BASE_URL_PATH` (ej. `/ses-nomina` o `/ses-core`).
 - Buenas prácticas:
   - No versionar secretos; usar `.env.example`.
   - Mantener coherencia con el doc-root (Apache/Nginx o servidor embebido).
@@ -91,7 +94,20 @@ Esta guía establece estándares de calidad para el backend (PHP), frontend (JS/
   - `id_rol`/`id_recurso` → enteros si numéricos, en otro caso `NULL`.
   - `descripcion` vacía → `NULL`.
 - No registrar datos sensibles (contraseñas, tokens, secretos).
-- Esquema: usar `tools/migrate_bitacora_eventos.php` para crear/actualizar la tabla.
+ 
+
+#### Cobertura obligatoria de movimientos críticos
+- Autenticación: login (éxito/denegado/error) y logout.
+- Recuperación: solicitud, validaciones, cambio de contraseña, envío de email.
+- Usuarios: crear/actualizar/eliminar/cambiar estado y consultar (listar/obtener).
+- Roles: crear/actualizar/eliminar/cambiar estado/cancelar y consultar.
+- Asignaciones rol–menú: asignar/remover/actualizar y consultar.
+- Menús: crear/actualizar/eliminar y consultar.
+- Perfil: actualizar datos, cambiar contraseña, descargar datos y consultar actividad.
+- Configuración: consultar/actualizar, mantenimiento y subida de logo.
+- Dashboard: estadísticas, actividad y gráficos; denegaciones de petición inválida.
+
+Nombre de evento: `MODULO_ACCION` (todo caps); estados: `exito|denegado|error`.
 
 ## Calidad, Revisiones y Herramientas
 - Revisiones de código: checklist mínimo

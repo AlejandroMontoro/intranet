@@ -128,7 +128,17 @@ require_once __DIR__ . '/messages.php';
  }
  $http_host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
  $base_url = 'http://' . $http_host . rtrim($base_url_path, '/') . '/';
- define('BASE_URL', $base_url);
+define('BASE_URL', $base_url);
+
+// =====================
+// Paleta permitida de temas del sidebar (centralizada)
+// =====================
+if (!defined('ALLOWED_SIDEBAR_THEMES')) {
+    define('ALLOWED_SIDEBAR_THEMES', [
+        'default','dark','primary','indigo','success','navy','secondary','danger','orange',
+        'serdina-gold','charcoal','gray-98','jet','rc-red','rc-blue','kwx-red','cordina-red','cordina-green','oceano-blue'
+    ]);
+}
 
 // =====================
 // Configuración de la base de datos
@@ -138,6 +148,8 @@ define('DB_USER', env('DB_USER', 'root'));
 define('DB_PASS', env('DB_PASS', 'root'));
 define('DB_NAME', env('DB_NAME', 'core_db'));
 define('DB_CHARSET', env('DB_CHARSET', 'utf8mb4'));
+
+// Eliminado helper table_name(): las consultas usan nombres de tabla fijos `core_*`
 
 // =====================
 // Función de conexión optimizada
@@ -206,26 +218,27 @@ function getSystemConfig($forceRefresh = false)
     }
 
     // Consulta optimizada con campos específicos
-    // Incluir opcionalmente 'topbar_theme' si la columna existe
+    // Incluir opcionalmente 'color_menu' si la columna existe
     $columns = "id, nombre_sistema, descripcion_sistema, logo_sistema, 
                 session_timeout_minutos, modo_mantenimiento, mensaje_mantenimiento, 
                 version_sistema, email_administrador, email_cc";
 
-    // Verificar existencia de columna topbar_theme de forma segura
-    $colStmt = $conn->prepare("SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'configuracion_sistema' AND COLUMN_NAME = 'topbar_theme' LIMIT 1");
+    // Verificar existencia de columna color_menu de forma segura
+    $configTable = 'core_configuracion_sistema';
+    $colStmt = $conn->prepare("SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = 'color_menu' LIMIT 1");
     if ($colStmt) {
         $dbName = DB_NAME;
-        $colStmt->bind_param('s', $dbName);
+        $colStmt->bind_param('ss', $dbName, $configTable);
         $colStmt->execute();
         $colResult = $colStmt->get_result();
         if ($colResult && $colResult->num_rows > 0) {
-            $columns .= ", topbar_theme";
+            $columns .= ", color_menu";
         }
         $colStmt->close();
     }
 
     $sql = "SELECT $columns 
-            FROM configuracion_sistema 
+            FROM `" . $configTable . "` 
             WHERE id = 1 AND estatus = 'A' 
             LIMIT 1";
     $stmt = $conn->prepare($sql);
@@ -278,8 +291,8 @@ function getSystemConfig($forceRefresh = false)
             define('SESSION_TIMEOUT_MINUTES', $config['session_timeout_minutos']);
             define('SESSION_TIMEOUT', SESSION_TIMEOUT_MINUTES * 60); // En segundos
         }
-        if (!defined('APP_TOPBAR_THEME')) {
-            define('APP_TOPBAR_THEME', isset($config['topbar_theme']) ? $config['topbar_theme'] : 'default');
+        if (!defined('APP_COLOR_MENU')) {
+            define('APP_COLOR_MENU', isset($config['color_menu']) ? $config['color_menu'] : 'default');
         }
         
         // Actualizar cache
@@ -590,12 +603,12 @@ function getUsuario($forceRefresh = false)
     }
 
     // Consulta optimizada con JOIN y campos específicos para core_db
-    $sql = "SELECT u.id_usuario, u.email, u.nombres, u.apellidos, u.estatus, 
+    $sql = "SELECT u.id_usuario, u.email, u.nombres, u.apellidos, u.estatus,
                    u.fecha_creacion, u.ultimo_login,
-                   r.id as rol_id, r.nombre as nombre_rol, r.descripcion as descripcion_rol
-            FROM usuarios u
-            INNER JOIN usuario_roles ur ON u.id_usuario = ur.usuario_id
-            INNER JOIN roles r ON ur.rol_id = r.id
+                   r.id AS rol_id, r.nombre AS nombre_rol, r.descripcion AS descripcion_rol
+            FROM `core_usuarios` u
+            INNER JOIN `core_usuario_roles` ur ON u.id_usuario = ur.usuario_id
+            INNER JOIN `core_roles` r ON ur.rol_id = r.id
             WHERE u.id_usuario = ? AND u.estatus = 'A' AND r.estatus = 'A'
             LIMIT 1";
     
@@ -722,3 +735,45 @@ setSecurityHeaders();
 // =====================
 // Cargar configuración del sistema y definir constantes dinámicas
 getSystemConfig();
+
+// =====================
+// Helpers de modo de Dashboard
+// =====================
+/**
+ * Resuelve el modo de dashboard a usar.
+ * Lee opcionalmente `dashboard_mode` de la configuración (auto|basic|full).
+ * - basic: fuerza contenido neutro.
+ * - full: fuerza dashboard real.
+ * - auto (por defecto): usa contenido neutro si faltan nombre o descripción.
+ * @param array|null $cfg Configuración del sistema (si null, se lee internamente)
+ * @return string 'basic'|'full'
+ */
+function resolveDashboardMode(array $cfg = null): string {
+    if ($cfg === null) {
+        $cfg = getSystemConfig();
+    }
+
+    $mode = isset($cfg['dashboard_mode']) ? strtolower(trim((string)$cfg['dashboard_mode'])) : 'auto';
+    if ($mode === 'basic') {
+        return 'basic';
+    }
+    if ($mode === 'full') {
+        return 'full';
+    }
+
+    $nombre = strtolower(trim($cfg['nombre_sistema'] ?? ''));
+    $desc   = strtolower(trim($cfg['descripcion_sistema'] ?? ''));
+
+    $sinNombre = ($nombre === '' || $nombre === 'por definir');
+    $sinDescripcion = ($desc === '' || $desc === 'por definir' || $desc === 'infraestructura crítica del sistema.' || $desc === 'infraestructura critica del sistema.');
+
+    return ($sinNombre || $sinDescripcion) ? 'basic' : 'full';
+}
+
+/**
+ * Indica si debe mostrarse el contenido neutro (modo básico) en el dashboard.
+ * @param array|null $cfg Configuración del sistema
+ */
+function isBasicDashboardMode(array $cfg = null): bool {
+    return resolveDashboardMode($cfg) === 'basic';
+}

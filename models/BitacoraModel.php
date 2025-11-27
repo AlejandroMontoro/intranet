@@ -40,7 +40,7 @@ class BitacoraModel
             return false;
         }
 
-        $sql = "INSERT INTO bitacora_eventos 
+        $sql = "INSERT INTO `core_bitacora_eventos` 
                 (accion, estado_evento, id_usuario, id_rol, tipo_recurso, id_recurso, descripcion, 
                  direccion_ip, agente_usuario, id_sesion, id_solicitud, origen, metodo_http, ruta)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -96,10 +96,8 @@ class BitacoraModel
             }
         }
 
-        // Tipos: ssii s i s s s s s s s
-        //               ^ espacios aquí solo para lectura
         $stmt->bind_param(
-            'ssiiisssssssss',
+            'ssiisissssssss',
             $accion,
             $estadoEvento,
             $idUsuario,
@@ -142,7 +140,7 @@ class BitacoraModel
         $limite = max(1, min($limite, 50));
 
         $sql = "SELECT accion, estado_evento, descripcion, origen, metodo_http, ruta, tipo_recurso, id_recurso, fecha_hora 
-                FROM bitacora_eventos 
+                FROM `core_bitacora_eventos` 
                 WHERE id_usuario = ? 
                 ORDER BY fecha_hora DESC 
                 LIMIT ?";

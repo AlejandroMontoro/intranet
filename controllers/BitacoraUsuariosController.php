@@ -73,8 +73,27 @@ class BitacoraUsuariosController extends BaseController {
         $types = '';
         $values = [];
 
-        // Alcance de "Bitácora de usuarios"
-        $where[] = "(e.tipo_recurso IN ('usuario','autenticacion','sesion','perfil') OR e.accion LIKE 'USUARIO_%' OR e.accion LIKE 'LOGIN_%' OR e.accion = 'LOGOUT')";
+        // Determinar si el usuario actual es administrador
+        $isAdmin = false;
+        if (defined('ROL_ID') && ROL_ID === 1) {
+            $isAdmin = true;
+        } elseif (defined('ROL_NOMBRE') && strtolower(ROL_NOMBRE) === 'administrador') {
+            $isAdmin = true;
+        } elseif (isset($_SESSION['user_data']['rol_id']) && (int)$_SESSION['user_data']['rol_id'] === 1) {
+            $isAdmin = true;
+        }
+
+        // Alcance según rol: admin ve todos los eventos; otros ven eventos generales
+        if (!$isAdmin) {
+            $where[] = "(e.tipo_recurso IN ('usuario','autenticacion','sesion','perfil','bitacora','dashboard')
+                          OR e.accion LIKE 'USUARIO_%'
+                          OR e.accion LIKE 'LOGIN_%'
+                          OR e.accion = 'LOGOUT'
+                          OR e.accion LIKE 'RECOVERY_%'
+                          OR e.accion LIKE 'DASHBOARD_%'
+                          OR e.accion LIKE 'CONFIG_MANTENIMIENTO_%'
+                          OR e.accion IN ('CONFIG_CONSULTAR','CONFIG_LOGO_SUBIR'))";
+        }
 
         // Filtro por usuario
         if ($usuarioId !== '') {
@@ -121,9 +140,9 @@ class BitacoraUsuariosController extends BaseController {
                     e.id_usuario,
                     u.nombres,
                     u.apellidos
-                FROM bitacora_eventos e
-                LEFT JOIN usuarios u ON u.id_usuario = e.id_usuario
-                WHERE " . implode(' AND ', $where) . "
+            FROM `core_bitacora_eventos` e
+            LEFT JOIN `core_usuarios` u ON u.id_usuario = e.id_usuario
+                WHERE " . (count($where) ? implode(' AND ', $where) : '1=1') . "
                 ORDER BY e.fecha_hora DESC
                 LIMIT 200"; // Límite razonable para UI
 
@@ -157,13 +176,13 @@ class BitacoraUsuariosController extends BaseController {
 
             $data[] = [
                 'fecha' => $row['fecha_hora'],
+                'usuario_id' => (int)($row['id_usuario'] ?? 0),
                 'usuario' => htmlspecialchars($nombreUsuario),
                 'accion' => htmlspecialchars($row['accion'] ?? ''),
                 'estado' => $estadoBadge,
                 'descripcion' => htmlspecialchars($row['descripcion'] ?? ''),
                 'recurso' => htmlspecialchars($row['tipo_recurso'] ?? ''),
                 'ruta' => htmlspecialchars($row['ruta'] ?? ''),
-                'origen' => htmlspecialchars($row['origen'] ?? ''),
                 'ip' => htmlspecialchars($row['direccion_ip'] ?? '')
             ];
         }
@@ -171,7 +190,7 @@ class BitacoraUsuariosController extends BaseController {
 
         $this->bitacora->registrarEvento('BITACORA_USUARIOS_CONSULTAR', 'exito', [
             'tipo_recurso' => 'bitacora',
-            'descripcion' => 'Listado de eventos'
+            'descripcion' => $isAdmin ? 'Listado de eventos (admin, todos)' : 'Listado de eventos (general)'
         ]);
 
         $this->sendSuccessResponse($data);

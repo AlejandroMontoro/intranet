@@ -1,7 +1,7 @@
-# Script para configurar estándares de Git en SES-Nómina
+# Script para configurar estándares de Git en Core
 # Ejecutar con: PowerShell -ExecutionPolicy Bypass -File setup-git-standards.ps1
 
-Write-Host "🔧 Configurando estándares de Git para SES-Nómina..." -ForegroundColor Green
+Write-Host "🔧 Configurando estándares de Git para Core..." -ForegroundColor Green
 
 # Verificar si estamos en un repositorio Git
 if (-not (Test-Path ".git")) {
@@ -52,7 +52,7 @@ if (-not (Test-Path $hooksDir)) {
 Write-Host "🔍 Configurando validación de mensajes de commit..." -ForegroundColor Blue
 $commitMsgHook = @"
 #!/bin/sh
-# Hook para validar mensajes de commit según estándares de SES-Nómina
+# Hook para validar mensajes de commit según estándares del Core
 
 commit_file=`$1
 commit_msg=`$(cat `$commit_file)
@@ -77,7 +77,8 @@ if ! echo "`$commit_msg" | grep -qE "`$commit_regex"; then
     echo "   fix(menus): corregir permisos en submenús"
     echo "   perf(database): optimizar consultas con índices"
     echo ""
-    echo "📚 Ver COMMIT_STANDARDS.md para más información"
+    echo "📚 Ver docs/COMMIT_STANDARDS.md para más información"
+    echo "📚 También revisa docs/GIT_QUICK_GUIDE.md para atajos y ejemplos"
     echo ""
     exit 1
 fi
@@ -147,7 +148,7 @@ Write-Host ""
 Write-Host "🎉 ¡Configuración completada!" -ForegroundColor Green
 Write-Host ""
 Write-Host "📚 Próximos pasos:" -ForegroundColor Yellow
-Write-Host "   1. Lee COMMIT_STANDARDS.md para conocer las convenciones"
+Write-Host "   1. Lee docs/COMMIT_STANDARDS.md para conocer las convenciones"
 Write-Host "   2. Usa 'git commit' para crear commits con la plantilla"
 Write-Host "   3. Los mensajes serán validados automáticamente"
 Write-Host ""

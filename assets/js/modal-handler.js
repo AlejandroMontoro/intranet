@@ -1,10 +1,10 @@
 /**
- * Modal Handler - Sistema de modales para SES-Nomina
+ * Modal Handler - Sistema de modales del Core
  * Este script maneja la creación y gestión de modales dinámicos
  * 
  * Uso: utilidades dinámicas de modales para compatibilidad con código existente.
  * Para nuevos desarrollos, preferir modales estáticos en HTML y
- * `new bootstrap.Modal(element).show()` según UI_STANDARDS.md.
+ * `new bootstrap.Modal(element).show()` según docs/UI_STANDARDS.md.
  */
 
 // Evitar redeclaración cuando la vista se carga dinámicamente varias veces
@@ -90,22 +90,18 @@ window.ModalHandler = window.ModalHandler || {
 
         // Manejar foco para evitar warnings de aria-hidden - MEJORADO
         modalElement.addEventListener('hide.bs.modal', function() {
-            console.log('Modal dinámico cerrándose, manejando foco...');
             // Remover foco de cualquier elemento dentro del modal antes de cerrarlo
             const focusedElement = modalElement.querySelector(':focus');
             if (focusedElement) {
                 focusedElement.blur();
-                console.log('Foco removido del elemento dentro del modal dinámico');
             }
         });
 
         // Manejar foco al cerrar completamente el modal
         modalElement.addEventListener('hidden.bs.modal', function() {
-            console.log('Modal dinámico cerrado completamente, limpiando foco...');
             // Asegurar que no hay elementos con foco problemático
             if (document.activeElement && document.activeElement !== document.body) {
                 document.activeElement.blur();
-                console.log('🎯 Foco removido del elemento activo después de cerrar modal dinámico');
             }
             // Enfocar el body para evitar conflictos
             document.body.focus();
@@ -191,6 +187,16 @@ window.ModalHandler = window.ModalHandler || {
             existingModal.remove();
         }
 
+        // Centralizar textos de botones con MESSAGES si está disponible
+        const cancelText = (window.MESSAGES && window.MESSAGES.generales && window.MESSAGES.generales.accionCancelar)
+          ? window.MESSAGES.generales.accionCancelar
+          : 'Cancelar';
+        const confirmTextFinal = (confirmButtonText && String(confirmButtonText).trim().length > 0)
+          ? confirmButtonText
+          : ((window.MESSAGES && window.MESSAGES.generales && window.MESSAGES.generales.accionEliminar)
+              ? window.MESSAGES.generales.accionEliminar
+              : 'Eliminar');
+
         // Crear el modal dinámicamente
         const modalHTML = `
         <div class="modal fade" id="dynamicModal" tabindex="-1" aria-labelledby="dynamicModalLabel" aria-hidden="true">
@@ -212,10 +218,10 @@ window.ModalHandler = window.ModalHandler || {
                     </div>
                     <div class="modal-footer justify-content-center border-0 pt-0 pb-4">
                         <button type="button" class="btn btn-secondary btn-sm px-4 me-3" data-bs-dismiss="modal" id="btnCancelar">
-                            <i class="bi bi-x-circle me-1"></i>Cancelar
+                            <i class="bi bi-x-circle me-1"></i>${cancelText}
                         </button>
                         <button type="button" class="btn btn-danger btn-sm px-4" id="btnAceptar">
-                            <i class="bi bi-check-circle me-1"></i>${confirmButtonText}
+                            <i class="bi bi-check-circle me-1"></i>${confirmTextFinal}
                         </button>
                     </div>
                 </div>
@@ -255,21 +261,17 @@ window.ModalHandler = window.ModalHandler || {
 
         // Manejar foco para evitar warnings de aria-hidden - MEJORADO
         modalElement.addEventListener('hide.bs.modal', function() {
-            console.log('🔒 Modal de confirmación cerrándose, manejando foco...');
             const focusedElement = modalElement.querySelector(':focus');
             if (focusedElement) {
                 focusedElement.blur();
-                console.log('🎯 Foco removido del elemento dentro del modal de confirmación');
             }
         });
 
         // Manejar foco al cerrar completamente el modal
         modalElement.addEventListener('hidden.bs.modal', function() {
-            console.log('🔒 Modal de confirmación cerrado completamente, limpiando foco...');
             // Asegurar que no hay elementos con foco problemático
             if (document.activeElement && document.activeElement !== document.body) {
                 document.activeElement.blur();
-                console.log('🎯 Foco removido del elemento activo después de cerrar modal de confirmación');
             }
             // Enfocar el body para evitar conflictos
             document.body.focus();
@@ -374,21 +376,17 @@ window.ModalHandler = window.ModalHandler || {
 
         // Manejar foco para evitar warnings de aria-hidden - MEJORADO
         modalElement.addEventListener('hide.bs.modal', function() {
-            console.log('🔒 Modal de eliminación cerrándose, manejando foco...');
             const focusedElement = modalElement.querySelector(':focus');
             if (focusedElement) {
                 focusedElement.blur();
-                console.log('🎯 Foco removido del elemento dentro del modal de eliminación');
             }
         });
 
         // Manejar foco al cerrar completamente el modal
         modalElement.addEventListener('hidden.bs.modal', function() {
-            console.log('🔒 Modal de eliminación cerrado completamente, limpiando foco...');
             // Asegurar que no hay elementos con foco problemático
             if (document.activeElement && document.activeElement !== document.body) {
                 document.activeElement.blur();
-                console.log('🎯 Foco removido del elemento activo después de cerrar modal de eliminación');
             }
             // Enfocar el body para evitar conflictos
             document.body.focus();
@@ -410,7 +408,19 @@ window.ModalHandler = window.ModalHandler || {
      * @param {Function} onConfirm - Función a ejecutar al confirmar
      * @param {Function} onCancel - Función a ejecutar al cancelar (opcional)
      */
-    customConfirm: function(title, message, confirmText = 'Aceptar', cancelText = 'Cancelar', type = 'warning', onConfirm = null, onCancel = null) {
+    customConfirm: function(title, message, confirmText, cancelText, type, onConfirm, onCancel) {
+        // Valores por defecto con MESSAGES cuando están disponibles
+        confirmText = (confirmText && String(confirmText).trim().length > 0)
+          ? confirmText
+          : ((window.MESSAGES && window.MESSAGES.generales && window.MESSAGES.generales.accionConfirmar)
+              ? window.MESSAGES.generales.accionConfirmar
+              : 'Aceptar');
+        cancelText = (cancelText && String(cancelText).trim().length > 0)
+          ? cancelText
+          : ((window.MESSAGES && window.MESSAGES.generales && window.MESSAGES.generales.accionCancelar)
+              ? window.MESSAGES.generales.accionCancelar
+              : 'Cancelar');
+        type = type || 'warning';
         // Cerrar todos los modales abiertos antes de mostrar el nuevo
         const openModals = document.querySelectorAll('.modal.show');
         openModals.forEach(modal => {
@@ -491,21 +501,17 @@ window.ModalHandler = window.ModalHandler || {
 
         // Manejar foco para evitar warnings de aria-hidden - MEJORADO
         modalElement.addEventListener('hide.bs.modal', function() {
-            console.log('🔒 Modal de confirmación avanzado cerrándose, manejando foco...');
             const focusedElement = modalElement.querySelector(':focus');
             if (focusedElement) {
                 focusedElement.blur();
-                console.log('🎯 Foco removido del elemento dentro del modal de confirmación avanzado');
             }
         });
 
         // Manejar foco al cerrar completamente el modal
         modalElement.addEventListener('hidden.bs.modal', function() {
-            console.log('🔒 Modal de confirmación avanzado cerrado completamente, limpiando foco...');
             // Asegurar que no hay elementos con foco problemático
             if (document.activeElement && document.activeElement !== document.body) {
                 document.activeElement.blur();
-                console.log('🎯 Foco removido del elemento activo después de cerrar modal de confirmación avanzado');
             }
             // Enfocar el body para evitar conflictos
             document.body.focus();
@@ -555,6 +561,41 @@ window.ModalHandler = window.ModalHandler || {
     }
 };
 
+// Utilidad global: limpieza defensiva de modales y backdrops
+// Idempotente y segura; puede llamarse en cualquier momento.
+window.cleanupModalsAndBackdrops = window.cleanupModalsAndBackdrops || function() {
+    try {
+        // Cerrar modales visibles con la API de Bootstrap si está disponible
+        var openModals = document.querySelectorAll('.modal.show');
+        openModals.forEach(function(m) {
+            try {
+                var inst = (window.bootstrap && typeof window.bootstrap.Modal === 'function')
+                    ? window.bootstrap.Modal.getInstance(m)
+                    : null;
+                if (inst) { inst.hide(); }
+            } catch (_) {}
+            // Asegurar estado visual limpio aunque no haya instancia
+            m.classList.remove('show');
+            m.setAttribute('aria-hidden', 'true');
+        });
+
+        // Remover clase que bloquea scroll del body
+        document.body.classList.remove('modal-open');
+
+        // Eliminar cualquier backdrop residual
+        document.querySelectorAll('.modal-backdrop').forEach(function(el){
+            try { el.remove(); } catch (_) {}
+        });
+    } catch (_) {}
+};
+
+// Limpieza automática al cargar el DOM (evita bloqueos al entrar a cualquier vista)
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof window.cleanupModalsAndBackdrops === 'function') {
+        window.cleanupModalsAndBackdrops();
+    }
+});
+
 /**
  * Helper para realizar fetch calls con manejo de errores estandarizado
  * @param {string} url - URL del endpoint
@@ -574,13 +615,13 @@ window.ModalHandler = window.ModalHandler || {
         const fechaObj = new Date(fecha);
         if (isNaN(fechaObj.getTime())) return 'Fecha inválida';
         
-        const dia = fechaObj.getDate().toString().padStart(2, '0');
-        const mes = (fechaObj.getMonth() + 1).toString().padStart(2, '0');
-        const año = fechaObj.getFullYear();
-        const horas = fechaObj.getHours().toString().padStart(2, '0');
-        const minutos = fechaObj.getMinutes().toString().padStart(2, '0');
+        const year = fechaObj.getFullYear();
+        const month = (fechaObj.getMonth() + 1).toString().padStart(2, '0');
+        const day = fechaObj.getDate().toString().padStart(2, '0');
+        const hours = fechaObj.getHours().toString().padStart(2, '0');
+        const minutes = fechaObj.getMinutes().toString().padStart(2, '0');
         
-        return `${dia}/${mes}/${año} ${horas}:${minutos}`;
+        return `${year}-${month}-${day} ${hours}:${minutes}`;
     };
 
     /**

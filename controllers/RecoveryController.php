@@ -192,7 +192,7 @@ class RecoveryController extends BaseController
     private function actualizarPasswordUsuario($userId, $hashedPassword) 
     {
         try {
-            $stmt = $this->conn->prepare("UPDATE usuarios SET password = ?, fecha_modificacion = NOW() WHERE id_usuario = ?");
+        $stmt = $this->conn->prepare("UPDATE `core_usuarios` SET password = ?, fecha_modificacion = NOW() WHERE id_usuario = ?");
             if (!$stmt) {
                 error_log("Error preparando consulta de actualización de contraseña: " . $this->conn->error);
                 return false;

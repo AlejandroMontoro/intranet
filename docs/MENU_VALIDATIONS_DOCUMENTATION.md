@@ -1,4 +1,6 @@
-# Documentación de Validaciones y Auditoría — Gestión de Menús
+# Documentación de Validaciones y Auditoría — Gestión de Menús (Core)
+
+Nota: adapta nombres y rutas al entorno. `BASE_URL_PATH` debe coincidir con la carpeta bajo `htdocs` (ej. `/ses-nomina` o `/ses-core`). Evita referencias de dominio específicas si este repositorio se usa como core.
 
 Este documento describe las validaciones funcionales aplicadas en el módulo de Menús, junto con la auditoría (Bitácora de eventos) incorporada en las acciones principales.
 
@@ -7,7 +9,7 @@ Este documento describe las validaciones funcionales aplicadas en el módulo de 
 - Modelo: `models/MenuModel.php`
 - Vistas: `views/configuracion/menus.php`
 - JS: `assets/js/menus.js`
-- Auditoría: `services/BitacoraServicio.php` + `models/BitacoraModel.php`
+- Auditoría: `helpers/BitacoraServicio.php` + `models/BitacoraModel.php`
 
 ## Acciones y Flujo
 - `obtener` (GET/POST): lista todos los menús o uno específico.
@@ -96,5 +98,4 @@ LIMIT 20;
 - El `README.md` ya no menciona `migration_archive/` y agrega sección de Bitácora.
 
 ## Referencias
-- Guía de calidad: `CODE_QUALITY_GUIDE.md` → sección "Bitácora de eventos".
-- Esquema/migración: `tools/migrate_bitacora_eventos.php` (script autorizado).
+- Guía de calidad: `docs/CODE_QUALITY_GUIDE.md` → sección "Bitácora de eventos".
