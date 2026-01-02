@@ -115,17 +115,23 @@ class UsuarioModel
         $passwordHash = AuthModel::hashPassword($datos['password']);
 
         $estatus = $datos['estatus'] ?? 'A';
+        $emailOpt = (isset($datos['email']) && trim((string)$datos['email']) !== '') ? trim((string)$datos['email']) : null;
         
         $stmt->bind_param("isssss", 
             $datos['id_usuario'],
             $passwordHash,
             $datos['nombres'],
             $datos['apellidos'],
-            $datos['email'],
+            $emailOpt,
             $estatus
         );
 
         $resultado = $stmt->execute();
+        if ($resultado === false) {
+            $err = $stmt->error ?: $this->conn->error;
+            $stmt->close();
+            throw new Exception('Error al ejecutar inserción: ' . $err);
+        }
         $stmt->close();
 
         return $resultado;
@@ -158,7 +164,7 @@ class UsuarioModel
 
         if (isset($datos['email'])) {
             $campos[] = 'email = ?';
-            $valores[] = $datos['email'];
+            $valores[] = (trim((string)$datos['email']) !== '') ? trim((string)$datos['email']) : null;
             $tipos .= 's';
         }
 

@@ -87,7 +87,7 @@ if (!$userData) {
                                             <label for="email" class="form-label small">
                                                 <?php echo getMsg('views.usuarios.perfil.personalInfo.correoLabel'); ?> 
                                                 <span class="text-primary">
-                                                    <i class="bi bi-pencil-square fs-6"></i>
+                                                    <i class="bi bi-pencil"></i>
                                                     <small><?php echo getMsg('views.usuarios.perfil.personalInfo.correoEditableHint'); ?></small>
                                                 </span>
                                             </label>

@@ -174,11 +174,26 @@ class AuthController extends BaseController
         $_SESSION['usuario_id'] = $usuarioData['id_usuario']; // <-- Añadido para compatibilidad con otros controladores
         // Intentar obtener y guardar el rol del usuario para auditoría consistente
         try {
-            if (!isset($_SESSION['rol_id'])) {
-                $usuarioConRol = $this->authModel->obtenerUsuarioConRol($usuarioData['id_usuario']);
-                if ($usuarioConRol && isset($usuarioConRol['rol_id'])) {
+            $usuarioConRol = $this->authModel->obtenerUsuarioConRol($usuarioData['id_usuario']);
+            if ($usuarioConRol) {
+                if (isset($usuarioConRol['rol_id'])) {
                     $_SESSION['rol_id'] = $usuarioConRol['rol_id'];
                 }
+                if (isset($usuarioConRol['nombre_rol'])) {
+                    $_SESSION['nombre_rol'] = $usuarioConRol['nombre_rol'];
+                }
+                
+                // Restaurar compatibilidad con user_data para módulos legacy
+                $_SESSION['user_data'] = [
+                    'id_usuario' => $usuarioData['id_usuario'],
+                    'usuario' => $usuario,
+                    'nombres' => $usuarioData['nombres'] ?? '',
+                    'apellidos' => $usuarioData['apellidos'] ?? '',
+                    'email' => $usuarioData['email'] ?? '',
+                    'rol_id' => $usuarioConRol['rol_id'] ?? null,
+                    'nombre_rol' => $usuarioConRol['nombre_rol'] ?? '',
+                    'rol_nombre' => $usuarioConRol['nombre_rol'] ?? '' // Alias común
+                ];
             }
         } catch (Exception $e) {
             // No bloquear el login por fallas al obtener rol; se registra solo si está disponible

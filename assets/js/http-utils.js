@@ -79,6 +79,7 @@
     }
   }
 
+
   // Exponer globalmente
   if (typeof window !== 'undefined') {
     window.standardFetch = standardFetch;

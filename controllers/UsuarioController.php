@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/BaseController.php';
+require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../models/UsuarioModel.php';
 require_once __DIR__ . '/../models/RolModel.php';
 require_once __DIR__ . '/../helpers/BitacoraServicio.php';
@@ -64,6 +65,9 @@ class UsuarioController extends BaseController {
                 case 'verificar_email':
                     $this->verificarEmail();
                     break;
+                case 'buscar_empleado':
+                    $this->buscarEmpleado();
+                    break;
                 
                 default:
                     // Auditoría: petición inválida en módulo Usuarios
@@ -83,6 +87,48 @@ class UsuarioController extends BaseController {
             ]);
             $this->sendErrorResponse('Error interno del servidor', 500, 'SERVER_ERROR');
         }
+    }
+
+    private function buscarEmpleado() {
+        if (!$this->requireAuthentication()) {
+            return;
+        }
+        if (!$this->validateHttpMethod('POST')) {
+            return;
+        }
+        $num = isset($_POST['num_empleado']) ? trim($_POST['num_empleado']) : (isset($_POST['id_usuario']) ? trim($_POST['id_usuario']) : '');
+        if ($num === '') {
+            $this->bitacora->registrarEvento('USUARIO_EMPLEADO_CONSULTAR', 'denegado', [
+                'tipo_recurso' => 'usuario',
+                'descripcion' => 'Número de empleado requerido'
+            ]);
+            $this->sendErrorResponse('Número de empleado requerido', 400, 'REQUIRED_FIELD');
+            return;
+        }
+        if (!preg_match('/^[0-9]+$/', $num)) {
+            $this->sendErrorResponse('El número de empleado debe ser numérico', 400, 'INVALID_NUMBER');
+            return;
+        }
+        $res = relojSelectOne('SELECT id_num_empleado, nombre, ap_paterno, ap_materno FROM tbEmpleados WHERE id_num_empleado = ? AND status = "A" LIMIT 1', 'i', [intval($num)]);
+        if (!$res || !$res['success'] || empty($res['data'])) {
+            $this->bitacora->registrarEvento('USUARIO_EMPLEADO_CONSULTAR', 'denegado', [
+                'tipo_recurso' => 'usuario',
+                'descripcion' => 'Empleado no encontrado'
+            ]);
+            $this->sendErrorResponse('No existe el número de empleado', 404, 'EMP_NOT_FOUND');
+            return;
+        }
+        $data = $res['data'];
+        $this->bitacora->registrarEvento('USUARIO_EMPLEADO_CONSULTAR', 'exito', [
+            'tipo_recurso' => 'usuario',
+            'descripcion' => 'Consulta de empleado para autocompletar'
+        ]);
+        $this->sendSuccessResponse([
+            'id_num_empleado' => $data['id_num_empleado'],
+            'nombre' => $data['nombre'],
+            'ap_paterno' => $data['ap_paterno'],
+            'ap_materno' => $data['ap_materno']
+        ]);
     }
 
     /**
@@ -228,7 +274,7 @@ class UsuarioController extends BaseController {
         }
         $bitacora = $this->bitacora;
         // Campos obligatorios para crear un usuario
-        $requiredFields = ['id_usuario', 'nombres', 'apellidos', 'email', 'password'];
+        $requiredFields = ['id_usuario', 'nombres', 'apellidos', 'password'];
         foreach ($requiredFields as $field) {
             if (empty($_POST[$field])) {
                 $bitacora->registrarEvento('USUARIO_CREAR', 'denegado', [
@@ -236,6 +282,26 @@ class UsuarioController extends BaseController {
                     'descripcion' => "Campo requerido faltante: $field"
                 ]);
                 $this->sendErrorResponse("El campo $field es requerido", 400, 'REQUIRED_FIELD');
+                return;
+            }
+        }
+        // Validaciones de formato
+        if (!preg_match('/^\d+$/', (string)$_POST['id_usuario'])) {
+            $bitacora->registrarEvento('USUARIO_CREAR', 'denegado', [
+                'tipo_recurso' => 'usuario',
+                'descripcion' => 'ID de usuario debe ser numérico'
+            ]);
+            $this->sendErrorResponse('El ID de usuario debe ser numérico', 400, 'INVALID_ID');
+            return;
+        }
+        if (!empty($_POST['email'])) {
+            $email = trim($_POST['email']);
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $bitacora->registrarEvento('USUARIO_CREAR', 'denegado', [
+                    'tipo_recurso' => 'usuario',
+                    'descripcion' => 'Email inválido'
+                ]);
+                $this->sendErrorResponse('El email no es válido', 400, 'INVALID_EMAIL');
                 return;
             }
         }
@@ -252,8 +318,8 @@ class UsuarioController extends BaseController {
                 return;
             }
             
-            // Verificar que el email no esté en uso
-            if ($this->usuarioModel->emailEnUso($_POST['email'])) {
+            // Verificar que el email no esté en uso (si se proporcionó)
+            if (!empty($_POST['email']) && $this->usuarioModel->emailEnUso($_POST['email'])) {
                 $bitacora->registrarEvento('USUARIO_CREAR', 'denegado', [
                     'tipo_recurso' => 'usuario',
                     'descripcion' => 'Email en uso'
@@ -267,7 +333,7 @@ class UsuarioController extends BaseController {
                 'id_usuario' => trim($_POST['id_usuario']),
                 'nombres' => trim($_POST['nombres']),
                 'apellidos' => trim($_POST['apellidos']),
-                'email' => trim($_POST['email']),
+                'email' => isset($_POST['email']) && trim($_POST['email']) !== '' ? trim($_POST['email']) : null,
                 'password' => $_POST['password'],
                 'estatus' => $_POST['estatus'] ?? 'A'
             ];
@@ -304,16 +370,16 @@ class UsuarioController extends BaseController {
                 
                 $this->sendSuccessResponse(null, 'Usuario creado exitosamente');
             } else {
-                $bitacora->registrarEvento('USUARIO_CREAR', 'error', [
-                    'tipo_recurso' => 'usuario',
-                    'descripcion' => 'Error al crear el usuario'
-                ]);
-                $this->sendErrorResponse('Error al crear el usuario', 500, 'SERVER_ERROR');
+            $bitacora->registrarEvento('USUARIO_CREAR', 'error', [
+                'tipo_recurso' => 'usuario',
+                'descripcion' => 'Error al crear el usuario'
+            ]);
+            $this->sendErrorResponse('Error al crear el usuario', 500, 'SERVER_ERROR');
             }
         } catch (Exception $e) {
             $bitacora->registrarEvento('USUARIO_CREAR', 'error', [
                 'tipo_recurso' => 'usuario',
-                'descripcion' => 'Excepción al crear usuario'
+                'descripcion' => 'Excepción al crear usuario: ' . $e->getMessage()
             ]);
             $this->sendErrorResponse('Error al crear el usuario: ' . $e->getMessage(), 500, 'SERVER_ERROR');
         }
@@ -624,28 +690,28 @@ class UsuarioController extends BaseController {
         
         // Botón editar (siempre disponible para usuarios no eliminados)
         if ($usuario['estatus'] !== 'B') {
-            $botones .= '<i class="bi bi-pencil text-primary fs-5 cursor-pointer action-icon" onclick="editarUsuario(' . $usuario['id_usuario'] . ')" title="' . getMsg('generales.accionEditar', 'Editar') . '"></i>';
+            $botones .= '<i class="bi bi-pencil text-primary cursor-pointer action-icon" onclick="editarUsuario(' . $usuario['id_usuario'] . ')" title="' . getMsg('generales.accionEditar', 'Editar') . '"></i>';
         }
         
         // Botón ver detalles (siempre disponible para autenticados)
-        $botones .= '<i class="bi bi-eye-fill text-info fs-5 cursor-pointer action-icon" onclick="verUsuario(' . $usuario['id_usuario'] . ')" title="' . getMsg('generales.accionVerDetalles', 'Ver detalles') . '"></i>';
+        $botones .= '<i class="bi bi-eye-fill text-info cursor-pointer action-icon" onclick="verUsuario(' . $usuario['id_usuario'] . ')" title="' . getMsg('generales.accionVerDetalles', 'Ver detalles') . '"></i>';
         
         // Botones de estado según el estatus actual
         switch ($usuario['estatus']) {
             case 'A':
-                $botones .= '<i class="bi bi-toggle-on text-success fs-5 cursor-pointer action-icon" onclick="cambiarEstadoUsuario(' . $usuario['id_usuario'] . ', \'D\')" title="' . getMsg('generales.accionDesactivar', 'Desactivar') . '"></i>';
+                $botones .= '<i class="bi bi-toggle-on text-success cursor-pointer action-icon" onclick="cambiarEstadoUsuario(' . $usuario['id_usuario'] . ', \'D\')" title="' . getMsg('generales.accionDesactivar', 'Desactivar') . '"></i>';
                 break;
             case 'D':
-                $botones .= '<i class="bi bi-toggle-off text-warning fs-5 cursor-pointer action-icon" onclick="cambiarEstadoUsuario(' . $usuario['id_usuario'] . ', \'A\')" title="' . getMsg('generales.accionActivar', 'Activar') . '"></i>';
+                $botones .= '<i class="bi bi-toggle-off text-warning cursor-pointer action-icon" onclick="cambiarEstadoUsuario(' . $usuario['id_usuario'] . ', \'A\')" title="' . getMsg('generales.accionActivar', 'Activar') . '"></i>';
                 break;
             case 'B':
-                $botones .= '<i class="bi bi-x-circle-fill text-muted fs-5" title="' . getMsg('generales.estadoUsuarioEliminado', 'Usuario eliminado') . '"></i>';
+                $botones .= '<i class="bi bi-x-circle-fill text-muted" title="' . getMsg('generales.estadoUsuarioEliminado', 'Usuario eliminado') . '"></i>';
                 break;
         }
         
         // Botón eliminar (solo para usuarios activos o desactivados)
         if ($usuario['estatus'] !== 'B') {
-    $botones .= '<i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" onclick="confirmarEliminarUsuario(' . $usuario['id_usuario'] . ')" title="' . getMsg('generales.accionEliminar', 'Eliminar') . '"></i>';
+    $botones .= '<i class="bi bi-trash text-danger cursor-pointer action-icon" onclick="confirmarEliminarUsuario(' . $usuario['id_usuario'] . ')" title="' . getMsg('generales.accionEliminar', 'Eliminar') . '"></i>';
         }
         
         $botones .= '</div>';

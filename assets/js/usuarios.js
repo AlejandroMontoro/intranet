@@ -31,7 +31,127 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Cargar roles para los selectores
     cargarRoles();
+    bindEmpleadoAutocomplete();
 });
+
+function bindEmpleadoAutocomplete() {
+    const idInput = document.getElementById('usuarioIdInput');
+    if (!idInput) return;
+    if (idInput.dataset && idInput.dataset.empAutoBound === '1') return;
+    idInput.dataset.empAutoBound = '1';
+    let suppressBlur = false;
+    let inFlight = false;
+    let lastRequested = '';
+    let lastTime = 0;
+    const toggleNuevaBusquedaButton = function(show){
+        const btn = document.getElementById('btnNuevaBusquedaEmpleado');
+        if (btn) { btn.style.display = show ? 'inline-block' : 'none'; }
+    };
+    const ejecutar = function() {
+        const val = (idInput.value || '').trim();
+        if (!val) return;
+        if (!/^\d+$/.test(val)) {
+            if (typeof ModalHandler !== 'undefined') {
+                ModalHandler.warning('El número de empleado debe ser numérico');
+            }
+            return;
+        }
+        if (inFlight) return;
+        const now = Date.now();
+        if (lastRequested === val && (now - lastTime) < 600) return;
+        lastRequested = val;
+        lastTime = now;
+        inFlight = true;
+        const fd = new FormData();
+        fd.append('accion', 'buscar_empleado');
+        fd.append('num_empleado', val);
+        standardFetch(window.BASE_URL + 'controllers/UsuarioController.php', {
+            method: 'POST',
+            body: fd
+        })
+        .then(resp => {
+            if (resp && resp.success && resp.data) {
+                const nombres = resp.data.nombre || '';
+                const apPat = resp.data.ap_paterno || '';
+                const apMat = resp.data.ap_materno || '';
+                const apellidos = [apPat, apMat].filter(Boolean).join(' ').trim();
+                const nombresInput = document.getElementById('usuarioNombres');
+                const apellidosInput = document.getElementById('usuarioApellidos');
+                if (nombresInput) { nombresInput.value = nombres; nombresInput.readOnly = true; nombresInput.classList.add('bg-light'); }
+                if (apellidosInput) { apellidosInput.value = apellidos; apellidosInput.readOnly = true; apellidosInput.classList.add('bg-light'); }
+                idInput.dataset.empFetchedOk = '1';
+                idInput.dataset.empLastFetched = val;
+                const hiddenId = document.getElementById('usuarioId');
+                const isNew = hiddenId && !hiddenId.value;
+                if (isNew) {
+                    idInput.readOnly = true;
+                    toggleNuevaBusquedaButton(true);
+                    const btn = document.getElementById('btnNuevaBusquedaEmpleado');
+                    if (btn && !btn.dataset.bound) {
+                        btn.addEventListener('click', function(){
+                            idInput.readOnly = false;
+                            idInput.value = '';
+                            idInput.dataset.empFetchedOk = '';
+                            idInput.dataset.empLastFetched = '';
+                            const nI = document.getElementById('usuarioNombres');
+                            const aI = document.getElementById('usuarioApellidos');
+                            if (nI) { nI.value = ''; nI.readOnly = false; nI.classList.remove('bg-light'); }
+                            if (aI) { aI.value = ''; aI.readOnly = false; aI.classList.remove('bg-light'); }
+                            const pI = document.getElementById('usuarioPassword');
+                            if (pI) { pI.value = ''; }
+                            toggleNuevaBusquedaButton(false);
+                            try { idInput.focus(); } catch (_) {}
+                        });
+                        btn.dataset.bound = '1';
+                    }
+                }
+                const passwordInput = document.getElementById('usuarioPassword');
+                if (passwordInput && isNew) {
+                    const apPatLower = (apPat || '').toString().trim().toLowerCase();
+                    passwordInput.value = val + '_' + apPatLower;
+                }
+            } else {
+                const msg = (resp && resp.message) ? resp.message : 'No existe el número de empleado';
+                if (typeof ModalHandler !== 'undefined') {
+                    ModalHandler.warning(msg);
+                }
+            }
+        })
+        .catch(err => {
+            if (typeof ModalHandler !== 'undefined') {
+                ModalHandler.error(err && err.message ? err.message : 'Error consultando empleado');
+            }
+        })
+        .finally(() => { inFlight = false; });
+    };
+    idInput.addEventListener('blur', function(){ if (suppressBlur) { suppressBlur = false; return; } ejecutar(); });
+    idInput.addEventListener('keydown', function(e){
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            suppressBlur = true;
+            ejecutar();
+        }
+    });
+    idInput.addEventListener('input', function(){
+        const v = (idInput.value || '').trim();
+        if (v === '') {
+            const nombresInput = document.getElementById('usuarioNombres');
+            const apellidosInput = document.getElementById('usuarioApellidos');
+            if (nombresInput) { nombresInput.value = ''; nombresInput.readOnly = false; nombresInput.classList.remove('bg-light'); }
+            if (apellidosInput) { apellidosInput.value = ''; apellidosInput.readOnly = false; apellidosInput.classList.remove('bg-light'); }
+            const hiddenId = document.getElementById('usuarioId');
+            const isNew = hiddenId && !hiddenId.value;
+            const passwordInput = document.getElementById('usuarioPassword');
+            if (passwordInput && isNew) { passwordInput.value = ''; }
+            idInput.dataset.empFetchedOk = '';
+            idInput.dataset.empLastFetched = '';
+        } else {
+            if (idInput.dataset.empLastFetched !== v) {
+                idInput.dataset.empFetchedOk = '';
+            }
+        }
+    });
+}
 
 // Función alternativa para registrar el event listener si DOMContentLoaded ya pasó
 function registrarEventListenersUsuarios() {
@@ -246,11 +366,23 @@ function nuevoUsuario() {
     document.getElementById('passwordGroup').style.display = 'block';
     document.getElementById('usuarioPassword').required = true;
     document.getElementById('usuarioIdInput').readOnly = false;
+    const emailInput = document.getElementById('usuarioEmail');
+    if (emailInput) { emailInput.required = false; }
+    const nombresInput = document.getElementById('usuarioNombres');
+    const apellidosInput = document.getElementById('usuarioApellidos');
+    if (nombresInput) { nombresInput.readOnly = false; nombresInput.classList.remove('bg-light'); }
+    if (apellidosInput) { apellidosInput.readOnly = false; apellidosInput.classList.remove('bg-light'); }
+    const idInput = document.getElementById('usuarioIdInput');
+    if (idInput && idInput.dataset) { idInput.dataset.empFetchedOk = ''; idInput.dataset.empLastFetched = ''; }
+    const btnReset = document.getElementById('btnNuevaBusquedaEmpleado');
+    if (btnReset) { btnReset.style.display = 'none'; }
     
     // Ocultar sección de cambio de contraseña para nuevos usuarios
     document.getElementById('passwordChangeSection').style.display = 'none';
     
-    limpiarErrores();
+    try { limpiarErrores(); } catch (_) {}
+    const prevAlert = document.getElementById('userFormAlert');
+    if (prevAlert) { try { prevAlert.remove(); } catch (_) {} }
     
     // Cargar roles disponibles
     cargarRoles();
@@ -261,6 +393,7 @@ function nuevoUsuario() {
     
     // Configurar eventos del formulario antes de mostrar modal
     registrarEventListenersUsuarios();
+    setTimeout(bindEmpleadoAutocomplete, 0);
     
     // Mostrar modal con Bootstrap nativo
     const modalElement = document.getElementById('modalUsuario');
@@ -268,6 +401,16 @@ function nuevoUsuario() {
         backdrop: 'static',
         keyboard: false
     });
+    if (!modalElement.dataset || modalElement.dataset.focusGuard !== '1') {
+        modalElement.addEventListener('hide.bs.modal', function(){
+            const el = document.activeElement;
+            if (el && modalElement.contains(el)) { try { el.blur(); } catch (_) {} }
+        });
+        modalElement.addEventListener('hidden.bs.modal', function(){
+            try { document.body.focus(); } catch (_) {}
+        });
+        modalElement.dataset.focusGuard = '1';
+    }
     modal.show();
 }
 
@@ -292,6 +435,12 @@ function editarUsuario(id) {
             document.getElementById('usuarioApellidos').value = usuario.apellidos;
             document.getElementById('usuarioEmail').value = usuario.email;
             document.getElementById('usuarioEstatus').value = usuario.estatus;
+            const emailInput = document.getElementById('usuarioEmail');
+            if (emailInput) { emailInput.required = false; }
+            const idInput = document.getElementById('usuarioIdInput');
+            if (idInput && idInput.dataset) { idInput.dataset.empFetchedOk = '1'; idInput.dataset.empLastFetched = String(usuario.id_usuario || ''); }
+            const btnReset = document.getElementById('btnNuevaBusquedaEmpleado');
+            if (btnReset) { btnReset.style.display = 'none'; }
             
             // Ocultar campo de contraseña en edición y mostrar sección de cambio
             document.getElementById('passwordGroup').style.display = 'none';
@@ -320,18 +469,31 @@ function editarUsuario(id) {
                 }
             }, 500);
             
-            limpiarErrores();
+            try { limpiarErrores(); } catch (_) {}
+            const prevAlert = document.getElementById('userFormAlert');
+            if (prevAlert) { try { prevAlert.remove(); } catch (_) {} }
             
             // Configurar eventos del formulario para edición
             registrarEventListenersUsuarios();
+            setTimeout(bindEmpleadoAutocomplete, 0);
             
             // Mostrar modal con Bootstrap nativo
-            const modalElement = document.getElementById('modalUsuario');
-            const modal = new bootstrap.Modal(modalElement, {
-                backdrop: 'static',
-                keyboard: false
-            });
-            modal.show();
+    const modalElement = document.getElementById('modalUsuario');
+    const modal = new bootstrap.Modal(modalElement, {
+        backdrop: 'static',
+        keyboard: false
+    });
+    if (!modalElement.dataset || modalElement.dataset.focusGuard !== '1') {
+        modalElement.addEventListener('hide.bs.modal', function(){
+            const el = document.activeElement;
+            if (el && modalElement.contains(el)) { try { el.blur(); } catch (_) {} }
+        });
+        modalElement.addEventListener('hidden.bs.modal', function(){
+            try { document.body.focus(); } catch (_) {}
+        });
+        modalElement.dataset.focusGuard = '1';
+    }
+    modal.show();
         } else {
             if (typeof ModalHandler !== 'undefined') {
                 ModalHandler.error(response.message || 'Error al obtener los datos del usuario');
@@ -354,6 +516,22 @@ function guardarUsuario(event) {
     
     const form = event.target;
     const formData = new FormData(form);
+    const nombresVal = (document.getElementById('usuarioNombres')?.value || '').trim();
+    const apellidosVal = (document.getElementById('usuarioApellidos')?.value || '').trim();
+    if (nombresVal) formData.set('nombres', nombresVal);
+    if (apellidosVal) formData.set('apellidos', apellidosVal);
+    const idHidden = document.getElementById('usuarioId');
+    const isNew = idHidden && !idHidden.value;
+    const idInput = document.getElementById('usuarioIdInput');
+    const idVal = (idInput?.value || '').trim();
+    if (isNew && idVal && /^\d+$/.test(idVal)) {
+        const ok = idInput?.dataset?.empFetchedOk === '1' && idInput?.dataset?.empLastFetched === idVal;
+        if (!ok) {
+            mostrarErrores('Confirma el número de empleado (presiona Enter o quita el foco)');
+            try { idInput?.focus(); } catch (_) {}
+            return;
+        }
+    }
     
     // Determinar si es creación o actualización
     const usuarioId = document.getElementById('usuarioId').value;
@@ -546,12 +724,8 @@ function validarFormulario(form) {
         esValido = false;
     }
     
-    // Validar email
     const email = form.querySelector('#usuarioEmail').value.trim();
-    if (!email) {
-        mostrarErrorCampo('usuarioEmail', 'El email es requerido');
-        esValido = false;
-    } else if (!validarEmail(email)) {
+    if (email && !validarEmail(email)) {
         mostrarErrorCampo('usuarioEmail', 'El formato del email no es válido');
         esValido = false;
     }
@@ -574,7 +748,25 @@ function validarFormulario(form) {
 
 // Mostrar errores generales
 function mostrarErrores(mensaje) {
-    ModalHandler.error(mensaje);
+    const modalEl = document.getElementById('modalUsuario');
+    const body = modalEl ? modalEl.querySelector('.modal-body') : null;
+    if (modalEl && body) {
+        let alert = document.getElementById('userFormAlert');
+        if (!alert) {
+            alert = document.createElement('div');
+            alert.id = 'userFormAlert';
+            alert.className = 'alert alert-danger';
+            alert.setAttribute('role', 'alert');
+            body.insertBefore(alert, body.firstChild);
+        }
+        alert.textContent = mensaje || 'Ocurrió un error';
+        return;
+    }
+    if (typeof ModalHandler !== 'undefined') {
+        ModalHandler.error(mensaje);
+    } else {
+        alert(mensaje);
+    }
 }
 
 // Limpiar errores del formulario

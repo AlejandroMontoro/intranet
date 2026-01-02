@@ -183,6 +183,34 @@
     padding: 0.25rem 0.1rem !important;
 }
 
+/* Overrides específicos para la tabla de Documentos */
+#tablaDocumentosTable tbody td:last-child,
+#tablaDocumentosTable thead th:last-child {
+    width: 220px !important;
+    min-width: 220px !important;
+    max-width: 220px !important;
+}
+
+#tablaRolesTable tbody td:last-child,
+#tablaRolesTable thead th:last-child {
+    width: 220px !important;
+    min-width: 220px !important;
+    max-width: 220px !important;
+}
+
+/* Overrides específicos para la tabla de Configuración Visual */
+#tablaConfigVisualTable tbody td:last-child,
+#tablaConfigVisualTable thead th:last-child {
+    width: 220px !important;
+    min-width: 220px !important;
+    max-width: 220px !important;
+}
+
+#tablaConfigVisualTable tbody td,
+#tablaConfigVisualTable thead th {
+    padding: 0.25rem 0.5rem !important;
+}
+
 /* Mejoras para la información de la tabla */
 .dataTables_wrapper .dataTables_info {
     color: #6c757d !important;

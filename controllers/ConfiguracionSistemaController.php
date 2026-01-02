@@ -403,9 +403,9 @@ class ConfiguracionSistemaController extends BaseController
         }
         
         // Validar tamaño (máximo 2MB)
-        if ($file['size'] > 2 * 1024 * 1024) {
-            return ['success' => false, 'filename' => null, 'error' => 'El logo no puede superar los 2MB de tamaño'];
-        }
+        // if ($file['size'] > 2 * 1024 * 1024) {
+        //    return ['success' => false, 'filename' => null, 'error' => 'El logo no puede superar los 2MB de tamaño'];
+        // }
         
         // Generar nombre de archivo seguro
         $extension = pathinfo($file['name'], PATHINFO_EXTENSION);

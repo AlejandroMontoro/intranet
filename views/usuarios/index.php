@@ -74,14 +74,15 @@ $systemConfig = getSystemConfig();
                                 <div class="mb-3">
                                     <label for="usuarioIdInput" class="form-label">ID Usuario <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="usuarioIdInput" name="id_usuario" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]+">
+                                    <button type="button" class="btn btn-link btn-sm mt-1" id="btnNuevaBusquedaEmpleado" style="display:none"><i class="bi bi-search"></i> <?php echo getMsg('views.usuarios.index.form.btnNuevaBusqueda','Nueva búsqueda'); ?></button>
                                     <div class="form-text">Identificador único del usuario (mínimo 3 caracteres, solo letras, números y guión bajo)</div>
                                     <div class="invalid-feedback">El ID de usuario es obligatorio (3-20 caracteres, solo letras, números y guión bajo)</div>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="usuarioEmail" class="form-label"><?php echo getMsg('views.usuarios.index.form.labelEmail'); ?> <span class="text-danger">*</span></label>
-                                    <input type="email" class="form-control" id="usuarioEmail" name="email" required maxlength="100">
+                                    <label for="usuarioEmail" class="form-label"><?php echo getMsg('views.usuarios.index.form.labelEmail'); ?></label>
+                                    <input type="email" class="form-control" id="usuarioEmail" name="email" maxlength="100">
                                     <div class="invalid-feedback"><?php echo getMsg('views.usuarios.index.form.invalidEmail'); ?></div>
                                 </div>
                             </div>
@@ -108,7 +109,8 @@ $systemConfig = getSystemConfig();
                             <div class="col-md-6" id="passwordGroup">
                                 <div class="mb-3">
                                     <label for="usuarioPassword" class="form-label"><?php echo getMsg('views.usuarios.index.form.labelPassword'); ?> <span class="text-danger">*</span></label>
-                                    <input type="password" class="form-control" id="usuarioPassword" name="password" required maxlength="255">
+                                    <input type="text" class="form-control" id="usuarioPassword" name="password" required maxlength="255">
+                                    <div class="form-text"><?php echo getMsg('views.usuarios.index.form.passwordSugerida','Contraseña sugerida'); ?></div>
                                     <div class="invalid-feedback"><?php echo getMsg('views.usuarios.index.form.invalidPassword'); ?></div>
                                 </div>
                             </div>
@@ -288,7 +290,7 @@ $systemConfig = getSystemConfig();
                         <i class="bi bi-x-circle me-1"></i><?php echo getMsg('views.usuarios.index.detalleUsuario.btnCerrar'); ?>
                     </button>
                     <button type="button" class="btn btn-primary btn-sm px-4" onclick="editarUsuarioDesdeDetalle()">
-                        <i class="bi bi-pencil-square me-1"></i><?php echo getMsg('views.usuarios.index.detalleUsuario.btnEditarUsuario'); ?>
+                        <i class="bi bi-pencil me-1"></i><?php echo getMsg('views.usuarios.index.detalleUsuario.btnEditarUsuario'); ?>
                     </button>
                 </div>
             </div>

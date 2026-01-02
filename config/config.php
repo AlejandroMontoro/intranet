@@ -115,12 +115,6 @@ define('INCLUDES_PATH', ROOT_PATH . '/includes');
 define('ASSETS_PATH', ROOT_PATH . '/assets');
 define('CONFIG_PATH', ROOT_PATH . '/config');
 
-// Incluir mapa de mensajes del lado servidor para disponer de getMsg()
-require_once __DIR__ . '/messages.php';
-
-// URL base (para enlaces en el navegador)
-// Detecta si el servidor de desarrollo está sirviendo directamente el directorio 'intranet' como docroot,
-// en cuyo caso la ruta base debe ser '/'. En otros despliegues, respeta BASE_URL_PATH (por defecto '/intranet').
  $base_url_path = env('BASE_URL_PATH', '/intranet');
  $docroot = isset($_SERVER['DOCUMENT_ROOT']) ? rtrim($_SERVER['DOCUMENT_ROOT'], "\\/ ") : '';
  if ($docroot !== '' && preg_match('/[\\\\\/]intranet$/', $docroot)) {
@@ -129,6 +123,16 @@ require_once __DIR__ . '/messages.php';
  $http_host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
  $base_url = 'http://' . $http_host . rtrim($base_url_path, '/') . '/';
 define('BASE_URL', $base_url);
+define('STORAGE_PATH', ROOT_PATH . '/storage');
+define('STORAGE_DOCUMENTOS_PATH', STORAGE_PATH . '/documentos');
+define('STORAGE_VENCIDOS_PATH', STORAGE_PATH . '/documentos_vencidos');
+define('STORAGE_ELIMINADOS_PATH', STORAGE_PATH . '/documentos_eliminados');
+define('STORAGE_URL_BASE', BASE_URL . 'storage/');
+
+// Incluir mapa de mensajes del lado servidor para disponer de getMsg()
+require_once __DIR__ . '/messages.php';
+
+ 
 
 // =====================
 // Paleta permitida de temas del sidebar (centralizada)
@@ -148,6 +152,12 @@ define('DB_USER', env('DB_USER', 'root'));
 define('DB_PASS', env('DB_PASS', 'root'));
 define('DB_NAME', env('DB_NAME', 'intranet'));
 define('DB_CHARSET', env('DB_CHARSET', 'utf8mb4'));
+
+define('RELOJ_DB_HOST', env('RELOJ_DB_HOST', 'reloj.corprama.com.mx'));
+define('RELOJ_DB_USER', env('RELOJ_DB_USER', 'relojses'));
+define('RELOJ_DB_PASS', env('RELOJ_DB_PASS', '2021.Pr0dr3l'));
+define('RELOJ_DB_NAME', env('RELOJ_DB_NAME', 'reloj_checador'));
+define('RELOJ_DB_CHARSET', env('RELOJ_DB_CHARSET', 'utf8mb4'));
 
 // Eliminado helper table_name(): las consultas usan nombres de tabla fijos `core_*`
 
@@ -185,6 +195,50 @@ function getDbConnection()
     $conn->query("SET SESSION query_cache_type = ON");
     
     return $conn;
+}
+
+function getRelojDbConnection()
+{
+    static $conn = null;
+    if ($conn !== null && $conn->ping()) {
+        return $conn;
+    }
+    $conn = new mysqli(RELOJ_DB_HOST, RELOJ_DB_USER, RELOJ_DB_PASS, RELOJ_DB_NAME);
+    if ($conn->connect_error) {
+        error_log("Error de conexión a la base de datos Reloj: " . $conn->connect_error);
+        die("Error de conexión: " . $conn->connect_error);
+    }
+    $conn->set_charset(RELOJ_DB_CHARSET);
+    return $conn;
+}
+
+function relojSelectAll($sql, $types = '', $params = [])
+{
+    $trim = ltrim($sql);
+    if (!preg_match('/^SELECT\s/i', $trim)) {
+        return ['success' => false, 'message' => 'Solo se permiten consultas SELECT', 'code' => 'READ_ONLY_ENFORCED'];
+    }
+    $conn = getRelojDbConnection();
+    $stmt = $conn->prepare($sql);
+    if (!$stmt) {
+        return ['success' => false, 'message' => 'Error preparando consulta', 'code' => 'DB_ERROR'];
+    }
+    if ($types && !empty($params)) {
+        $stmt->bind_param($types, ...$params);
+    }
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $rows = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
+    $stmt->close();
+    return ['success' => true, 'data' => $rows];
+}
+
+function relojSelectOne($sql, $types = '', $params = [])
+{
+    $r = relojSelectAll($sql, $types, $params);
+    if (!$r || !$r['success']) return $r;
+    $row = isset($r['data'][0]) ? $r['data'][0] : null;
+    return ['success' => true, 'data' => $row];
 }
 
 // =====================

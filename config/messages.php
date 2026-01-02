@@ -280,7 +280,7 @@ $MESSAGES_PHP = [
       ],
       'info' => [
         'title' => '¿Qué puedes hacer aquí?',
-        'contentHtml' => '<h6 class="text-info mb-3"><i class="bi bi-diagram-3 me-2"></i>Funcionalidades disponibles:</h6><ul class="list-unstyled"><li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Asignar menús específicos a roles de usuario</li><li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Controlar el acceso a diferentes secciones del sistema</li><li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Visualizar todas las asignaciones actuales</li><li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Eliminar asignaciones cuando sea necesario</li><li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Filtrar asignaciones por rol o menú</li></ul>',
+        'contentHtml' => '<h6 class="text-info mb-3"><i class="bi bi-diagram-3 me-2"></i>Funcionalidades disponibles:</h6><ul class="list-unstyled"><li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Asignar menús específicos a roles de usuario</li><li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Controlar el acceso a diferentes módulos del sistema</li><li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Visualizar todas las asignaciones actuales</li><li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Eliminar asignaciones cuando sea necesario</li><li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Filtrar asignaciones por rol o menú</li></ul>',
         'btnEntendido' => 'Entendido'
       ],
       'errors' => [

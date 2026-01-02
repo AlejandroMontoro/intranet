@@ -118,11 +118,26 @@ function renderModal(menu = {}, menusPadre = []) {
     if (!modalContent) return;
     
     // Filtrar solo menús principales para el selector de menú padre
-    const menusPrincipales = menusPadre.filter(m => !m.es_submenu || m.menu_padre_id === null || m.menu_padre_id === 0);
+    const hijosMap = {};
+    menusPadre.forEach(m => {
+        const pid = m.menu_padre_id;
+        if (pid && pid !== 0) {
+            if (!hijosMap[pid]) hijosMap[pid] = [];
+            hijosMap[pid].push(m);
+        }
+    });
+    const raices = menusPadre.filter(m => !m.menu_padre_id || m.menu_padre_id === 0);
+    const listaOrdenada = [];
+    const recorrer = (nodo, nivel) => {
+        listaOrdenada.push(Object.assign({}, nodo, { nivel }));
+        const hijos = hijosMap[nodo.id] || [];
+        hijos.forEach(h => recorrer(h, nivel + 1));
+    };
+    raices.forEach(r => recorrer(r, 0));
     
     modalContent.innerHTML = `
         <div class="modal-header" data-bs-backdrop="static" data-bs-keyboard="false">
-            <h5 class="modal-title" id="modalMenuTitle">${menu.id ? '<i class=\'bi bi-pencil-square\'></i> Editar' : '<i class=\'bi bi-plus-circle\'></i> Agregar'} Menú</h5>
+            <h5 class="modal-title" id="modalMenuTitle">${menu.id ? '<i class=\'bi bi-pencil\'></i> Editar' : '<i class=\'bi bi-plus-circle\'></i> Agregar'} Menú</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <form onsubmit="guardarMenu(event)">
@@ -173,14 +188,16 @@ function renderModal(menu = {}, menusPadre = []) {
                                             data-current-parent="${menu.menu_padre_id || ''}" 
                                             ${!menu.es_submenu ? 'disabled' : ''}>
                                         <option value="">${(window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.modal && MESSAGES.configuracion.menus.modal.menuPadreSelectPlaceholder) || '-- Seleccione un menú padre --'}</option>
-                                        ${menusPrincipales.map(m => `
+                                        ${listaOrdenada
+                                            .filter(m => String(m.id) !== String(menu.id))
+                                            .map(m => `
                                             <option value="${m.id}" ${String(menu.menu_padre_id) === String(m.id) ? 'selected' : ''}>
-                                                ${m.nombre_menu}
+                                                ${'&nbsp;'.repeat(m.nivel * 4)}${m.nombre_menu}
                                             </option>
                                         `).join('')}
                                     </select>
                                     <div id="menuPadreFeedback" class="invalid-feedback"></div>
-                                    <div class="form-text">${(window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.form && MESSAGES.configuracion.menus.form.menusPrincipalesActivos) || 'Menús principales activos'}</div>
+                                    <div class="form-text">${(window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.form && MESSAGES.configuracion.menus.form.menusActivosDisponibles) || 'Menús activos disponibles'}</div>
                                 </div>
                             </div>
 
@@ -391,22 +408,43 @@ function cargarMenusPadre() {
     })
     .then(data => {
         if (data.success && data.data) {
-            // Filtrar solo menús principales (que no son submenús)
-            const menusPrincipales = data.data.filter(menu => 
-                (!menu.es_submenu || menu.menu_padre_id === null || menu.menu_padre_id === 0) &&
-                menu.id != menuActualId // Excluir el menú actual para evitar auto-referencia
-            );
-            
-            // Limpiar opciones actuales
-            menuPadreSelect.innerHTML = `<option value="">${(window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.modal && MESSAGES.configuracion.menus.modal.menuPadreSelectPlaceholder) || '-- Seleccione un menú padre --'}</option>`;
-            
-            // Agregar opciones de menús principales
-            menusPrincipales.forEach(menu => {
-                const option = document.createElement('option');
-                option.value = menu.id;
-                option.textContent = menu.nombre_menu;
-                menuPadreSelect.appendChild(option);
+            const todos = data.data.slice();
+            const hijosMap = {};
+            todos.forEach(m => {
+                const pid = m.menu_padre_id;
+                if (pid && pid !== 0) {
+                    if (!hijosMap[pid]) hijosMap[pid] = [];
+                    hijosMap[pid].push(m);
+                }
             });
+            const raices = todos.filter(m => !m.menu_padre_id || m.menu_padre_id === 0);
+            const lista = [];
+            const recorrer = (nodo, nivel) => {
+                lista.push(Object.assign({}, nodo, { nivel }));
+                const hijos = hijosMap[nodo.id] || [];
+                hijos.forEach(h => recorrer(h, nivel + 1));
+            };
+            raices.forEach(r => recorrer(r, 0));
+            const excluirIds = new Set([String(menuActualId || '')]);
+            if (menuActualId) {
+                const recolectarDesc = (id) => {
+                    const hijos = hijosMap[id] || [];
+                    hijos.forEach(h => {
+                        excluirIds.add(String(h.id));
+                        recolectarDesc(h.id);
+                    });
+                };
+                recolectarDesc(parseInt(menuActualId, 10));
+            }
+            menuPadreSelect.innerHTML = `<option value="">${(window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.modal && MESSAGES.configuracion.menus.modal.menuPadreSelectPlaceholder) || '-- Seleccione un menú padre --'}</option>`;
+            lista
+                .filter(m => !excluirIds.has(String(m.id)))
+                .forEach(menu => {
+                    const option = document.createElement('option');
+                    option.value = menu.id;
+                    option.innerHTML = `${'&nbsp;'.repeat(menu.nivel * 4)}${menu.nombre_menu}`;
+                    menuPadreSelect.appendChild(option);
+                });
             
             // Si existe un padre actual y está entre las opciones, seleccionarlo
             if (padreActualId) {
@@ -417,10 +455,10 @@ function cargarMenusPadre() {
             }
 
             // Si no hay menús principales disponibles
-            if (menusPrincipales.length === 0) {
+            if (menuPadreSelect.options.length === 1) {
                 const option = document.createElement('option');
                 option.value = '';
-                option.textContent = 'No hay menús principales disponibles';
+                option.textContent = 'No hay menús disponibles';
                 option.disabled = true;
                 menuPadreSelect.appendChild(option);
             }
@@ -1095,7 +1133,7 @@ function generarFilasJerarquicas(menusJerarquicos) {
                     }
                 </td>
                 <td class="text-center">
-                    ${menu.icono ? `<i class='${menu.icono} fs-5'></i>` : '<span class="text-muted">-</span>'}
+                    ${menu.icono ? `<i class='${menu.icono}'></i>` : '<span class="text-muted">-</span>'}
                 </td>
                 <td class="text-center">
                     <span class="d-inline-flex align-items-center">
@@ -1111,11 +1149,11 @@ function generarFilasJerarquicas(menusJerarquicos) {
                 </td>
                 <td>
                     <div class="d-flex gap-1 justify-content-center">
-                        <i class="bi bi-pencil text-primary fs-5 cursor-pointer action-icon" 
+                        <i class="bi bi-pencil text-primary cursor-pointer action-icon" 
                            onclick="abrirModal(${menu.id})" 
                            data-bs-toggle="tooltip" 
                            title="Editar ${menu.nombre_menu}"></i>
-                        <i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" 
+                        <i class="bi bi-trash text-danger cursor-pointer action-icon" 
                            onclick="eliminarMenu(${menu.id})" 
                            data-bs-toggle="tooltip" 
                            title="Eliminar ${menu.nombre_menu}"></i>

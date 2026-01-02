@@ -130,12 +130,16 @@ function inicializarTablaRoles() {
                     pageLength: 10,
                     processing: true,
                     columnDefs: [
-                        { targets: -1, orderable: false, className: 'no-sort text-center' }
+                        { targets: -1, orderable: false, className: 'no-sort text-center text-nowrap' }
                     ],
                     order: [[0, 'desc']]
                 });
             } else {
                 console.warn('initDataTable no está disponible');
+            }
+            if (typeof bootstrap !== 'undefined' && tablaRolesDiv.querySelector('[data-bs-toggle="tooltip"]')) {
+                const tEls = tablaRolesDiv.querySelectorAll('[data-bs-toggle="tooltip"]');
+                tEls.forEach(el => new bootstrap.Tooltip(el));
             }
         }
     })
@@ -263,44 +267,6 @@ function guardarRol(event) {
     });
 }
 
-// Confirmar eliminar rol
-function confirmarEliminarRol(id) {
-    if (typeof ModalHandler !== 'undefined') {
-        ModalHandler.confirm(
-            MESSAGES.roles.eliminar.confirmTitle,
-            MESSAGES.roles.eliminar.confirmBody,
-            'warning',
-            function() {
-                eliminarRol(id);
-            }
-        );
-    }
-}
-
-// Eliminar rol
-function eliminarRol(id) {
-    const formData = new FormData();
-    formData.append('accion', 'eliminar');
-    formData.append('id', id);
-
-    standardFetch(window.BASE_URL + 'controllers/RolController.php', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => {
-        if (response.success) {
-            ModalHandler.success(response.message || MESSAGES.roles.eliminar.success);
-            inicializarTablaRoles();
-        } else {
-            ModalHandler.error(response.message || MESSAGES.roles.eliminar.error);
-        }
-    })
-    .catch(error => {
-        console.error('Error en eliminarRol:', error);
-        const msg = (error && error.message) ? error.message : MESSAGES.roles.eliminar.error;
-        ModalHandler.error(msg);
-    });
-}
 
 // Cambiar estado del rol usando icono toggle
 function cambiarEstadoRol(id, triggerEl, nuevoEstado) {
@@ -534,8 +500,6 @@ function mostrarErroresValidacion(errores) {
 // Exposición global de funciones necesarias para onclick
 window.nuevoRol = nuevoRol;
 window.editarRol = editarRol;
-window.confirmarEliminarRol = confirmarEliminarRol;
-window.eliminarRol = eliminarRol;
 window.cambiarEstadoRol = cambiarEstadoRol;
 window.cancelarRol = cancelarRol;
 window.verUsuariosRol = verUsuariosRol;

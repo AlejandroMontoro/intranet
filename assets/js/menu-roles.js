@@ -81,7 +81,7 @@ function cargarAsignaciones() {
                             </td>
                             <td class="text-center">${formatearFecha(assignment.fecha_registro)}</td>
                             <td class="text-center no-sort">
-                                <i class="bi bi-trash text-danger fs-5 cursor-pointer action-icon" onclick="eliminarAsignacion(${assignment.rol_id}, ${assignment.menu_id})" title="${(window.MESSAGES && MESSAGES.generales && MESSAGES.generales.accionEliminar) || 'Eliminar'}"></i>
+                                <i class="bi bi-trash text-danger cursor-pointer action-icon" onclick="eliminarAsignacion(${assignment.rol_id}, ${assignment.menu_id})" title="${(window.MESSAGES && MESSAGES.generales && MESSAGES.generales.accionEliminar) || 'Eliminar'}"></i>
                             </td>
                         </tr>
                     `).join('')}

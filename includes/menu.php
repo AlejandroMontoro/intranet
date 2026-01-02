@@ -31,6 +31,48 @@ $menus = array();
 if ($rolId) {
     try {
         $menus = $menuModel->getMenusByRole($rolId);
+
+        $hiddenMenuPaths = [
+            'views/documentos/vinculacion.php',
+            'views/documentos/config_visual.php'
+        ];
+        $menus = array_values(array_filter($menus, function($m) use ($hiddenMenuPaths) {
+            $u = strtolower(trim($m['data_url'] ?? ''));
+            if ($u === '') {
+                return true;
+            }
+            foreach ($hiddenMenuPaths as $p) {
+                if (strpos($u, strtolower($p)) !== false) {
+                    return false;
+                }
+            }
+            return true;
+        }));
+        
+        // Determinar dashboard basado en los menús disponibles
+        // Prioridad 1: Menú "Inicio" (ID 1)
+        // Prioridad 2: Primer menú con data_url válido
+        $foundDashboard = false;
+        
+        // Buscar ID 1
+        foreach ($menus as $menu) {
+            if ($menu['id'] == 1 && !empty($menu['data_url'])) {
+                $defaultDashboard = $menu['data_url'];
+                $foundDashboard = true;
+                break;
+            }
+        }
+        
+        // Si no se encontró Inicio, usar el primero disponible
+        if (!$foundDashboard) {
+            foreach ($menus as $menu) {
+                if (!empty($menu['data_url'])) {
+                    $defaultDashboard = $menu['data_url'];
+                    break;
+                }
+            }
+        }
+        
     } catch (Exception $e) {
         error_log("Error al obtener menús: " . $e->getMessage());
         $menus = array();
@@ -49,6 +91,48 @@ foreach ($menus as $menu) {
             $submenus[$menu['menu_padre_id']] = array();
         }
         $submenus[$menu['menu_padre_id']][] = $menu;
+    }
+}
+foreach ($submenus as $pid => $children) {
+    $submenus[$pid] = array_values(array_filter($children, function($item) use ($submenus) {
+        $hasChildren = isset($submenus[$item['id']]) && count($submenus[$item['id']]) > 0;
+        $hasUrl = !empty($item['data_url']);
+        return $hasChildren || $hasUrl;
+    }));
+    if (count($submenus[$pid]) === 0) {
+        unset($submenus[$pid]);
+    }
+}
+$menusPrincipales = array_values(array_filter($menusPrincipales, function($item) use ($submenus) {
+    $hasChildren = isset($submenus[$item['id']]) && count($submenus[$item['id']]) > 0;
+    $hasUrl = !empty($item['data_url']);
+    return $hasChildren || $hasUrl;
+}));
+function renderMenuItem($item, $submenus, $isRoot = false) {
+    if (isset($submenus[$item['id']]) && count($submenus[$item['id']]) > 0) {
+        echo '<a class="nav-link" data-bs-toggle="collapse" href="#menu' . $item['id'] . '">';
+        echo '<i class="' . htmlspecialchars($item['icono']) . '"></i> ';
+        echo htmlspecialchars($item['nombre_menu']) . ' ';
+        echo '<i class="bi bi-chevron-down"></i>';
+        echo '</a>';
+        echo '<div class="submenu collapse" id="menu' . $item['id'] . '">';
+        echo '<ul class="nav flex-column">';
+        foreach ($submenus[$item['id']] as $child) {
+            echo '<li class="nav-item">';
+            renderMenuItem($child, $submenus, false);
+            echo '</li>';
+        }
+        echo '</ul>';
+        echo '</div>';
+    } else {
+        if (empty($item['data_url'])) {
+            return;
+        }
+        $activeClass = ($isRoot && ($item['id'] == 1)) ? ' active' : '';
+        echo '<a class="nav-link' . $activeClass . '" href="#" data-url="' . htmlspecialchars($item['data_url']) . '">';
+        echo '<i class="' . htmlspecialchars($item['icono']) . '"></i> ';
+        echo htmlspecialchars($item['nombre_menu']);
+        echo '</a>';
     }
 }
 ?>
@@ -98,32 +182,7 @@ foreach ($menus as $menu) {
                 <ul class="nav flex-column">
                     <?php foreach ($menusPrincipales as $menu): ?>
                         <li class="nav-item">
-                            <?php if (isset($submenus[$menu['id']]) && count($submenus[$menu['id']]) > 0): ?>
-                                <!-- Menú con submenús -->
-                                <a class="nav-link" data-bs-toggle="collapse" href="#menu<?php echo $menu['id']; ?>">
-                                    <i class="<?php echo htmlspecialchars($menu['icono']); ?>"></i> 
-                                    <?php echo htmlspecialchars($menu['nombre_menu']); ?> 
-                                    <i class="bi bi-chevron-down"></i>
-                                </a>
-                                <div class="submenu collapse" id="menu<?php echo $menu['id']; ?>">
-                                    <ul class="nav flex-column">
-                                        <?php foreach ($submenus[$menu['id']] as $submenu): ?>
-                                            <li class="nav-item">
-                                                <a class="nav-link" href="#" data-url="<?php echo htmlspecialchars($submenu['data_url']); ?>">
-                                                    <i class="<?php echo htmlspecialchars($submenu['icono']); ?>"></i> 
-                                                    <?php echo htmlspecialchars($submenu['nombre_menu']); ?>
-                                                </a>
-                                            </li>
-                                        <?php endforeach; ?>
-                                    </ul>
-                                </div>
-                            <?php else: ?>
-                                <!-- Menú simple -->
-                                <a class="nav-link <?php echo $menu['id'] == 1 ? 'active' : ''; ?>" href="#" data-url="<?php echo htmlspecialchars($menu['data_url']); ?>">
-                                    <i class="<?php echo htmlspecialchars($menu['icono']); ?>"></i> 
-                                    <?php echo htmlspecialchars($menu['nombre_menu']); ?>
-                                </a>
-                            <?php endif; ?>
+                            <?php renderMenuItem($menu, $submenus, true); ?>
                         </li>
                     <?php endforeach; ?>
                 </ul>
@@ -237,6 +296,8 @@ foreach ($menus as $menu) {
             }
             const contenedor = document.querySelector('.main-content .container-fluid');
 
+            
+
             function cargarVista(url) {
                 // Cerrar modales/backdrops antes de navegar entre vistas
                 if (typeof window.cleanupModalsAndBackdrops === 'function') {
@@ -287,10 +348,8 @@ foreach ($menus as $menu) {
                 scripts.forEach(script => {
                     const nuevoScript = document.createElement('script');
                     if (script.src) {
-                        // Volver a cargar scripts externos siempre (comportamiento original)
                         nuevoScript.src = script.src;
                     } else {
-                        // Re-ejecutar scripts inline de la vista
                         nuevoScript.textContent = script.textContent;
                     }
                     document.head.appendChild(nuevoScript);
@@ -326,8 +385,20 @@ foreach ($menus as $menu) {
                 }
             });
 
-            // Cargar vista inicial según modo (Core o Principal)
-            cargarVista(DEFAULT_DASHBOARD_URL);
+            // Cargar vista inicial según modo (Core o Principal) o forzar vía querystring
+            (function(){
+                try {
+                    const qs = new URLSearchParams(window.location.search||'');
+                    const view = qs.get('view');
+                    const doc = qs.get('doc');
+                    if (view) {
+                        const url = doc ? (view + '?doc=' + encodeURIComponent(doc)) : view;
+                        cargarVista(url);
+                        return;
+                    }
+                } catch (_) {}
+                cargarVista(DEFAULT_DASHBOARD_URL);
+            })();
         });
 
         // Toggle sidebar
@@ -424,16 +495,7 @@ foreach ($menus as $menu) {
     <script src="<?php echo BASE_URL; ?>assets/libs/jquery/jquery-3.7.1.min.js"></script>
     <!-- DataTables JS (Local). Si no está presente, se cargará CDN más abajo -->
     <script src="<?php echo BASE_URL; ?>assets/libs/datatables/js/jquery.dataTables.min.js"></script>
-    <!-- Carga condicional de DataTables (CDN) si la versión local no existe -->
-    <script>
-        (function(){
-            if (typeof $ === 'undefined' || typeof $.fn === 'undefined' || typeof $.fn.DataTable === 'undefined') {
-                var s = document.createElement('script');
-                s.src = 'https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js';
-                document.head.appendChild(s);
-            }
-        })();
-    </script>
+    <!-- DataTables: usar solo librerías locales para cumplir CSP -->
     <script>
         window.BASE_URL = '<?php echo BASE_URL; ?>';
     </script>
