@@ -184,59 +184,57 @@ function inicializarTablaUsuarios() {
     .then(response => {
         if (response.success) {
             const usuarios = Array.isArray(response.data) ? response.data : [];
-            const H = (window.MESSAGES && MESSAGES.usuarios && MESSAGES.usuarios.table && MESSAGES.usuarios.table.headers) || {};
-            const EST = (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.estatus) || {};
             let html = `
                 <div class="table-responsive">
                     <table class="table table-hover table-compact" id="tablaUsuariosTable">
                         <thead>
                             <tr>
-                                <th>${H.id || 'ID'}</th>
-                                <th>${H.nombreCompleto || 'Nombre Completo'}</th>
-                                <th>${H.email || 'Email'}</th>
-                                <th>${H.rol || 'Rol'}</th>
-                                <th>${H.ultimoAcceso || 'Último Acceso'}</th>
-                                <th class="text-center">${H.estatus || 'Estatus'}</th>
-                                <th>${H.acciones || 'Acciones'}</th>
+                                <th>ID</th>
+                                <th>Nombre Completo</th>
+                                <th>Email</th>
+                                <th>Rol</th>
+                                <th>Último Acceso</th>
+                                <th class="text-center">Estatus</th>
+                                <th>Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
             `;
             
             usuarios.forEach(usuario => {
-                const fechaCreacion = usuario.fecha_creacion || ((window.MESSAGES && MESSAGES.generales && MESSAGES.generales.noDisponible) || 'No disponible');
+                const fechaCreacion = usuario.fecha_creacion || 'No disponible';
                 // Mostrar bolita + texto de estado
                 let estadoIndicador;
                 switch (usuario.estatus) {
                     case 'A':
                         estadoIndicador = `
                             <div class="d-flex align-items-center">
-                                <span class="status-dot status-dot--active" title="${EST.activo || 'Activo'}"></span>
-                                <span class="status-dot__label text-success fw-semibold small">${EST.activo || 'Activo'}</span>
+                                <span class="status-dot status-dot--active" title="Activo"></span>
+                                <span class="status-dot__label text-success fw-semibold small">Activo</span>
                             </div>
                         `;
                         break;
                     case 'D':
                         estadoIndicador = `
                             <div class="d-flex align-items-center">
-                                <span class="status-dot status-dot--disabled" title="${EST.desactivado || 'Desactivado'}"></span>
-                                <span class="status-dot__label text-warning fw-semibold small">${EST.desactivado || 'Desactivado'}</span>
+                                <span class="status-dot status-dot--disabled" title="Inactivo"></span>
+                                <span class="status-dot__label text-warning fw-semibold small">Inactivo</span>
                             </div>
                         `;
                         break;
                     case 'B':
                         estadoIndicador = `
                             <div class="d-flex align-items-center">
-                                <span class="status-dot status-dot--inactive" title="${EST.eliminado || 'Eliminado'}"></span>
-                                <span class="status-dot__label text-danger fw-semibold small">${EST.eliminado || 'Eliminado'}</span>
+                                <span class="status-dot status-dot--inactive" title="Baja"></span>
+                                <span class="status-dot__label text-danger fw-semibold small">Baja</span>
                             </div>
                         `;
                         break;
                     default:
                         estadoIndicador = `
                             <div class="d-flex align-items-center">
-                                <span class="status-dot status-dot--inactive" title="${EST.desconocido || 'Desconocido'}"></span>
-                                <span class="status-dot__label text-muted fw-semibold small">${EST.desconocido || 'Desconocido'}</span>
+                                <span class="status-dot status-dot--inactive" title="Desconocido"></span>
+                                <span class="status-dot__label text-muted fw-semibold small">Desconocido</span>
                             </div>
                         `;
                         break;
@@ -322,7 +320,8 @@ function cargarRoles() {
             // Actualizar selector de filtro de roles
             const filtroRol = document.getElementById('filtroRol');
             if (filtroRol) {
-                filtroRol.innerHTML = '<option value="">Todos los roles</option>';
+                const todosRoles = 'Todos los roles';
+                filtroRol.innerHTML = `<option value="">${todosRoles}</option>`;
                 roles.forEach(rol => {
                     if (rol.estatus === 'A') { // Solo roles activos
                         filtroRol.innerHTML += `<option value="${rol.id}">${rol.nombre}</option>`;
@@ -572,7 +571,7 @@ function guardarUsuario(event) {
     // Mostrar indicador de carga
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalText = submitBtn.innerHTML;
-        const prog = (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.progresoGuardando) || 'Guardando...';
+        const prog = 'Guardando...';
         submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>${prog}`;
     submitBtn.disabled = true;
     
@@ -610,17 +609,23 @@ function guardarUsuario(event) {
 
 // Cambiar estado del usuario
 function cambiarEstadoUsuario(id, nuevoEstado) {
-    const estadoTexto = nuevoEstado === 'A' ? MESSAGES.generales.activar : MESSAGES.generales.desactivar;
-    const botonTexto = nuevoEstado === 'A' ? 'Activar' : 'Desactivar';
+    let estadoTexto, botonTexto;
+    
+    estadoTexto = nuevoEstado === 'A' ? 'activar' : 'desactivar';
+    botonTexto = nuevoEstado === 'A' ? 'Activar' : 'Desactivar';
     
     if (typeof ModalHandler !== 'undefined') {
+        const title = 'Confirmar cambio de estado';
+        
+        const body = '¿Estás seguro de que deseas ' + estadoTexto + ' este usuario?';
+
         ModalHandler.confirm(
-            MESSAGES.usuarios.estado.confirmTitle,
-            formatMsg(MESSAGES.usuarios.estado.confirmBody, { accion: estadoTexto }),
+            title,
+            body,
             'warning',
             function() {
                 const formData = new FormData();
-    formData.append('accion', 'cambiar_estado');
+                formData.append('accion', 'cambiar_estado');
                 formData.append('id', id);
                 formData.append('estado', nuevoEstado);
                 
@@ -630,15 +635,15 @@ function cambiarEstadoUsuario(id, nuevoEstado) {
                 })
                 .then(response => {
                     if (response.success) {
-                        ModalHandler.success(response.message || MESSAGES.usuarios.estado.success);
+                        ModalHandler.success(response.message || 'Estado actualizado correctamente');
                         inicializarTablaUsuarios();
                     } else {
-                        ModalHandler.error(response.message || MESSAGES.usuarios.estado.error);
+                        ModalHandler.error(response.message || 'Error al cambiar el estado');
                     }
                 })
                 .catch(error => {
                     console.error('Error al cambiar estado de usuario:', error);
-                    ModalHandler.error(error.message || MESSAGES.usuarios.estado.error);
+                    ModalHandler.error(error.message || 'Error al cambiar el estado');
                 });
             },
             null,
@@ -650,9 +655,12 @@ function cambiarEstadoUsuario(id, nuevoEstado) {
 // Confirmar eliminación de usuario
 function confirmarEliminarUsuario(id) {
     if (typeof ModalHandler !== 'undefined') {
+        const title = 'Confirmar Eliminación';
+        const body = '¿Estás seguro de que deseas eliminar este usuario?<br><small class="text-muted">Esta acción no se puede deshacer.</small>';
+        
         ModalHandler.confirm(
-            'Confirmar Eliminación',
-            '¿Estás seguro de que deseas eliminar este usuario?<br><small class="text-muted">Esta acción no se puede deshacer.</small>',
+            title,
+            body,
             'warning',
             function() {
                 eliminarUsuario(id);
@@ -680,15 +688,17 @@ function eliminarUsuario(id) {
     })
     .then(response => {
         if (response.success) {
-            ModalHandler.success(response.message || MESSAGES.usuarios.eliminar.success);
+            ModalHandler.success(response.message || 'Usuario eliminado correctamente');
             inicializarTablaUsuarios();
         } else {
-            ModalHandler.error(response.message || MESSAGES.usuarios.eliminar.error);
+            ModalHandler.error(response.message || 'Error al eliminar el usuario');
         }
     })
     .catch(error => {
         console.error('Error al eliminar usuario:', error);
-        ModalHandler.error(formatMsg(MESSAGES.usuarios.eliminar.errorConnection, { detalle: error.message || '' }));
+        let msg = 'Error de conexión: {detalle}';
+        msg = msg.replace('{detalle}', error.message || '');
+        ModalHandler.error(msg);
     });
 }
 
@@ -713,20 +723,23 @@ function validarFormulario(form) {
     // Validar nombres
     const nombres = form.querySelector('#usuarioNombres').value.trim();
     if (!nombres) {
-        mostrarErrorCampo('usuarioNombres', 'Los nombres son requeridos');
+        const msg = (typeof I18N !== 'undefined' && I18N.form && I18N.form.nombresRequeridos) ? I18N.form.nombresRequeridos : 'Los nombres son requeridos';
+        mostrarErrorCampo('usuarioNombres', msg);
         esValido = false;
     }
     
     // Validar apellidos
     const apellidos = form.querySelector('#usuarioApellidos').value.trim();
     if (!apellidos) {
-        mostrarErrorCampo('usuarioApellidos', 'Los apellidos son requeridos');
+        const msg = (typeof I18N !== 'undefined' && I18N.form && I18N.form.apellidosRequeridos) ? I18N.form.apellidosRequeridos : 'Los apellidos son requeridos';
+        mostrarErrorCampo('usuarioApellidos', msg);
         esValido = false;
     }
     
     const email = form.querySelector('#usuarioEmail').value.trim();
     if (email && !validarEmail(email)) {
-        mostrarErrorCampo('usuarioEmail', 'El formato del email no es válido');
+        const msg = (typeof I18N !== 'undefined' && I18N.form && I18N.form.emailInvalido) ? I18N.form.emailInvalido : 'El formato del email no es válido';
+        mostrarErrorCampo('usuarioEmail', msg);
         esValido = false;
     }
     
@@ -735,7 +748,8 @@ function validarFormulario(form) {
     if (passwordField && passwordField.required) {
         const password = passwordField.value;
         if (!password) {
-            mostrarErrorCampo('usuarioPassword', 'La contraseña es requerida');
+            const msg = (typeof I18N !== 'undefined' && I18N.form && I18N.form.passwordRequerida) ? I18N.form.passwordRequerida : 'La contraseña es requerida';
+            mostrarErrorCampo('usuarioPassword', msg);
             esValido = false;
         }
     }
@@ -813,12 +827,14 @@ function verUsuario(id) {
             document.getElementById('nombreCompletoDetalle').textContent = `${usuario.nombres} ${usuario.apellidos}`;
             document.getElementById('emailDetalle').querySelector('span').textContent = usuario.email;
             document.getElementById('fechaRegistroDetalle').textContent = formatearFecha(usuario.fecha_creacion);
-            document.getElementById('ultimoAccesoDetalle').textContent = usuario.ultimo_login ? formatearFecha(usuario.ultimo_login) : 'Nunca';
+            const nuncaText = (typeof I18N !== 'undefined' && I18N.modal && I18N.modal.nunca) || 'Nunca';
+            document.getElementById('ultimoAccesoDetalle').textContent = usuario.ultimo_login ? formatearFecha(usuario.ultimo_login) : nuncaText;
             
             // Estado del usuario
             const estadoDetalle = document.getElementById('estadoDetalle');
             const estadoTextoDetalle = document.getElementById('estadoTextoDetalle');
             
+            // const estatus = (typeof I18N !== 'undefined' && I18N.estatus) ? I18N.estatus : {};
             switch (usuario.estatus) {
                 case 'A':
                     estadoDetalle.className = 'badge bg-success';
@@ -863,7 +879,7 @@ function verUsuario(id) {
             } else {
                 const sinRoles = document.createElement('span');
                 sinRoles.className = 'text-muted';
-                sinRoles.textContent = 'Sin roles asignados';
+                sinRoles.textContent = (typeof I18N !== 'undefined' && I18N.modal && I18N.modal.sinRoles) ? I18N.modal.sinRoles : 'Sin roles asignados';
                 rolesDetalle.appendChild(sinRoles);
             }
             
@@ -880,12 +896,12 @@ function verUsuario(id) {
 
             
         } else {
-            ModalHandler.error(response.message || MESSAGES.usuarios.obtener.error);
+            ModalHandler.error(response.message || 'Error al obtener los datos del usuario.');
         }
     })
     .catch(error => {
         console.error('Error al obtener usuario:', error);
-        ModalHandler.error(MESSAGES.usuarios.obtener.errorConnection);
+        ModalHandler.error('Error de conexión al obtener los datos del usuario.');
     });
 }
 

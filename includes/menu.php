@@ -22,7 +22,7 @@ if (!isAuthenticated()) {
 }
 
 // Obtener el rol del usuario desde la sesión
-$rolId = $_SESSION['user_data']['rol_id'] ?? null;
+$rolId = $_SESSION['user_data']['rol_id'] ?? $_SESSION['rol_id'] ?? null;
 
 // Crear instancia del modelo de menús
 $menuModel = new MenuModel();
@@ -203,7 +203,7 @@ function renderMenuItem($item, $submenus, $isRoot = false) {
                 <div class="d-flex justify-content-center align-items-center flex-grow-1">
                     <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? APP_LOGO); ?>" 
                          alt="<?php echo getSystemNameOrDefault('Core'); ?>" 
-                         class="max-h-50 max-w-200 h-auto obj-contain">
+                         class="img-fluid" style="height: 96px; width: auto; object-fit: contain;">
                 </div>
 
                 <div class="ms-auto d-flex align-items-center">
@@ -421,7 +421,7 @@ function renderMenuItem($item, $submenus, $isRoot = false) {
                             <div class="text-center mb-3">
                                 <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? APP_LOGO); ?>" 
                                      alt="<?php echo getSystemNameOrDefault('Core'); ?>" 
-                                     class="img-fluid" style="max-height:64px; object-fit:contain;">
+                                     class="img-fluid" style="height: auto; max-height: 96px; width: auto;">
                             </div>
                             <div class="row">
                                 <div class="col-sm-4"><strong>Sistema:</strong></div>
@@ -440,15 +440,19 @@ function renderMenuItem($item, $submenus, $isRoot = false) {
                                     } else {
                                         echo 'Usuario';
                                     }
-                                ?></div>
+                                    ?></div>
                             </div>
                             <div class="row mt-2">
                                 <div class="col-sm-4"><strong>Rol:</strong></div>
                                 <div class="col-sm-8"><?php echo defined('ROL_NOMBRE') ? ROL_NOMBRE : 'Sin rol'; ?></div>
                             </div>
                             <div class="row mt-2">
-                                        <div class="col-sm-4"><strong>Sesión iniciada:</strong></div>
-                                        <div class="col-sm-8"><?php echo date('Y-m-d H:i', $_SESSION['login_time'] ?? time()); ?></div>
+                                <div class="col-sm-4"><strong>Sesión iniciada:</strong></div>
+                                <div class="col-sm-8"><?php echo date('Y-m-d H:i', $_SESSION['login_time'] ?? time()); ?></div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-sm-4"><strong>PHP Version:</strong></div>
+                                <div class="col-sm-8"><?php echo phpversion(); ?></div>
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -503,7 +507,6 @@ function renderMenuItem($item, $submenus, $isRoot = false) {
     <script src="<?php echo BASE_URL; ?>assets/js/session-manager.js"></script>
     <!-- Utilidades HTTP compartidas -->
     <script src="<?php echo BASE_URL; ?>assets/js/http-utils.js"></script>
-    <script src="<?php echo BASE_URL; ?>assets/js/messages.js"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/modal-handler.js"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/datatables-init.js"></script>
 </body>

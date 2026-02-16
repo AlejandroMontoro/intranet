@@ -93,7 +93,7 @@ $systemConfig = getSystemConfig();
                         <div class="d-flex align-items-center">
                             <div class="me-3">
                                 <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? APP_LOGO); ?>" alt="Logo"
-                                    id="preview-logo" class="max-h-60 max-w-120 h-auto obj-contain" style="max-height:48px; max-width:96px;">
+                                    id="preview-logo" class="h-auto obj-contain" style="height: auto; max-height: 96px; width: auto;">
                             </div>
                             <div class="flex-grow-1">
                                 <input type="file" class="form-control form-control-sm"

@@ -10,28 +10,28 @@ checkMaintenanceMode();
         <div class="col-12">
             <div class="page-header">
                 <div class="page-header-left">
-                    <h2 class="mb-0 me-2"><i class="bi bi-shield-check"></i> <?php echo getMsg('views.usuarios.roles.pageTitle'); ?></h2>
-                    <button type="button" class="btn btn-link p-0 text-info" data-bs-toggle="modal" data-bs-target="#infoModalRoles" title="<?php echo getMsg('views.usuarios.roles.modal.info.title'); ?>">
+                    <h2 class="mb-0 me-2"><i class="bi bi-shield-check"></i> Gestión de Roles</h2>
+                    <button type="button" class="btn btn-link p-0 text-info" data-bs-toggle="modal" data-bs-target="#infoModalRoles" title="Información de la página">
                         <i class="bi bi-info-circle fs-5"></i>
                     </button>
                     <button class="btn btn-primary" onclick="nuevoRol()">
-                        <i class="bi bi-plus-circle"></i> <?php echo getMsg('views.usuarios.roles.newButton'); ?>
+                        <i class="bi bi-plus-circle"></i> Nuevo Rol
                     </button>
                 </div>
             </div>
             
-            <p class="text-muted mb-4"><?php echo getMsg('views.usuarios.roles.subheader'); ?></p>
+            <p class="text-muted mb-4">Administra los roles de usuario y sus permisos en el sistema</p>
 
                 <!-- Lista de roles -->
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="card-title mb-0"><?php echo getMsg('views.usuarios.roles.listTitle'); ?></h5>
+                        <h5 class="card-title mb-0">Lista de Roles</h5>
                     </div>
                     <div class="card-body">
                         <div id="tablaRoles">
                             <div class="text-center my-5">
                                 <div class="spinner-border text-primary" role="status">
-                                    <span class="visually-hidden"><?php echo getMsg('views.usuarios.roles.loadingAria'); ?></span>
+                                    <span class="visually-hidden">Cargando...</span>
                                 </div>
                             </div>
                         </div>
@@ -48,7 +48,7 @@ checkMaintenanceMode();
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="modalRolTitle"><?php echo getMsg('views.usuarios.roles.modal.rol.titleNew'); ?></h5>
+                    <h5 class="modal-title" id="modalRolTitle">Nuevo Rol</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <form id="formRol">
@@ -56,32 +56,32 @@ checkMaintenanceMode();
                         <input type="hidden" id="rolId" name="id">
                         
                         <div class="mb-3">
-                            <label for="rolNombre" class="form-label"><?php echo getMsg('views.usuarios.roles.modal.rol.labelNombre'); ?> <span class="text-danger">*</span></label>
+                            <label for="rolNombre" class="form-label">Nombre del Rol <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="rolNombre" name="nombre" required minlength="3" maxlength="50" pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+">
-                            <div class="invalid-feedback"><?php echo getMsg('views.usuarios.roles.modal.rol.invalidNombre'); ?></div>
+                            <div class="invalid-feedback">El nombre es requerido (3-50 caracteres, solo letras)</div>
                         </div>
                         
                         <div class="mb-3">
-                            <label for="rolDescripcion" class="form-label"><?php echo getMsg('views.usuarios.roles.modal.rol.labelDescripcion'); ?></label>
+                            <label for="rolDescripcion" class="form-label">Descripción</label>
                             <textarea class="form-control" id="rolDescripcion" name="descripcion" rows="3" maxlength="255"></textarea>
-                            <div class="invalid-feedback"><?php echo getMsg('views.usuarios.roles.modal.rol.invalidDescripcion'); ?></div>
+                            <div class="invalid-feedback">La descripción no puede exceder 255 caracteres</div>
                         </div>
                         
                         <div class="mb-3">
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" id="rolActivo" name="activo" checked>
                                 <label class="form-check-label" for="rolActivo">
-                                    <?php echo getMsg('views.usuarios.roles.modal.rol.labelActivo'); ?>
+                                    Rol Activo
                                 </label>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary btn-sm px-4 me-2" data-bs-dismiss="modal">
-                            <i class="bi bi-x-circle me-1"></i><?php echo getMsg('views.usuarios.roles.modal.rol.btnCancelar'); ?>
+                            <i class="bi bi-x-circle me-1"></i>Cancelar
                         </button>
                         <button type="submit" class="btn btn-primary btn-sm px-4" id="btnGuardarRol">
-                            <i class="bi bi-save me-1"></i><?php echo getMsg('views.usuarios.roles.modal.rol.btnGuardar'); ?>
+                            <i class="bi bi-save me-1"></i>Guardar
                         </button>
                     </div>
                 </form>
@@ -95,24 +95,24 @@ checkMaintenanceMode();
             <div class="modal-content">
                 <div class="modal-header bg-danger text-white">
                     <h5 class="modal-title" id="modalEliminarRolTitle">
-                        <i class="bi bi-exclamation-triangle"></i> <?php echo getMsg('views.usuarios.roles.modal.eliminar.title'); ?>
+                        <i class="bi bi-exclamation-triangle"></i> Eliminar Rol
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <p><?php echo getMsg('views.usuarios.roles.modal.eliminar.bodyPrefix'); ?> <strong id="nombreRolEliminar"></strong>?</p>
+                    <p>¿Estás seguro de que deseas eliminar el rol <strong id="nombreRolEliminar"></strong>?</p>
                     <div class="alert alert-warning">
                         <i class="bi bi-exclamation-triangle"></i>
-                        <?php echo getMsg('views.usuarios.roles.modal.eliminar.warning'); ?>
+                        Esta acción no se puede deshacer.
                     </div>
                     <input type="hidden" id="idRolEliminar">
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary btn-sm px-4 me-2" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle me-1"></i><?php echo getMsg('views.usuarios.roles.modal.eliminar.btnCancelar'); ?>
+                        <i class="bi bi-x-circle me-1"></i>Cancelar
                     </button>
                     <button type="button" class="btn btn-danger btn-sm px-4" id="btnConfirmarEliminar">
-                        <i class="bi bi-trash me-1"></i><?php echo getMsg('views.usuarios.roles.modal.eliminar.btnEliminar'); ?>
+                        <i class="bi bi-trash me-1"></i>Eliminar
                     </button>
                 </div>
             </div>
@@ -125,7 +125,7 @@ checkMaintenanceMode();
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="modalUsuariosRolTitle">
-                        <i class="bi bi-people"></i> <?php echo getMsg('views.usuarios.roles.modal.usuariosRol.title'); ?> <span id="nombreRolUsuarios"></span>
+                        <i class="bi bi-people"></i> Usuarios con el rol: <span id="nombreRolUsuarios"></span>
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
@@ -133,9 +133,9 @@ checkMaintenanceMode();
                     <table id="tablaUsuariosRol" class="table table-striped table-hover table-bordered w-100">
                         <thead class="table-light">
                             <tr>
-                                <th><?php echo getMsg('views.usuarios.roles.modal.usuariosRol.colNombre'); ?></th>
-                                <th><?php echo getMsg('views.usuarios.roles.modal.usuariosRol.colCorreo'); ?></th>
-                                <th><?php echo getMsg('views.usuarios.roles.modal.usuariosRol.colEstatus'); ?></th>
+                                <th>Nombre</th>
+                                <th>Correo Electrónico</th>
+                                <th>Estatus</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -145,7 +145,7 @@ checkMaintenanceMode();
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle me-1"></i><?php echo getMsg('views.usuarios.roles.modal.usuariosRol.btnCerrar'); ?>
+                        <i class="bi bi-x-circle me-1"></i>Cerrar
                     </button>
                 </div>
             </div>
@@ -158,16 +158,16 @@ checkMaintenanceMode();
             <div class="modal-content">
                 <div class="modal-header bg-info text-white">
                     <h5 class="modal-title" id="infoModalRolesLabel">
-                        <i class="bi bi-info-circle me-2"></i><?php echo getMsg('views.usuarios.roles.modal.info.title'); ?>
+                        <i class="bi bi-info-circle me-2"></i>Información de la página
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <?php echo getMsg('views.usuarios.roles.modal.info.contentHtml'); ?>
+                    <p>En esta sección puedes administrar los roles de usuario, crear nuevos roles y asignar permisos.</p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle me-1"></i><?php echo getMsg('views.usuarios.roles.modal.info.btnEntendido'); ?>
+                        <i class="bi bi-x-circle me-1"></i>Entendido
                     </button>
                 </div>
             </div>

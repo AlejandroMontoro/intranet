@@ -690,28 +690,28 @@ class UsuarioController extends BaseController {
         
         // Botón editar (siempre disponible para usuarios no eliminados)
         if ($usuario['estatus'] !== 'B') {
-            $botones .= '<i class="bi bi-pencil text-primary cursor-pointer action-icon" onclick="editarUsuario(' . $usuario['id_usuario'] . ')" title="' . getMsg('generales.accionEditar', 'Editar') . '"></i>';
+            $botones .= '<i class="bi bi-pencil text-primary cursor-pointer action-icon" onclick="editarUsuario(' . $usuario['id_usuario'] . ')" title="Editar"></i>';
         }
         
         // Botón ver detalles (siempre disponible para autenticados)
-        $botones .= '<i class="bi bi-eye-fill text-info cursor-pointer action-icon" onclick="verUsuario(' . $usuario['id_usuario'] . ')" title="' . getMsg('generales.accionVerDetalles', 'Ver detalles') . '"></i>';
+        $botones .= '<i class="bi bi-eye-fill text-info cursor-pointer action-icon" onclick="verUsuario(' . $usuario['id_usuario'] . ')" title="Ver detalles"></i>';
         
         // Botones de estado según el estatus actual
         switch ($usuario['estatus']) {
             case 'A':
-                $botones .= '<i class="bi bi-toggle-on text-success cursor-pointer action-icon" onclick="cambiarEstadoUsuario(' . $usuario['id_usuario'] . ', \'D\')" title="' . getMsg('generales.accionDesactivar', 'Desactivar') . '"></i>';
+                $botones .= '<i class="bi bi-toggle-on text-success cursor-pointer action-icon" onclick="cambiarEstadoUsuario(' . $usuario['id_usuario'] . ', \'D\')" title="Desactivar"></i>';
                 break;
             case 'D':
-                $botones .= '<i class="bi bi-toggle-off text-warning cursor-pointer action-icon" onclick="cambiarEstadoUsuario(' . $usuario['id_usuario'] . ', \'A\')" title="' . getMsg('generales.accionActivar', 'Activar') . '"></i>';
+                $botones .= '<i class="bi bi-toggle-off text-warning cursor-pointer action-icon" onclick="cambiarEstadoUsuario(' . $usuario['id_usuario'] . ', \'A\')" title="Activar"></i>';
                 break;
             case 'B':
-                $botones .= '<i class="bi bi-x-circle-fill text-muted" title="' . getMsg('generales.estadoUsuarioEliminado', 'Usuario eliminado') . '"></i>';
+                $botones .= '<i class="bi bi-x-circle-fill text-muted" title="Usuario eliminado"></i>';
                 break;
         }
         
         // Botón eliminar (solo para usuarios activos o desactivados)
         if ($usuario['estatus'] !== 'B') {
-    $botones .= '<i class="bi bi-trash text-danger cursor-pointer action-icon" onclick="confirmarEliminarUsuario(' . $usuario['id_usuario'] . ')" title="' . getMsg('generales.accionEliminar', 'Eliminar') . '"></i>';
+            $botones .= '<i class="bi bi-trash text-danger cursor-pointer action-icon" onclick="confirmarEliminarUsuario(' . $usuario['id_usuario'] . ')" title="Eliminar"></i>';
         }
         
         $botones .= '</div>';

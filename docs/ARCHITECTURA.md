@@ -54,7 +54,7 @@ Este documento ofrece una visión clara y operativa de cómo está organizado el
 - Uso recomendado:
   - Modales estáticos (HTML en la vista) para formularios y flujos predecibles.
   - `ModalHandler.success|error|warning|info|confirm` para mensajes efímeros y confirmaciones.
-  - Textos centralizados: botones y títulos de modales leen etiquetas desde `window.MESSAGES` (frontend) y `getMsg()` (backend); `ModalHandler` toma `generales.accionCancelar/accionConfirmar/accionEliminar` si existen.
+  - Textos: usar español directamente en el código (hardcoded). `ModalHandler` toma `generales.accionCancelar/accionConfirmar/accionEliminar` si existen, o usar strings directos.
 
 ## Tablas y DataTables
 

@@ -16,7 +16,7 @@ class DocumentosModel
     public function listarDocumentos()
     {
         $sql = "SELECT d.id_documento, d.nombre_original, d.nombre_portal, d.descripcion, d.version, d.fecha_alta, d.fecha_vigencia, d.ruta_fisica, d.permisos, d.id_estado, d.id_tipo,
-                       d.id_carpeta, s.nombre AS carpeta,
+                       d.comunicado, d.id_carpeta, s.nombre AS carpeta,
                        t.nombre AS tipo, e.nombre AS estado 
                 FROM documentos d 
                 LEFT JOIN documentos_carpetas s ON s.id_carpeta = d.id_carpeta
@@ -37,7 +37,7 @@ class DocumentosModel
     public function listarDocumentosAcl()
     {
         $sql = "SELECT d.id_documento, d.nombre_original, d.nombre_portal, d.descripcion, d.version, d.fecha_alta, d.fecha_vigencia, d.ruta_fisica, d.permisos, d.id_estado, d.id_tipo,
-                       d.es_publico, d.destacado, d.excluir_dashboard,
+                       d.es_publico, d.destacado, d.excluir_dashboard, d.comunicado,
                        d.id_carpeta, s.nombre AS carpeta,
                        t.nombre AS tipo, e.nombre AS estado 
                 FROM documentos d 
@@ -63,7 +63,7 @@ class DocumentosModel
         }
         $rolId = intval($rolId);
         $sql = "SELECT d.id_documento, d.nombre_original, d.nombre_portal, d.descripcion, d.version, d.fecha_alta, d.fecha_vigencia, d.ruta_fisica, d.permisos, d.id_estado, d.id_tipo,
-                       d.es_publico, d.destacado, d.excluir_dashboard,
+                       d.es_publico, d.destacado, d.excluir_dashboard, d.comunicado,
                        d.id_carpeta, s.nombre AS carpeta,
                        t.nombre AS tipo, e.nombre AS estado 
                 FROM documentos d 
@@ -144,7 +144,16 @@ class DocumentosModel
         $excluirDashboard = isset($data['excluir_dashboard']) ? intval($data['excluir_dashboard']) : 0;
         $tipo = $data['id_tipo'];
         $est = $data['id_estado'];
-        mysqli_stmt_bind_param($stmt, "sssssssisiiii",
+        $idCarpeta = !empty($data['id_carpeta']) ? intval($data['id_carpeta']) : null;
+        
+        // Fix: Include id_carpeta in INSERT query and comunicado flag
+        $sql = "INSERT INTO documentos (nombre_original, nombre_portal, nombre_fisico, descripcion, version, fecha_vigencia, ruta_fisica, id_usuario_alta, permisos, destacado, excluir_dashboard, comunicado, id_tipo, id_estado, id_carpeta) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+        $stmt = mysqli_prepare($this->conn, $sql);
+        if (!$stmt) {
+            return ['success'=>false,'message'=>'Error de BD','code'=>'DB_ERROR','http'=>500];
+        }
+        
+        mysqli_stmt_bind_param($stmt, "sssssssisiiiiii",
             $data['nombre_original'],
             $portal,
             $data['nombre_fisico'],
@@ -156,8 +165,10 @@ class DocumentosModel
             $perm,
             $destacado,
             $excluirDashboard,
+            intval($data['comunicado'] ?? 0),
             $tipo,
-            $est
+            $est,
+            $idCarpeta
         );
         if (!mysqli_stmt_execute($stmt)) {
             $err = mysqli_stmt_error($stmt);
@@ -177,7 +188,7 @@ class DocumentosModel
         if (!is_numeric($id) || $id <= 0) {
             return ['success'=>false,'message'=>'ID inválido','code'=>'INVALID_ID','http'=>400];
         }
-        $sql = "UPDATE documentos SET nombre_original=?, nombre_portal=?, descripcion=?, version=?, fecha_vigencia=?, destacado=?, excluir_dashboard=?, id_tipo=?, id_estado=?, permisos=? WHERE id_documento=?";
+        $sql = "UPDATE documentos SET nombre_original=?, nombre_portal=?, descripcion=?, version=?, fecha_vigencia=?, destacado=?, excluir_dashboard=?, comunicado=?, id_tipo=?, id_estado=?, permisos=? WHERE id_documento=?";
         $stmt = mysqli_prepare($this->conn, $sql);
         if (!$stmt) {
             return ['success'=>false,'message'=>'Error de BD','code'=>'DB_ERROR','http'=>500];
@@ -190,7 +201,7 @@ class DocumentosModel
         $portal = $data['nombre_portal'] ?? null;
         $ver = $data['version'] ?? null;
         $perm = $data['permisos'] ?? null;
-        mysqli_stmt_bind_param($stmt, "sssssiiiisi",
+        mysqli_stmt_bind_param($stmt, "sssssiiiiisi",
             $data['nombre_original'],
             $portal,
             $data['descripcion'],
@@ -198,6 +209,7 @@ class DocumentosModel
             $vig,
             $destacado,
             $excluirDashboard,
+            intval($data['comunicado'] ?? 0),
             $tipo,
             $est,
             $perm,
@@ -251,7 +263,7 @@ class DocumentosModel
     public function obtenerDocumento($id)
     {
         if (!is_numeric($id) || $id <= 0) { return null; }
-        $stmt = mysqli_prepare($this->conn, "SELECT id_documento, id_tipo, ruta_fisica, nombre_fisico, destacado, excluir_dashboard, id_carpeta FROM documentos WHERE id_documento=?");
+        $stmt = mysqli_prepare($this->conn, "SELECT id_documento, id_tipo, ruta_fisica, nombre_fisico, destacado, comunicado, excluir_dashboard, id_carpeta FROM documentos WHERE id_documento=?");
         if (!$stmt) { return null; }
         mysqli_stmt_bind_param($stmt, "i", $id);
         mysqli_stmt_execute($stmt);
@@ -295,7 +307,7 @@ class DocumentosModel
     }
 
     public function obtenerEstadoNombrePorId($id)
-    {
+    { 
         if (!is_numeric($id) || $id <= 0) { return null; }
         $stmt = mysqli_prepare($this->conn, "SELECT nombre FROM documentos_estado WHERE id_estado=? LIMIT 1");
         if (!$stmt) { return null; }
@@ -306,6 +318,89 @@ class DocumentosModel
         mysqli_stmt_close($stmt);
         return $row ? (string)$row['nombre'] : null;
     }
+
+    public function obtenerIdEstadoPorNombre($nombre)
+    {
+        $nombre = strtolower(trim($nombre));
+        $stmt = mysqli_prepare($this->conn, "SELECT id_estado FROM documentos_estado WHERE LOWER(nombre) = ? LIMIT 1");
+        if (!$stmt) return null;
+        mysqli_stmt_bind_param($stmt, "s", $nombre);
+        mysqli_stmt_execute($stmt);
+        $res = mysqli_stmt_get_result($stmt);
+        $row = $res ? mysqli_fetch_assoc($res) : null;
+        mysqli_stmt_close($stmt);
+        return $row ? intval($row['id_estado']) : null;
+    }
+
+    public function listarDocumentosVencidosPendientes($idVencido)
+    {
+        // Buscar documentos con vigencia pasada, que no sean vencidos ni eliminados
+        $sql = "SELECT d.id_documento, d.ruta_fisica, d.id_tipo, d.id_estado, e.nombre as estado_nombre 
+                FROM documentos d
+                LEFT JOIN documentos_estado e ON d.id_estado = e.id_estado
+                WHERE d.fecha_vigencia IS NOT NULL 
+                  AND d.fecha_vigencia < NOW() 
+                  AND d.id_estado != ?";
+                  
+        $stmt = mysqli_prepare($this->conn, $sql);
+        if (!$stmt) return [];
+        
+        mysqli_stmt_bind_param($stmt, "i", $idVencido);
+        mysqli_stmt_execute($stmt);
+        $res = mysqli_stmt_get_result($stmt);
+        $rows = [];
+        while ($row = mysqli_fetch_assoc($res)) {
+            // Excluir eliminados
+            if (strtolower($row['estado_nombre'] ?? '') !== 'eliminado') {
+                $rows[] = $row;
+            }
+        }
+        mysqli_stmt_close($stmt);
+        return $rows;
+    }
+
+    public function actualizarEstadoDocumento($id, $idEstado)
+    {
+        $stmt = mysqli_prepare($this->conn, "UPDATE documentos SET id_estado = ? WHERE id_documento = ?");
+        if (!$stmt) return false;
+        mysqli_stmt_bind_param($stmt, "ii", $idEstado, $id);
+        $res = mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+        return $res;
+    }
+
+    public function migrarPermisosDescargaDefault()
+    {
+        $sql1 = "UPDATE documentos SET permisos='{\"descarga\":1}' WHERE permisos IS NULL OR TRIM(permisos)=''";
+        mysqli_query($this->conn, $sql1);
+        $stmt = mysqli_prepare($this->conn, "SELECT id_documento, permisos FROM documentos WHERE permisos IS NOT NULL AND TRIM(permisos)<>'' AND permisos NOT LIKE '%\"descarga\"%'");
+        if ($stmt) {
+            mysqli_stmt_execute($stmt);
+            $res = mysqli_stmt_get_result($stmt);
+            if ($res) {
+                while ($row = mysqli_fetch_assoc($res)) {
+                    $id = intval($row['id_documento']);
+                    $raw = (string)$row['permisos'];
+                    $merged = null;
+                    $decoded = json_decode($raw, true);
+                    if (is_array($decoded)) {
+                        $decoded['descarga'] = 1;
+                        $merged = json_encode($decoded);
+                    } else {
+                        $merged = '{"descarga":1}';
+                    }
+                    $u = mysqli_prepare($this->conn, "UPDATE documentos SET permisos=? WHERE id_documento=?");
+                    if ($u) {
+                        mysqli_stmt_bind_param($u, "si", $merged, $id);
+                        mysqli_stmt_execute($u);
+                        mysqli_stmt_close($u);
+                    }
+                }
+            }
+            mysqli_stmt_close($stmt);
+        }
+    }
+
 
     public function listarVersiones($idDocumento)
     {

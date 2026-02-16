@@ -33,4 +33,4 @@ Importante: esta documentación refleja exclusivamente el estado actual del CORE
 - Fallback de modales: `UI_STANDARDS.md` + `assets/js/modal-handler.js` (comentario y uso).
 - HTTP uniforme: `assets/js/http-utils.js` (`standardFetch` y `BASE_URL`).
 - DataTables: `assets/js/datatables-init.js` y políticas de jQuery en `UI_STANDARDS.md`.
- - Mensajes centralizados: `config/messages.php` (backend) y `assets/js/messages.js` (frontend).
+ - Textos: Español hardcoded en el código.

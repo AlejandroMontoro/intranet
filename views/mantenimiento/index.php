@@ -111,7 +111,7 @@ if (strpos($_SERVER['REQUEST_URI'], '/views/') !== false) {
 
 <div class="maintenance-wrapper overflow-hidden">
     <div class="maintenance-container">
-        <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? 'logo.png'); ?>" alt="<?php echo $systemConfig['nombre_sistema'] ?? 'Intranet'; ?>" class="logo">
+        <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? 'logo.png'); ?>" alt="<?php echo $systemConfig['nombre_sistema'] ?? 'Intranet'; ?>" class="logo img-fluid" style="height: auto; max-height: 128px; width: auto;">
         <div class="maintenance-icon">
             <i class="bi bi-tools"></i>
         </div>
@@ -122,7 +122,7 @@ if (strpos($_SERVER['REQUEST_URI'], '/views/') !== false) {
             if (!empty($mensajeMantenimiento) && $mensajeMantenimiento !== 'Por definir') {
                 echo nl2br(htmlspecialchars($mensajeMantenimiento));
             } else {
-                echo "Por definir";
+                echo 'Por definir';
             }
             ?>
         </div>

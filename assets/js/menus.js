@@ -23,20 +23,19 @@ function cargarTablaMenus() {
         
         // Organizar menús jerárquicamente
         const menusJerarquicos = organizarMenusJerarquicamente(menus);
-        const H = (window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.table && MESSAGES.configuracion.menus.table.headers) || {};
         
         let html = `
             <table class="table table-bordered table-hover table-sm align-middle" id="tablaMenusTable">
                 <thead>
                     <tr>
-                        <th>${H.id || '#'}</th>
-                        <th><i class="bi bi-diagram-3"></i> ${H.estructura || 'Estructura Jerárquica'}</th>
-                        <th><i class="bi bi-ui-checks"></i> ${H.orden || 'Orden'}</th>
-                        <th><i class="bi bi-menu-app"></i> ${H.tipo || 'Tipo'}</th>
-                        <th><i class="bi bi-link"></i> ${H.url || 'URL'}</th>
-                        <th><i class="bi bi-palette"></i> ${H.icono || 'Icono'}</th>
-                        <th><i class="bi bi-toggle-on"></i> ${H.estatus || 'Estatus'}</th>
-                        <th><i class="bi bi-gear"></i> ${H.acciones || 'Acciones'}</th>
+                        <th>#</th>
+                        <th><i class="bi bi-diagram-3"></i> Estructura Jerárquica</th>
+                        <th><i class="bi bi-ui-checks"></i> Orden</th>
+                        <th><i class="bi bi-menu-app"></i> Tipo</th>
+                        <th><i class="bi bi-link"></i> URL</th>
+                        <th><i class="bi bi-palette"></i> Icono</th>
+                        <th><i class="bi bi-toggle-on"></i> Estatus</th>
+                        <th><i class="bi bi-gear"></i> Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -74,7 +73,10 @@ function cargarTablaMenus() {
         console.error('Error al cargar menús:', error);
         const tablaMenusDiv = document.getElementById('tablaMenus');
         if (tablaMenusDiv) {
-            const errorMessage = error && error.message ? ('Error al cargar los menús: ' + error.message) : 'Error al cargar los menús';
+            let errorMessage = 'Error al cargar los menús';
+            if (error && error.message) {
+                errorMessage += ': ' + error.message;
+            }
             tablaMenusDiv.innerHTML = `
                 <div class="alert alert-danger">${errorMessage}</div>
             `;
@@ -135,9 +137,11 @@ function renderModal(menu = {}, menusPadre = []) {
     };
     raices.forEach(r => recorrer(r, 0));
     
+    const title = menu.id ? 'Editar Menú' : 'Nuevo Menú';
+    
     modalContent.innerHTML = `
         <div class="modal-header" data-bs-backdrop="static" data-bs-keyboard="false">
-            <h5 class="modal-title" id="modalMenuTitle">${menu.id ? '<i class=\'bi bi-pencil\'></i> Editar' : '<i class=\'bi bi-plus-circle\'></i> Agregar'} Menú</h5>
+            <h5 class="modal-title" id="modalMenuTitle">${menu.id ? '<i class=\'bi bi-pencil\'></i> ' : '<i class=\'bi bi-plus-circle\'></i> '}${title}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <form onsubmit="guardarMenu(event)">
@@ -178,7 +182,7 @@ function renderModal(menu = {}, menusPadre = []) {
                                            ${menu.es_submenu ? 'checked' : ''} 
                                            onchange="toggleMenuPadre(); actualizarVistaPreviaMenu(); sugerirProximoOrden()">
                                     <label class="form-check-label" for="submenuCheck">
-                                        <i class="bi bi-diagram-2"></i> ${(window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.form && MESSAGES.configuracion.menus.form.esSubmenuLabel) || '¿Es submenú?'}
+                                        <i class="bi bi-diagram-2"></i> ¿Es submenú?
                                     </label>
                                 </div>
                                 <div id="menuPadreContainer">
@@ -187,7 +191,7 @@ function renderModal(menu = {}, menusPadre = []) {
                                             onchange="validarMenuPadre(); actualizarVistaPreviaMenu(); sugerirProximoOrden()" 
                                             data-current-parent="${menu.menu_padre_id || ''}" 
                                             ${!menu.es_submenu ? 'disabled' : ''}>
-                                        <option value="">${(window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.modal && MESSAGES.configuracion.menus.modal.menuPadreSelectPlaceholder) || '-- Seleccione un menú padre --'}</option>
+                                        <option value="">-- Seleccione un menú padre --</option>
                                         ${listaOrdenada
                                             .filter(m => String(m.id) !== String(menu.id))
                                             .map(m => `
@@ -197,7 +201,7 @@ function renderModal(menu = {}, menusPadre = []) {
                                         `).join('')}
                                     </select>
                                     <div id="menuPadreFeedback" class="invalid-feedback"></div>
-                                    <div class="form-text">${(window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.form && MESSAGES.configuracion.menus.form.menusActivosDisponibles) || 'Menús activos disponibles'}</div>
+                                    <div class="form-text">Menús activos disponibles</div>
                                 </div>
                             </div>
 
@@ -209,7 +213,7 @@ function renderModal(menu = {}, menusPadre = []) {
                                        onblur="validarOrdenMenu(this)">
                                 <div id="ordenMenuFeedback" class="invalid-feedback"></div>
                                 <div id="ordenMenuValid" class="valid-feedback">Orden disponible</div>
-                                <div class="form-text" id="ordenHelp">${(window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.validaciones && MESSAGES.configuracion.menus.validaciones.ordenUnicoGeneric) || 'El orden debe ser único dentro del mismo tipo de menú'}</div>
+                                <div class="form-text" id="ordenHelp">El orden debe ser único dentro del mismo tipo de menú</div>
                             </div>
 
                             <!-- Icono -->
@@ -245,19 +249,19 @@ function renderModal(menu = {}, menusPadre = []) {
                 <!-- Vista previa simplificada -->
                 <div class="card mt-2" id="vistaPreviaMenu" style="display: none;">
                     <div class="card-header bg-primary text-white py-2">
-                        <h6 class="mb-0"><i class="bi bi-eye me-2"></i>${(window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.modal && MESSAGES.configuracion.menus.modal.preview && MESSAGES.configuracion.menus.modal.preview.title) || 'Vista previa'}</h6>
+                        <h6 class="mb-0"><i class="bi bi-eye me-2"></i>Vista previa</h6>
                     </div>
                     <div class="card-body p-0">
                         <!-- Simulación del menú lateral -->
                         <div class="preview-sidebar-menu" style="background-color: #f8f9fa; padding: 8px 16px; color: #495057; border: 1px solid #dee2e6; border-top: none; border-radius: 0 0 0.375rem 0.375rem;">
                             <div class="d-flex align-items-center">
                                 <i id="preview-menu-icon" class="bi bi-circle me-2" style="font-size: 16px;"></i>
-                                <span id="preview-menu-text" style="font-size: 14px;">${(window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.modal && MESSAGES.configuracion.menus.modal.preview && MESSAGES.configuracion.menus.modal.preview.nombreDefault) || 'Nombre del menú'}</span>
+                                <span id="preview-menu-text" style="font-size: 14px;">Nombre del menú</span>
                                 <i id="preview-submenu-indicator" class="bi bi-chevron-right ms-auto" style="font-size: 12px; display: none;"></i>
                             </div>
                             <div id="preview-parent-info" class="mt-1" style="font-size: 12px; color: #6c757d; display: none;">
                                 <i class="bi bi-arrow-return-right me-1"></i>
-                                <span>${(window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.modal && MESSAGES.configuracion.menus.modal.preview && MESSAGES.configuracion.menus.modal.preview.submenuDePrefix) || 'Submenú de:'} <span id="preview-parent-name"></span></span>
+                                <span>Submenú de: <span id="preview-parent-name"></span></span>
                             </div>
                         </div>
                     </div>
@@ -265,10 +269,10 @@ function renderModal(menu = {}, menusPadre = []) {
             </div>
             <div class="modal-footer">
                 <button type="submit" class="btn btn-primary" id="btnGuardarMenu">
-                    <i class="bi bi-save"></i> ${(window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.modal && MESSAGES.configuracion.menus.modal.btnGuardar) || (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.accionGuardar) || 'Guardar'}
+                    <i class="bi bi-save"></i> Guardar
                 </button>
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                    <i class="bi bi-x-circle"></i> ${(window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.modal && MESSAGES.configuracion.menus.modal.btnCancelar) || (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.accionCancelar) || 'Cancelar'}
+                    <i class="bi bi-x-circle"></i> Cancelar
                 </button>
             </div>
         </form>
@@ -360,16 +364,16 @@ function toggleMenuPadre() {
             // Limpiar selección si no es submenú
             menuPadreSelect.value = '';
             // Limpiar opciones excepto la primera
-            menuPadreSelect.innerHTML = `<option value="">${(window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.modal && MESSAGES.configuracion.menus.modal.menuPadreSelectPlaceholder) || '-- Seleccione un menú padre --'}</option>`;
+            menuPadreSelect.innerHTML = `<option value="">-- Seleccione un menú padre --</option>`;
         }
     }
     
     // Actualizar texto de ayuda para el orden
     if (ordenHelp) {
         if (esSubmenu) {
-            ordenHelp.textContent = (window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.validaciones && MESSAGES.configuracion.menus.validaciones.ordenUnicoSubmenusPadre) || 'El orden debe ser único entre submenús del mismo menú padre';
+            ordenHelp.textContent = 'El orden debe ser único entre submenús del mismo menú padre';
         } else {
-            ordenHelp.textContent = (window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.validaciones && MESSAGES.configuracion.menus.validaciones.ordenUnicoPrincipales) || 'El orden debe ser único entre menús principales';
+            ordenHelp.textContent = 'El orden debe ser único entre menús principales';
         }
     }
     
@@ -436,7 +440,7 @@ function cargarMenusPadre() {
                 };
                 recolectarDesc(parseInt(menuActualId, 10));
             }
-            menuPadreSelect.innerHTML = `<option value="">${(window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.modal && MESSAGES.configuracion.menus.modal.menuPadreSelectPlaceholder) || '-- Seleccione un menú padre --'}</option>`;
+            menuPadreSelect.innerHTML = `<option value="">-- Seleccione un menú padre --</option>`;
             lista
                 .filter(m => !excluirIds.has(String(m.id)))
                 .forEach(menu => {
@@ -561,7 +565,7 @@ function validarOrdenMenu(input) {
             if (data.data && data.data.disponible) {
                 mostrarExitoCampo(input, 'ordenMenuValid');
             } else {
-                const tipoMenu = esSubmenu ? ((window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.validaciones && MESSAGES.configuracion.menus.validaciones.ordenUnicoSubmenusPadre) || 'submenús del mismo menú padre') : ((window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.validaciones && MESSAGES.configuracion.menus.validaciones.ordenUnicoPrincipales) || 'menús principales');
+                const tipoMenu = esSubmenu ? 'submenús del mismo menú padre' : 'menús principales';
                 mostrarErrorCampo(input, 'ordenMenuFeedback', `Ya existe un menú con el orden ${orden} en ${tipoMenu}`);
             }
         } else {
@@ -588,7 +592,7 @@ function sugerirProximoOrden() {
     if (esSubmenu && !menuPadreId) {
         const ordenHelp = document.getElementById('ordenHelp');
         if (ordenHelp) {
-            const base = (window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.validaciones && MESSAGES.configuracion.menus.validaciones.ordenUnicoSubmenusPadre) || 'El orden debe ser único entre submenús del mismo menú padre';
+            const base = 'El orden debe ser único entre submenús del mismo menú padre';
             ordenHelp.textContent = `${base} · Seleccione un menú padre para sugerir`;
         }
         return;
@@ -613,8 +617,8 @@ function sugerirProximoOrden() {
         const ordenHelp = document.getElementById('ordenHelp');
         if (ordenHelp) {
             const base = isSubmenu() ?
-                ((window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.validaciones && MESSAGES.configuracion.menus.validaciones.ordenUnicoSubmenusPadre) || 'El orden debe ser único entre submenús del mismo menú padre') :
-                ((window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.validaciones && MESSAGES.configuracion.menus.validaciones.ordenUnicoPrincipales) || 'El orden debe ser único entre menús principales');
+                'El orden debe ser único entre submenús del mismo menú padre' :
+                'El orden debe ser único entre menús principales';
             ordenHelp.textContent = `${base} · Valor sugerido: ${sugerido} (puedes cambiarlo)`;
         }
 
@@ -652,7 +656,7 @@ function validarMenuPadre() {
     
     if (esSubmenu) {
         if (!menuPadreId) {
-            mostrarErrorCampo(menuPadreSelect, 'menuPadreFeedback', (window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.validaciones && MESSAGES.configuracion.menus.validaciones.debeSeleccionarPadreSubmenu) || 'Debe seleccionar un menú padre para los submenús');
+            mostrarErrorCampo(menuPadreSelect, 'menuPadreFeedback', 'Debe seleccionar un menú padre para los submenús');
         } else {
             menuPadreSelect.classList.add('is-valid');
         }
@@ -732,10 +736,10 @@ function actualizarVistaPreviaMenu() {
     if (esSubmenu) {
         if (previewSubmenuIndicator) previewSubmenuIndicator.style.display = 'none';
         if (previewParentInfo) {
-            const hasParent = !!menuPadreText && menuPadreText !== ((window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.modal && MESSAGES.configuracion.menus.modal.menuPadreSelectPlaceholder) || '-- Seleccione un menú padre --') && menuPadreText !== ((window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.modal && MESSAGES.configuracion.menus.modal.menuPadreSin) || 'Sin menú padre');
+            const hasParent = !!menuPadreText && menuPadreText !== '-- Seleccione un menú padre --' && menuPadreText !== 'Sin menú padre';
             previewParentInfo.style.display = 'block';
             if (previewParentName) {
-                previewParentName.textContent = hasParent ? menuPadreText : ((window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.modal && MESSAGES.configuracion.menus.modal.menuPadreSelectPlaceholder) || 'Seleccione un menú padre');
+                previewParentName.textContent = hasParent ? menuPadreText : 'Seleccione un menú padre';
             }
         }
     } else {
@@ -809,7 +813,7 @@ function guardarMenu(e) {
         }
     })
     .catch(error => {
-        ModalHandler.error((error && error.message) || (window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.guardar && MESSAGES.configuracion.menus.guardar.errorGeneric) || (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.unknownError) || 'Error');
+        ModalHandler.error((error && error.message) || 'Error');
     });
 }
 
@@ -834,11 +838,11 @@ function mostrarConfirmacionDuplicado(mensaje, formDataOriginal) {
                     cargarTablaMenus();
                     ModalHandler.success(data.message || 'Menú actualizado correctamente');
                 } else {
-                    ModalHandler.error(data.message || (window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.guardar && MESSAGES.configuracion.menus.guardar.errorGeneric) || (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.unknownError) || 'Error');
+                    ModalHandler.error(data.message || 'Error');
                 }
             })
             .catch(error => {
-                ModalHandler.error((error && error.message) || (window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.guardar && MESSAGES.configuracion.menus.guardar.errorGeneric) || (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.unknownError) || 'Error');
+                ModalHandler.error((error && error.message) || 'Error');
             });
         },
         () => {
@@ -850,8 +854,8 @@ function mostrarConfirmacionDuplicado(mensaje, formDataOriginal) {
 function eliminarMenu(id) {
     if (typeof ModalHandler !== 'undefined') {
         ModalHandler.confirm(
-            MESSAGES.menus.eliminar.confirmTitle, 
-            MESSAGES.menus.eliminar.confirmBody, 
+            '¿Estás seguro de que deseas eliminar este menú?', 
+            'Esta acción no se puede deshacer. Los submenús asociados podrían verse afectados.', 
             'warning', 
             function() {
                 const formData = new FormData();
@@ -865,16 +869,16 @@ function eliminarMenu(id) {
                 .then(data => {
                     if (data.success) {
                         cargarTablaMenus();
-                        ModalHandler.success(data.message || MESSAGES.menus.eliminar.success);
+                        ModalHandler.success(data.message || 'Menú eliminado correctamente');
                     } else {
                         // Manejo específico de errores
-                        let errorMessage = data.message || MESSAGES.menus.eliminar.error;
+                        let errorMessage = data.message || 'Error al eliminar el menú';
                         let errorType = 'error';
                         
                         // Personalizar mensaje según el tipo de error
                         if (data.message && data.message.includes('submenús asociados')) {
                             errorType = 'warning';
-                            errorMessage = data.message + '\n\n' + MESSAGES.menus.eliminar.submenusWarningSuffix;
+                            errorMessage = data.message + '\n\n' + 'Debe eliminar o reasignar los submenús antes de eliminar este menú.';
                         }
                         
                         if (errorType === 'warning') {
@@ -886,7 +890,7 @@ function eliminarMenu(id) {
                 })
                 .catch(error => {
                     console.error('Error al eliminar menú:', error);
-                    const msg = (error && error.message) ? error.message : MESSAGES.menus.eliminar.error;
+                    const msg = (error && error.message) ? error.message : 'Error al eliminar el menú';
                     ModalHandler.error(msg);
                 });
             }
@@ -1098,9 +1102,8 @@ function generarFilasJerarquicas(menusJerarquicos) {
         }
         
         // Badge de tipo con más color
-        const BADGES = (window.MESSAGES && MESSAGES.configuracion && MESSAGES.configuracion.menus && MESSAGES.configuracion.menus.badges) || (window.MESSAGES && MESSAGES.menuRoles && MESSAGES.menuRoles.badges) || {};
-        const principalText = BADGES.principal || 'Principal';
-        const submenuText = BADGES.submenu || 'Submenú';
+        const principalText = 'Principal';
+        const submenuText = 'Submenú';
         const tipoMenu = menu.nivel === 0 ? 
             `<small class="badge ${colores.bg} text-white px-2 py-1" style="font-size: 0.7rem;">${principalText}</small>` : 
             `<small class="badge ${colores.bg} text-white px-2 py-1" style="font-size: 0.7rem;">${submenuText} Nv.${menu.nivel + 1}</small>`;
@@ -1138,9 +1141,8 @@ function generarFilasJerarquicas(menusJerarquicos) {
                 <td class="text-center">
                     <span class="d-inline-flex align-items-center">
                         ${(function(){
-                            const EST = (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.estatus) || {};
-                            const activoText = EST.activo || 'Activo';
-                            const desactivadoText = EST.desactivado || 'Desactivado';
+                            const activoText = 'Activo';
+                            const desactivadoText = 'Desactivado';
                             const isActive = menu.estatus === 'A';
                             return `<span class="status-dot ${isActive ? 'status-dot--active' : 'status-dot--disabled'}" title="${isActive ? activoText : desactivadoText}"></span>` +
                                    `<span class="status-dot__label ${isActive ? 'text-success' : 'text-warning'} fw-semibold small">${isActive ? activoText : desactivadoText}</span>`;

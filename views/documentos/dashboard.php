@@ -16,6 +16,7 @@ if (!isset($userData['rol_id']) && isset($_SESSION['rol_id'])) {
 if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
     $userData['id_usuario'] = $_SESSION['user_id'];
 }
+$systemConfig = getSystemConfig();
 ?>
 <script>
     window.user_data = <?php echo json_encode($userData); ?>;
@@ -31,6 +32,13 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
     /* Note: Body styles removed as they should be handled by the main layout */
     
     /* Utilities */
+    .caption-hover {
+        opacity: 0;
+        transition: opacity 0.3s ease-in-out;
+    }
+    .carousel-item:hover .caption-hover {
+        opacity: 1;
+    }
     .text-balance { text-wrap: balance; }
     .fw-semibold { font-weight: 600 !important; }
     
@@ -48,18 +56,76 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
     }
 
     /* Filter Pills */
-    .filter-bar { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 0.5rem 0; }
-    .filter-bar::-webkit-scrollbar { display: none; }
+    .filter-bar { 
+        overflow-x: auto; 
+        -webkit-overflow-scrolling: touch; 
+        padding: 0.25rem 0;
+        /* Scrollbar visible but subtle */
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+    }
+    .filter-bar::-webkit-scrollbar { height: 4px; }
+    .filter-bar::-webkit-scrollbar-track { background: transparent; }
+    .filter-bar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .filter-bar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    
+    /* Ensure items don't shrink */
+    .filter-bar > * { flex-shrink: 0 !important; }
+
     .filter-chip { 
-      white-space: nowrap; border-radius: 50rem; padding: 0.5rem 1.25rem; font-size: 0.875rem; font-weight: 500;
+      white-space: nowrap; border-radius: 50rem; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 500;
       border: 1px solid #e2e8f0; background: white; color: #64748b; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-      display: flex; align-items: center; gap: 0.5rem;
+      display: flex; align-items: center; gap: 0.4rem; height: 32px;
+      flex-shrink: 0; /* Reinforce */
     }
     .filter-chip:hover { background: #f8fafc; color: #1e293b; border-color: #cbd5e1; transform: translateY(-1px); }
     .filter-chip.active { 
       background: var(--primary-color); color: white; border-color: var(--primary-color); 
       box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.15), 0 2px 4px -1px rgba(15, 23, 42, 0.1); 
     }
+    
+    /* Custom Dropdown Portal - Cleaned */
+     .folder-dropdown-portal {
+         position: fixed;
+         background: white;
+         border-radius: 0.5rem;
+         padding: 0.5rem 0;
+         min-width: 220px;
+         max-width: 320px;
+         max-height: 300px;
+         overflow-y: auto;
+         box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+         border: 1px solid #e2e8f0;
+         z-index: 10000;
+         animation: slideDown 0.15s ease-out;
+     }
+     
+     .folder-dropdown-portal .dropdown-item {
+         padding: 0.5rem 1rem;
+         font-size: 0.85rem;
+         color: #475569;
+         display: flex;
+         align-items: center;
+         justify-content: space-between;
+     }
+     
+     .folder-dropdown-portal .dropdown-item:hover {
+         background-color: #f8fafc;
+         color: #0f172a;
+     }
+     
+     .folder-dropdown-portal .dropdown-header {
+         padding: 0.5rem 1rem;
+         font-size: 0.75rem;
+         font-weight: 700;
+         color: #94a3b8;
+         text-transform: uppercase;
+     }
+
+     @keyframes slideDown {
+         from { opacity: 0; transform: translateY(-5px); }
+         to { opacity: 1; transform: translateY(0); }
+     }
     
     .badge-new {
         background-color: #ef4444; color: white; font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 1rem; font-weight: 700;
@@ -146,6 +212,26 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
     .doc-title { font-size: 1rem; font-weight: 600; color: #1e293b; line-height: 1.5; margin-bottom: 0.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 3rem; }
     .doc-meta { font-size: 0.85rem; color: #64748b; display: flex; align-items: center; gap: 0.5rem; }
     
+    /* Folder Tree in Offcanvas */
+    .folder-tree-ul { list-style: none; padding-left: 0; margin: 0; }
+    .folder-tree-ul ul { padding-left: 1.25rem; border-left: 1px solid #e2e8f0; margin-left: 0.5rem; }
+    .folder-tree-item { padding: 0.25rem 0; }
+    .folder-row { 
+        display: flex; align-items: center; padding: 0.5rem; border-radius: 0.5rem; cursor: pointer; transition: background 0.15s; 
+        color: #475569;
+        text-decoration: none;
+        user-select: none;
+    }
+    .folder-row:hover { background: #f1f5f9; color: #0f172a; }
+    .folder-row.active { background: #eff6ff; color: var(--primary-color); font-weight: 600; }
+    .folder-toggle-icon { 
+        width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center;
+        color: #94a3b8; transition: transform 0.2s; border-radius: 4px; margin-right: 4px;
+    }
+    .folder-toggle-icon:hover { background: #e2e8f0; color: #64748b; }
+    .folder-toggle-icon.expanded { transform: rotate(90deg); }
+    .folder-icon { margin-right: 0.5rem; color: #eab308; }
+
     /* Section Headers */
     .section-header { display: flex; align-items: center; margin-bottom: 2rem; margin-top: 1rem; }
     .section-title { font-size: 1.5rem; font-weight: 700; color: #1e293b; letter-spacing: -0.025em; }
@@ -210,11 +296,11 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
   <!-- LOADER OVERLAY -->
   <div id="mainLoader" class="position-fixed top-0 start-0 w-100 h-100 bg-white d-flex flex-column align-items-center justify-content-center" style="z-index: 9999; transition: opacity 0.5s;">
     <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
-    <div class="text-muted fw-medium animate-pulse"><?php echo getMsg('views.documentos.dashboard.loading', 'Cargando portal documental...'); ?></div>
+    <div class="text-muted fw-medium animate-pulse">Cargando portal documental...</div>
   </div>
 
   <!-- ENCABEZADO -->
-  <div class="bg-white pt-3 pb-3">
+  <div class="bg-white pt-2 pb-2">
     <div class="container-fluid px-4 px-lg-5">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div class="d-flex align-items-center">
@@ -222,15 +308,15 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
             <i class="bi bi-grid-1x2-fill fs-4"></i>
           </div>
           <div>
-            <h5 class="mb-0 fw-bold text-dark"><?php echo getMsg('views.documentos.dashboard.title', 'Portal Documental'); ?></h5>
-            <div class="small text-muted"><?php echo getMsg('views.documentos.dashboard.subtitle', 'Gestión centralizada de archivos'); ?></div>
+            <h5 class="mb-0 fw-bold text-dark"><?php echo htmlspecialchars($systemConfig['nombre_sistema'] ?? 'Portal Documental'); ?></h5>
+            <div class="small text-muted"><?php echo htmlspecialchars($systemConfig['descripcion_sistema'] ?? 'Gestión centralizada de archivos'); ?></div>
           </div>
         </div>
 
         <div class="d-flex align-items-center gap-3 flex-grow-1 justify-content-end">
           <div class="input-group" style="max-width: 400px;">
             <span class="input-group-text bg-white border-end-0 ps-3"><i class="bi bi-search text-muted"></i></span>
-            <input id="buscarInput" type="search" class="form-control border-start-0 ps-2 py-2" placeholder="<?php echo getMsg('views.documentos.dashboard.searchPlaceholder', 'Buscar documentos, normativas...'); ?>" style="box-shadow:none;">
+            <input id="buscarInput" type="search" class="form-control border-start-0 ps-2 py-2" placeholder="Buscar..." style="box-shadow:none;">
           </div>
         </div>
       </div>
@@ -238,115 +324,139 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
   </div>
 
   <!-- STICKY NAV -->
-  <div class="glass-header sticky-top">
-    <div class="container-fluid px-4 px-lg-5">
-      <div class="d-flex align-items-center py-3">
-        <div class="fw-bold me-4 text-dark small text-uppercase tracking-wider d-none d-md-block"><?php echo getMsg('views.documentos.dashboard.filters', 'Filtros:'); ?></div>
-        <div class="filter-bar d-flex gap-2 flex-grow-1" id="carpetasFilterBar">
-          <!-- Pills dinámicos -->
+        <div class="glass-header sticky-top">
+          <div class="container-fluid px-4 px-lg-5">
+            <div class="d-flex align-items-center py-2">
+              <div class="fw-bold me-4 text-dark small text-uppercase tracking-wider d-none d-md-block">Filtros:</div>
+              <div class="filter-bar d-flex gap-1 flex-grow-1" id="carpetasFilterBar">
+                <!-- Pills dinámicos -->
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-  </div>
 
   <!-- CONTENIDO PRINCIPAL -->
   <main class="container-fluid px-4 px-lg-5 py-4">
     <section class="dashboard-zone border-0 bg-transparent p-0">
-      <div class="dashboard-zone mb-4 bg-white">
-        <div class="zone-label bg-warning text-dark"><i class="bi bi-star-fill me-1"></i><?php echo getMsg('views.documentos.dashboard.zone.carousel', 'Carrusel'); ?></div>
-        <div id="destacadosContainer" style="display:none;">
-          <div id="carouselDestacados" class="carousel slide rounded-4 overflow-hidden" data-bs-ride="carousel" data-bs-interval="8000" data-bs-pause="hover">
-            <div class="carousel-inner"></div>
-            <button class="carousel-control-prev" type="button" data-bs-target="#carouselDestacados" data-bs-slide="prev">
-              <span class="carousel-control-prev-icon"></span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#carouselDestacados" data-bs-slide="next">
-              <span class="carousel-control-next-icon"></span>
-            </button>
+      <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+          <div class="dashboard-zone mb-0 bg-white h-100">
+            <div class="zone-label bg-warning text-dark"><i class="bi bi-star-fill me-1"></i>Destacados</div>
+            <div id="destacadosContainer" style="display:none;">
+              <div id="carouselDestacados" class="carousel slide rounded-4 overflow-hidden" data-bs-ride="carousel" data-bs-interval="8000" data-bs-pause="hover">
+                <div class="carousel-inner"></div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#carouselDestacados" data-bs-slide="prev">
+                  <span class="carousel-control-prev-icon"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#carouselDestacados" data-bs-slide="next">
+                  <span class="carousel-control-next-icon"></span>
+                </button>
+              </div>
+            </div>
+            <div id="noDestacadosMsg" class="text-center py-5 text-muted d-none">
+              <i class="bi bi-bookmark-star fs-1 d-block mb-2 opacity-25"></i>
+              No hay documentos destacados
+            </div>
           </div>
         </div>
-        <div id="noDestacadosMsg" class="text-center py-5 text-muted d-none">
-          <i class="bi bi-bookmark-star fs-1 d-block mb-2 opacity-25"></i>
-          <?php echo getMsg('views.documentos.dashboard.noFeatured', 'No hay documentos destacados'); ?>
+        <div class="col-lg-6">
+          <div class="dashboard-zone mb-0 bg-white h-100">
+            <div class="zone-label bg-primary text-white"><i class="bi bi-megaphone-fill me-1"></i>Comunicados</div>
+            <div id="comunicadosContainer" style="display:none;">
+              <div id="carouselComunicados" class="carousel slide rounded-4 overflow-hidden" data-bs-ride="carousel" data-bs-interval="10000" data-bs-pause="hover">
+                <div class="carousel-inner"></div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#carouselComunicados" data-bs-slide="prev">
+                  <span class="carousel-control-prev-icon"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#carouselComunicados" data-bs-slide="next">
+                  <span class="carousel-control-next-icon"></span>
+                </button>
+              </div>
+            </div>
+            <div id="noComunicadosMsg" class="text-center py-5 text-muted d-none">
+              <i class="bi bi-megaphone fs-1 d-block mb-2 opacity-25"></i>
+              No hay comunicados
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="row g-4 mb-4">
         <div class="col-lg-6">
           <div class="dashboard-zone h-100 mb-0 bg-white">
-            <div class="zone-label bg-info text-dark"><i class="bi bi-images me-1"></i><?php echo getMsg('views.documentos.dashboard.zone.images', 'Imágenes'); ?></div>
+            <div class="zone-label bg-info text-dark"><i class="bi bi-images me-1"></i>Imágenes</div>
             <div id="presentacionImagenes" style="display:none;">
               <div class="row g-2" id="imagenesGrid"></div>
             </div>
             <div id="noImagenesMsg" class="text-center py-5 text-muted d-none">
               <i class="bi bi-image fs-1 d-block mb-2 opacity-25"></i>
-              <?php echo getMsg('views.documentos.dashboard.noImages', 'No hay imágenes'); ?>
+              No hay imágenes
             </div>
           </div>
         </div>
         <div class="col-lg-6">
           <div class="dashboard-zone h-100 mb-0 bg-white">
-            <div class="zone-label bg-primary"><i class="bi bi-play-circle me-1"></i><?php echo getMsg('views.documentos.dashboard.zone.videos', 'Videos'); ?></div>
+            <div class="zone-label bg-primary"><i class="bi bi-play-circle me-1"></i>Videos</div>
             <div id="presentacionVideosCarousel" class="video-panel" style="display:none;">
               <div id="carouselVideos" class="carousel slide h-100" data-bs-ride="carousel" data-bs-interval="12000" data-bs-pause="hover">
                 <div class="carousel-indicators" id="carouselVideosIndicators"></div>
                 <div class="carousel-inner" id="carouselVideosInner"></div>
-                <button class="carousel-control-prev" type="button" data-bs-target="#carouselVideos" data-bs-slide="prev">
-                  <span class="carousel-control-prev-icon"></span>
+                <button class="carousel-control-prev" type="button" data-bs-target="#carouselVideos" data-bs-slide="prev" style="width: 40px; height: 40px; top: 50%; left: 10px; transform: translateY(-50%); background: rgba(0,0,0,0.5); border-radius: 50%; opacity: 0.8;">
+                  <span class="carousel-control-prev-icon" style="width: 1.5rem; height: 1.5rem;"></span>
                 </button>
-                <button class="carousel-control-next" type="button" data-bs-target="#carouselVideos" data-bs-slide="next">
-                  <span class="carousel-control-next-icon"></span>
+                <button class="carousel-control-next" type="button" data-bs-target="#carouselVideos" data-bs-slide="next" style="width: 40px; height: 40px; top: 50%; right: 10px; transform: translateY(-50%); background: rgba(0,0,0,0.5); border-radius: 50%; opacity: 0.8;">
+                  <span class="carousel-control-next-icon" style="width: 1.5rem; height: 1.5rem;"></span>
                 </button>
               </div>
             </div>
             <div id="noVideosMsg" class="text-center py-5 text-muted d-none">
               <i class="bi bi-play-btn fs-1 d-block mb-2 opacity-25"></i>
-              <?php echo getMsg('views.documentos.dashboard.noVideos', 'No hay videos'); ?>
+              No hay videos
             </div>
           </div>
         </div>
       </div>
 
       <div class="row g-4">
-        <div class="col-lg-2">
+        <div class="col-lg-3">
           <div class="dashboard-zone h-100 mb-0 bg-white">
-            <div class="zone-label bg-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i><?php echo getMsg('views.documentos.dashboard.zone.expiring', 'Próximos a Vencer'); ?></div>
+            <div class="zone-label bg-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i>Próximos a Vencer</div>
             <div class="list-group list-group-flush" id="vencimientosUl"></div>
             <div id="noVencimientosMsg" class="text-center py-5 text-muted d-none">
               <i class="bi bi-check2-circle fs-1 d-block mb-2 opacity-25"></i>
-              <?php echo getMsg('views.documentos.dashboard.noAlerts', 'Sin alertas'); ?>
+              Sin alertas
             </div>
           </div>
         </div>
-        <div class="col-lg-10">
+        <div class="col-lg-9">
           <div class="dashboard-zone h-100 mb-0 bg-white">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
               <div>
-                <div class="zone-title mb-1"><?php echo getMsg('views.documentos.dashboard.fileList.title', 'Listado de Archivos'); ?></div>
-                <div class="zone-subtitle"><?php echo getMsg('views.documentos.dashboard.fileList.subtitle', 'Cambia la vista a Listado, Tabla o Explorador jerárquico'); ?></div>
+                <div class="zone-title mb-1">Listado de Archivos</div>
+                <div class="zone-subtitle">Cambia la vista a Listado, Tabla o Explorador jerárquico</div>
               </div>
               <div class="btn-group btn-group-sm" role="group" aria-label="Vista de archivos">
-                <button id="btnVistaListado" type="button" class="btn btn-outline-primary active"><?php echo getMsg('views.documentos.dashboard.view.list', 'Listado'); ?></button>
-                <button id="btnVistaTabla" type="button" class="btn btn-outline-primary"><?php echo getMsg('views.documentos.dashboard.view.table', 'Tabla'); ?></button>
-                <button id="btnVistaExplorador" type="button" class="btn btn-outline-primary"><?php echo getMsg('views.documentos.dashboard.view.explorer', 'Explorador'); ?></button>
+                <button id="btnVistaTabla" type="button" class="btn btn-outline-primary active">Tabla</button>
+                <button id="btnVistaExplorador" type="button" class="btn btn-outline-primary">Explorador</button>
+                <button id="btnVistaListado" type="button" class="btn btn-outline-primary">Listado</button>
               </div>
             </div>
 
-            <div id="mainViewListado">
+            <div id="mainViewListado" class="d-none">
               <div class="list-group list-group-flush" id="listadoArchivosUl"></div>
             </div>
 
-            <div id="mainViewTabla" class="d-none">
+            <div id="mainViewTabla">
               <div class="table-modern table-responsive">
                 <table class="table mb-0" id="tablaArchivosTable">
                   <thead>
                     <tr>
-                      <th><?php echo getMsg('generales.tabla.id', 'ID'); ?></th>
-                      <th><?php echo getMsg('views.documentos.dashboard.table.document', 'Documento'); ?></th>
-                      <th><?php echo getMsg('views.documentos.dashboard.table.type', 'Tipo'); ?></th>
-                      <th><?php echo getMsg('views.documentos.dashboard.table.folder', 'Carpeta'); ?></th>
-                      <th><?php echo getMsg('views.documentos.dashboard.table.validity', 'Vigencia'); ?></th>
-                      <th class="text-end"><?php echo getMsg('generales.tabla.acciones', 'Acciones'); ?></th>
+                      <th>ID</th>
+                      <th>Documento</th>
+                      <th>Tipo</th>
+                      <th>Carpeta</th>
+                      <th>Vigencia</th>
+                      <th class="text-end">Acciones</th>
                     </tr>
                   </thead>
                   <tbody id="tablaArchivos"></tbody>
@@ -371,7 +481,7 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
     <div class="modal-dialog modal-xl modal-fullscreen-md-down">
       <div class="modal-content border-0 shadow-lg rounded-4">
         <div class="modal-header border-0 pb-0">
-          <h5 class="modal-title fw-bold"><?php echo getMsg('views.documentos.dashboard.modal.preview', 'Vista Previa'); ?></h5>
+          <h5 class="modal-title fw-bold">Vista Previa</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body p-0" style="height: 85vh;">
@@ -384,7 +494,7 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
             <div id="visorFallback" class="w-100 h-100 d-none d-flex flex-column align-items-center justify-content-center text-center bg-light p-4">
                 <i class="bi bi-file-earmark-text display-1 text-secondary mb-3 opacity-50">
                 </i>
-                <h4 class="fw-bold text-dark mb-2"><?php echo getMsg('views.documentos.dashboard.modal.preview_unavailable', 'Vista previa no disponible'); ?></h4>
+                <h4 class="fw-bold text-dark mb-2">Vista previa no disponible</h4>
                 <p class="text-muted mb-4" id="visorFallbackMsg">
                     La vista previa online de Microsoft requiere que el sitio sea público.<br>
                     Como estás en una red local, no se puede usar el visor externo.
@@ -417,11 +527,29 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
             <!-- Video tag para archivos locales -->
             <div id="videoPlayerWrapper" style="width:100%; height:100%; display:none; align-items:center; justify-content:center;">
                 <video id="videoPlayer" controls autoplay style="max-width: 100%; max-height: 100%; width: auto; height: auto;">
-                    <?php echo getMsg('views.documentos.dashboard.video.no_support', 'Tu navegador no soporta la reproducción de video.'); ?>
+                    Tu navegador no soporta la reproducción de video.
                 </video>
             </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Folder Filter Offcanvas -->
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="folderFilterOffcanvas" aria-labelledby="folderFilterLabel" style="width: 250px;">
+    <div class="offcanvas-header border-bottom">
+      <h6 class="offcanvas-title fw-bold" id="folderFilterLabel" style="font-size: 0.95rem; line-height: 1.3;"><i class="bi bi-folder2-open me-2 text-warning"></i>Navegación por carpetas</h6>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+        <div class="p-3">
+             <div class="d-grid mb-3">
+                 <button class="btn btn-light text-start fw-medium d-flex align-items-center" onclick="setCarpetaFilter('all'); bootstrap.Offcanvas.getInstance(document.getElementById('folderFilterOffcanvas')).hide();">
+                    <i class="bi bi-grid me-2 text-secondary"></i> Ver Todo
+                 </button>
+             </div>
+             <div id="folderTreeContainer"></div>
+        </div>
     </div>
   </div>
 
@@ -435,36 +563,6 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
     
     // APIs
     var docAPI = BASE + 'controllers/DocumentosController.php';
-    
-    // Localization
-    const I18N = {
-        ver: "<?php echo getMsg('views.documentos.dashboard.btn.ver', 'Ver'); ?>",
-        ver_documento: "<?php echo getMsg('views.documentos.dashboard.btn.ver_documento', 'Ver Documento'); ?>",
-        ver_detalle: "<?php echo getMsg('views.documentos.dashboard.btn.ver_detalle', 'Ver Detalle'); ?>",
-        ver_evento: "<?php echo getMsg('views.documentos.dashboard.btn.ver_evento', 'Ver Evento'); ?>",
-        explorar: "<?php echo getMsg('views.documentos.dashboard.btn.explorar', 'Explorar'); ?>",
-        leer_documento: "<?php echo getMsg('views.documentos.dashboard.btn.leer_documento', 'Leer Documento'); ?>",
-        reproducir: "<?php echo getMsg('views.documentos.dashboard.btn.reproducir', 'Reproducir'); ?>",
-        visitar: "<?php echo getMsg('views.documentos.dashboard.btn.visitar', 'Visitar'); ?>",
-        descargar_abrir: "<?php echo getMsg('views.documentos.dashboard.btn.descargar_abrir', 'Descargar / Abrir'); ?>",
-        sin_descripcion: "<?php echo getMsg('views.documentos.dashboard.msg.sin_descripcion', 'Sin descripción'); ?>",
-        sin_descripcion_detallada: "<?php echo getMsg('views.documentos.dashboard.msg.sin_descripcion_detallada', 'Sin descripción detallada.'); ?>",
-        sin_carpeta: "<?php echo getMsg('views.documentos.dashboard.msg.sin_carpeta', 'Sin carpeta'); ?>",
-        todo: "<?php echo getMsg('views.documentos.dashboard.filter.todo', 'Todo'); ?>",
-        general: "<?php echo getMsg('views.documentos.dashboard.filter.general', 'General'); ?>",
-        explorador_documentos: "<?php echo getMsg('views.documentos.dashboard.title.explorador', 'Explorador de Documentos'); ?>",
-        carpeta: "<?php echo getMsg('views.documentos.dashboard.title.carpeta', 'Carpeta'); ?>",
-        doc: "<?php echo getMsg('views.documentos.dashboard.type.doc', 'Doc'); ?>",
-        documento_destacado: "<?php echo getMsg('views.documentos.dashboard.label.destacado', 'Documento Destacado'); ?>",
-        publicado_el: "<?php echo getMsg('views.documentos.dashboard.label.publicado_el', 'Publicado el'); ?>",
-        en: "<?php echo getMsg('views.documentos.dashboard.label.en', 'en'); ?>",
-        adjunto: "<?php echo getMsg('views.documentos.dashboard.label.adjunto', 'Adjunto'); ?>",
-        vence: "<?php echo getMsg('views.documentos.dashboard.label.vence', 'Vence:'); ?>",
-        vigencia: "<?php echo getMsg('views.documentos.dashboard.label.vigencia', 'Vigencia:'); ?>",
-        popup: "<?php echo getMsg('views.documentos.dashboard.label.popup', 'POPUP'); ?>",
-        error_cargar: "<?php echo getMsg('views.documentos.dashboard.error.cargar', 'Error al cargar datos'); ?>",
-        fallback_office_local: "<?php echo getMsg('views.documentos.dashboard.msg.fallback_office_local', 'La vista previa online de Microsoft requiere que el sitio sea público.<br>Como estás en una red local ({host}), no se puede usar el visor externo.<br><small class=\'text-muted\'>El archivo se descargará o abrirá según la configuración de tu equipo.</small>'); ?>"
-    };
     
     var rolId = (window.user_data && window.user_data.rol_id) ? parseInt(window.user_data.rol_id) : null;
 
@@ -489,7 +587,7 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
     }
     
     // Estado Global
-    const state = { documentos: [], carpetas: [], maps: {}, vistos: [], ui: { mainView: 'listado' } };
+    const state = { documentos: [], carpetas: [], maps: {}, vistos: [], ui: { mainView: 'tabla' }, expandedFolders: new Set() };
     let currentCarpeta = 'all';
 
     // UI Elements
@@ -530,6 +628,16 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
     function isExcludedFromDashboard(d){
       return false;
     }
+    function canDownload(d){
+      let allow = true;
+      try {
+        const p = d && typeof d.permisos === 'string' ? JSON.parse(d.permisos) : (d && typeof d.permisos === 'object' ? d.permisos : null);
+        if (p && Object.prototype.hasOwnProperty.call(p, 'descarga')) {
+          allow = parseInt(p.descarga) === 1;
+        }
+      } catch(_){}
+      return allow;
+    }
 
     function computeCarpetasFromDocs(){
       const map = new Map();
@@ -562,13 +670,24 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
     // Carga de Datos
     async function loadData(){
       try {
-        const [docs] = await Promise.all([
-          postJSON(docAPI, {accion:'listar'})
+        const [docs, cats] = await Promise.all([
+          postJSON(docAPI, {accion:'listar'}),
+          postJSON(docAPI, {accion:'catalogos'})
         ]);
         
         state.documentos = (docs.data && docs.data.docs && Array.isArray(docs.data.docs)) ? docs.data.docs : (Array.isArray(docs.data) ? docs.data : []);
         state.vistos = (docs.data && docs.data.vistos && Array.isArray(docs.data.vistos)) ? docs.data.vistos : [];
-        computeCarpetasFromDocs();
+        
+        // Priorizar carpetas del catálogo para la estructura
+        if(cats.success && cats.data && Array.isArray(cats.data.carpetas)){
+            state.carpetas = cats.data.carpetas;
+            // Asegurar que todos los documentos tengan su carpeta en el mapa
+            // Si hay docs con carpetas que no están en el catálogo (inactivas o legacy), se podrían agregar
+            // pero para el árbol jerárquico preferimos la estructura oficial.
+        } else {
+            computeCarpetasFromDocs();
+        }
+        
         initMaps();
         updateStats();
         renderAll(null);
@@ -652,6 +771,12 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
     function isNew(doc) {
         if (!doc || !doc.fecha_alta) return false;
         
+        // Debug
+        // console.log(`isNew Check [${doc.id_documento}]: Vistos:`, state.vistos, 'Included?', state.vistos.includes(parseInt(doc.id_documento)));
+
+        // Estado Vencido no debe contar como nuevo
+        if (String(doc.estado || '').toLowerCase() === 'vencido') return false;
+
         // Si ya fue visto, no es nuevo para el usuario
         if (state.vistos.includes(parseInt(doc.id_documento))) return false;
 
@@ -660,6 +785,96 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
         const diff = now - d;
         return diff < (7 * 24 * 60 * 60 * 1000); // 7 days
     }
+
+    // Simplified Portal Manager
+    window.folderMenuManager = {
+        active: null,
+        
+        open: function(e, parentId) {
+            e.preventDefault(); e.stopPropagation();
+            this.close(); // Close previous
+            
+            const btn = e.currentTarget;
+            const parent = (state.carpetas||[]).find(c => String(c.id_carpeta)===String(parentId));
+            const children = (state.carpetas||[]).filter(c => String(c.parent_id)===String(parentId));
+            if(!parent || !children.length) return;
+
+            // Create Menu
+            const menu = document.createElement('div');
+            menu.className = 'folder-dropdown-portal';
+            
+            // Build Content (HTML String)
+            let html = `<div class="dropdown-header">${parent.nombre}</div>`;
+            
+            // "View All" Option
+            const pCount = getNewCountGlobal(parentId);
+            html += `<button class="dropdown-item w-100 text-start border-0 bg-transparent" onclick="folderMenuManager.select('${parentId}')">
+                        <span><i class="bi bi-grid me-2"></i>Ver todo aquí</span>
+                        ${pCount > 0 ? `<span class="badge bg-light text-dark border">${pCount}</span>` : ''}
+                     </button><hr class="dropdown-divider my-1">`;
+
+            // Children Options
+            children.forEach(c => {
+                const count = getNewCountGlobal(c.id_carpeta);
+                const isActive = String(currentCarpeta) === String(c.id_carpeta);
+                html += `<button class="dropdown-item w-100 text-start border-0 bg-transparent ${isActive?'active':''}" onclick="folderMenuManager.select('${c.id_carpeta}')">
+                            <span class="text-truncate">${c.nombre}</span>
+                            ${count > 0 ? `<span class="badge bg-danger rounded-pill ms-2" style="font-size: 0.7em">${count}</span>` : ''}
+                         </button>`;
+            });
+            
+            menu.innerHTML = html;
+            document.body.appendChild(menu);
+            this.active = menu;
+            
+            // Position
+            const rect = btn.getBoundingClientRect();
+            menu.style.top = (rect.bottom + 6) + 'px';
+            menu.style.left = rect.left + 'px';
+            
+            // Boundary Check
+            const menuRect = menu.getBoundingClientRect();
+            if(menuRect.right > window.innerWidth) {
+                menu.style.left = 'auto';
+                menu.style.right = '10px';
+            }
+            
+            // Auto-close Listener
+            setTimeout(() => document.addEventListener('click', this.closeBound), 0);
+        },
+        
+        close: function() {
+            if(this.active) {
+                this.active.remove();
+                this.active = null;
+                document.removeEventListener('click', this.closeBound);
+            }
+        },
+        
+        select: function(id) {
+            setCarpetaFilter(id);
+            this.close();
+        }
+    };
+    // Bind context for event listener
+    window.folderMenuManager.closeBound = window.folderMenuManager.close.bind(window.folderMenuManager);
+
+    // Legacy Helpers
+    window.getNewCountGlobal = function(sid){
+          let c = 0;
+          const countedDocs = new Set();
+          (state.documentos || []).forEach(d => {
+              if (!d || isExcludedFromDashboard(d)) return;
+              if (countedDocs.has(d.id_documento)) return;
+              if(!isNew(d)) return;
+              const docSid = getDocCarpetaKey(d);
+              if (sid === 'all' || String(docSid) === String(sid)) {
+                  c++;
+                  countedDocs.add(d.id_documento);
+              }
+          });
+          return c;
+    };
 
     function renderCarpetas(){
       const el = document.getElementById('carpetasFilterBar');
@@ -684,31 +899,189 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
       };
 
       const totalNew = getNewCount('all');
+      
+      const rootFolders = (state.carpetas || []).filter(c => !c.parent_id || c.parent_id === '0');
+      const getChildren = (pid) => (state.carpetas || []).filter(c => String(c.parent_id) === String(pid));
 
-      let html = `<button class="filter-chip ${currentCarpeta==='all'?'active':''}" data-id="all">
-        ${I18N.todo} ${totalNew > 0 ? `<span class="badge-new">${totalNew}</span>` : ''}
+      let html = `
+      <button class="btn btn-light border me-2 rounded-pill px-3 d-flex align-items-center" type="button" data-bs-toggle="offcanvas" data-bs-target="#folderFilterOffcanvas" style="height: 32px; font-size: 0.8rem;">
+        <i class="bi bi-folder2-open me-1"></i> Navegar
+      </button>
+      <button class="filter-chip ${currentCarpeta==='all'?'active':''}" data-id="all" onclick="setCarpetaFilter('all')">
+        Todo ${totalNew > 0 ? `<span class="badge-new">${totalNew}</span>` : ''}
       </button>`;
       
-      state.carpetas.forEach(s => {
+      rootFolders.forEach(s => {
         const active = String(currentCarpeta) === String(s.id_carpeta) ? 'active' : '';
         const count = getNewCount(s.id_carpeta);
-        html += `<button class="filter-chip ${active}" data-id="${s.id_carpeta}">
-            ${s.nombre}
-            ${count > 0 ? `<span class="badge-new">${count}</span>` : ''}
-        </button>`;
+        const children = getChildren(s.id_carpeta);
+        
+        if(children.length > 0){
+             html += `
+            <button class="filter-chip ${active}" type="button" 
+                onclick="folderMenuManager.open(event, '${s.id_carpeta}')">
+                ${s.nombre}
+                ${count > 0 ? `<span class="badge-new">${count}</span>` : ''}
+                <i class="bi bi-chevron-down ms-1" style="font-size: 0.8em; opacity: 0.6;"></i>
+            </button>`;
+        } else {
+            html += `<button class="filter-chip ${active}" data-id="${s.id_carpeta}" onclick="setCarpetaFilter('${s.id_carpeta}')">
+                ${s.nombre}
+                ${count > 0 ? `<span class="badge-new">${count}</span>` : ''}
+            </button>`;
+        }
       });
       el.innerHTML = html;
       
       // Update Library Title
       const libTitle = document.getElementById('libraryTitle');
       if(libTitle) {
-          if(currentCarpeta === 'all') libTitle.textContent = I18N.explorador_documentos;
+          if(currentCarpeta === 'all') libTitle.textContent = 'Explorador de Documentos';
           else {
               const s = state.maps.carpById[currentCarpeta];
-              libTitle.textContent = s ? s.nombre : String(currentCarpeta || I18N.carpeta);
+              libTitle.textContent = s ? s.nombre : String(currentCarpeta || 'Carpeta');
           }
       }
     }
+
+    function renderFolderTreeInOffcanvas(){
+        const container = document.getElementById('folderTreeContainer');
+        if(!container) return;
+        
+        // 1. Build hierarchy
+        const folderMap = new Map();
+        (state.carpetas || []).forEach(c => {
+            folderMap.set(String(c.id_carpeta), { ...c, children: [], docs: [] });
+        });
+        
+        // Populate docs in folders
+        (state.documentos || []).forEach(d => {
+            const ck = getDocCarpetaKey(d);
+            if(folderMap.has(ck)){
+                folderMap.get(ck).docs.push(d);
+            }
+        });
+
+        const roots = [];
+        folderMap.forEach(f => {
+            const pid = f.parent_id;
+            const pidStr = String(pid);
+            if(pid && pid !== '0' && folderMap.has(pidStr)){
+                folderMap.get(pidStr).children.push(f);
+            } else {
+                roots.push(f);
+            }
+        });
+        
+        // Sort
+        const sortNodes = (nodes) => nodes.sort((a,b) => norm(a.nombre).localeCompare(norm(b.nombre)));
+        
+        // Render recursive
+        const renderNode = (node, depth) => {
+            sortNodes(node.children);
+            const hasChildren = node.children.length > 0;
+            const hasDocs = node.docs && node.docs.length > 0;
+            const isActive = String(currentCarpeta) === String(node.id_carpeta);
+            const isExpanded = state.expandedFolders.has(String(node.id_carpeta));
+            
+            // Iconos
+            // If it has children OR docs, we might want to allow expanding?
+            // Actually, usually we expand for folders. 
+            // Let's decide: should we show files as children?
+            // If yes, then 'hasChildren' is conceptually (children.length > 0 || docs.length > 0)
+            // But visually, we distinguish folders from files.
+            
+            const canExpand = hasChildren || hasDocs;
+            const toggleIcon = canExpand ? (isExpanded ? '<i class="bi bi-chevron-down small"></i>' : '<i class="bi bi-chevron-right small"></i>') : '';
+            
+            let html = `
+            <li class="folder-tree-item">
+                <div class="folder-row ${isActive?'active':''}">
+                    <div class="folder-toggle-icon ${canExpand ? 'can-expand' : ''}" data-folder-id="${node.id_carpeta}" onclick="${canExpand ? `toggleFolderTree(this, event)` : ''}">
+                        ${toggleIcon}
+                    </div>
+                    <div class="d-flex align-items-center flex-grow-1" onclick="setCarpetaFilter('${node.id_carpeta}'); bootstrap.Offcanvas.getInstance(document.getElementById('folderFilterOffcanvas')).hide();">
+                        <i class="bi bi-folder${isActive?'-fill':''} folder-icon"></i>
+                        <span class="text-truncate">${node.nombre}</span>
+                    </div>
+                </div>
+            `;
+            
+            if(canExpand){
+                html += `<ul class="${isExpanded ? '' : 'd-none'} folder-tree-ul">`;
+                
+                // Render Subfolders
+                if(hasChildren){
+                    html += node.children.map(c => renderNode(c, depth+1)).join('');
+                }
+                
+                // Render Files
+                if(hasDocs){
+                    node.docs.forEach(d => {
+                        const title = d.nombre_portal || d.nombre_original;
+                        const src = BASE + (d.ruta_fisica||'').replace(/^\/+/,'');
+                        // Determine icon
+                        let icon = 'bi-file-earmark';
+                        if(isPDF(src)) icon = 'bi-file-earmark-pdf text-danger';
+                        else if(isOffice(src)) icon = 'bi-file-earmark-word text-primary';
+                        else if(isVideo(src)) icon = 'bi-file-earmark-play text-danger';
+                        else if(isImage(src)) icon = 'bi-file-earmark-image text-success';
+                        
+                        html += `
+                        <li class="folder-tree-item">
+                            <div class="folder-row ps-4" onclick="openPreview('${src}', 'file', ${d.id_documento});">
+                                <i class="bi ${icon} me-2 small opacity-75"></i>
+                                <span class="text-truncate small opacity-75">${title}</span>
+                                ${isNew(d) ? '<span class="badge rounded-pill bg-danger ms-2" style="font-size: 0.6em;">NUEVO</span>' : ''}
+                            </div>
+                        </li>`;
+                    });
+                }
+                
+                html += `</ul>`;
+            }
+            
+            html += `</li>`;
+            return html;
+        };
+        
+        sortNodes(roots);
+        container.innerHTML = `<ul class="folder-tree-ul">${roots.map(r => renderNode(r, 0)).join('')}</ul>`;
+    }
+
+    // Expose global helpers for tree interaction
+    window.toggleFolderTree = function(el, e){
+        e.stopPropagation();
+        const icon = el.querySelector('i');
+        const parentLi = el.closest('li');
+        const ul = parentLi.querySelector('ul');
+        const folderId = el.dataset.folderId;
+        
+        if(ul){
+            ul.classList.toggle('d-none');
+            const isHidden = ul.classList.contains('d-none');
+            
+            if(folderId){
+                 if(isHidden) state.expandedFolders.delete(String(folderId));
+                 else state.expandedFolders.add(String(folderId));
+            }
+            
+            if(icon){
+                if(isHidden){
+                    icon.classList.remove('bi-chevron-down');
+                    icon.classList.add('bi-chevron-right');
+                } else {
+                    icon.classList.remove('bi-chevron-right');
+                    icon.classList.add('bi-chevron-down');
+                }
+            }
+        }
+    };
+    
+    window.setCarpetaFilter = function(id){
+        currentCarpeta = id;
+        renderAll(state.searchQuery);
+    };
 
     function renderGridVisuales(grouped){
       const el = document.getElementById('gridVisuales');
@@ -741,7 +1114,7 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
         
         let badgeHtml = `<div class="type-badge text-primary bg-white shadow-sm">${ext}</div>`;
         if(tpl === 'popup'){
-            badgeHtml = `<div class="type-badge text-white bg-danger shadow-sm"><i class="bi bi-window-stack me-1"></i>${I18N.popup}</div>`;
+            badgeHtml = `<div class="type-badge text-white bg-danger shadow-sm"><i class="bi bi-window-stack me-1"></i>POPUP</div>`;
         }
 
         // Si es popup y no es imagen, usar placeholder
@@ -763,11 +1136,14 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
                 ${imgHtml}
               </div>
               <div class="doc-card-body">
-                <div class="doc-title" title="${title}">${title}</div>
+                <div class="doc-title" title="${title}">
+                    ${title}
+                    ${isNew(d) ? '<span class="badge bg-danger ms-1" style="font-size:0.6em">NUEVO</span>' : ''}
+                </div>
                 <div class="doc-meta mb-3"><i class="bi bi-folder2-open"></i> ${carpName}</div>
                 <div class="d-flex gap-2">
-                  <button class="btn btn-light btn-sm flex-grow-1 text-primary fw-medium" onclick="openPreview('${src}','${isImage(src)?'img':'file'}', ${d.id_documento})">${I18N.ver}</button>
-                  <a class="btn btn-light btn-sm text-muted" href="${docAPI}?accion=descargar&id_documento=${d.id_documento}"><i class="bi bi-download"></i></a>
+                  <button class="btn btn-light btn-sm flex-grow-1 text-primary fw-medium" onclick="openPreview('${src}','${isImage(src)?'img':'file'}', ${d.id_documento})">Ver</button>
+                  ${canDownload(d) ? `<a class="btn btn-light btn-sm text-muted" href="${docAPI}?accion=descargar&id_documento=${d.id_documento}"><i class="bi bi-download"></i></a>` : ''}
                 </div>
               </div>
             </div>
@@ -806,12 +1182,15 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
                 <div class="d-flex align-items-center gap-3 overflow-hidden">
                     <i class="bi ${icon} fs-4"></i>
                     <div class="text-truncate">
-                        <div class="fw-medium text-dark text-truncate">${title}</div>
-                        <div class="small text-muted">${d.descripcion || I18N.sin_descripcion}</div>
+                        <div class="fw-medium text-dark text-truncate">
+                            ${title}
+                            ${isNew(d) ? '<span class="badge bg-danger ms-2" style="font-size:0.6em">NUEVO</span>' : ''}
+                        </div>
+                        <div class="small text-muted">${d.descripcion || 'Sin descripción'}</div>
                     </div>
                 </div>
                 <div class="flex-shrink-0 ms-3">
-                     <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openPreview('${src}','${type}', ${d.id_documento})">${I18N.ver}</button>
+                     <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openPreview('${src}','${type}', ${d.id_documento})">Ver</button>
                 </div>
             </li>`;
         }).join('');
@@ -853,14 +1232,15 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
             <td class="fw-medium text-dark">
               <div class="d-flex align-items-center gap-2">
                 <i class="bi bi-file-earmark-text text-primary"></i> ${title}
+                ${isNew(d) ? '<span class="badge bg-danger ms-2" style="font-size:0.6em">NUEVO</span>' : ''}
               </div>
             </td>
-            <td><span class="badge bg-light text-dark border fw-normal">${d.tipo||I18N.doc}</span></td>
+            <td><span class="badge bg-light text-dark border fw-normal">${d.tipo||'Doc'}</span></td>
             <td class="text-muted small">${state.maps.carpById[d.id_carpeta]?.nombre || '—'}</td>
             <td class="text-muted small">${formatDate(d.fecha_vigencia)}</td>
             <td class="text-end">
               <button class="btn btn-sm btn-icon text-primary" onclick="openPreview('${src}','${type}', ${d.id_documento})"><i class="bi bi-eye"></i></button>
-              <a class="btn btn-sm btn-icon text-secondary" href="${docAPI}?accion=descargar&id_documento=${d.id_documento}"><i class="bi bi-download"></i></a>
+              ${canDownload(d) ? `<a class="btn btn-sm btn-icon text-secondary" href="${docAPI}?accion=descargar&id_documento=${d.id_documento}"><i class="bi bi-download"></i></a>` : ''}
             </td>
           </tr>`;
       }).join('');
@@ -873,15 +1253,68 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
       const carouselEl = document.getElementById('carouselDestacados');
       
       if(!elContainer || !elInner || !carouselEl) return;
-      const picks = (state.documentos || [])
-        .filter(d => d)
-        .filter(d => parseInt(d.destacado || 0) === 1)
-        .filter(d => {
-          const raw = String(d?.ruta_fisica || '');
-          const name = String(d?.nombre_original || '');
+      const source = flattenGrouped(grouped);
+      const picks = source
+        .filter(it => parseInt(it?.doc?.destacado || 0) === 1)
+        .filter(it => {
+          const raw = String(it?.doc?.ruta_fisica || '');
+          const name = String(it?.doc?.nombre_original || '');
           return isImage(raw) || isImage(name);
-        })
-        .map(d => ({ doc: d, carpetaKey: getDocCarpetaKey(d) }));
+        });
+      
+      const filteredPicks = filterByCarpeta(picks);
+
+      if(filteredPicks.length === 0){ 
+          elContainer.style.display = 'none'; 
+          if(elMsg) elMsg.classList.remove('d-none');
+          return; 
+      }
+      
+      elContainer.style.display = '';
+      if(elMsg) elMsg.classList.add('d-none');
+      
+      elInner.innerHTML = filteredPicks.map((it, idx) => {
+        const src = docAPI + '?accion=descargar&inline=1&id_documento=' + it.doc.id_documento;
+        const active = idx === 0 ? 'active' : '';
+        const title = it.doc.nombre_portal || it.doc.nombre_original;
+        const desc = it.doc.descripcion || '';
+        return `
+          <div class="carousel-item ${active}">
+            <img src="${src}" class="d-block w-100" alt="${title}" style="height: 350px; object-fit: contain;">
+            <div class="carousel-caption d-none d-md-block p-4 rounded-3 bg-dark bg-opacity-50 backdrop-blur-sm caption-hover">
+              <h5 class="fw-bold mb-1">${title}</h5>
+              <p class="small mb-0 opacity-75">${desc}</p>
+            </div>
+          </div>`;
+      }).join('');
+
+      const showControls = filteredPicks.length > 1;
+      const prevBtn = carouselEl.querySelector('.carousel-control-prev');
+      const nextBtn = carouselEl.querySelector('.carousel-control-next');
+      if(prevBtn) prevBtn.classList.toggle('d-none', !showControls);
+      if(nextBtn) nextBtn.classList.toggle('d-none', !showControls);
+
+      const interval = showControls ? 8000 : false;
+      const instance = bootstrap.Carousel.getOrCreateInstance(carouselEl, { interval, ride: showControls ? 'carousel' : false, pause: 'hover', wrap: true, touch: true });
+      try { instance.to(0); } catch(e){}
+      setTimeout(() => { try { showControls ? instance.cycle() : instance.pause(); } catch(e){} }, 50);
+    }
+
+    function renderComunicados(grouped){
+      const elContainer = document.getElementById('comunicadosContainer');
+      const elMsg = document.getElementById('noComunicadosMsg');
+      const elInner = document.querySelector('#carouselComunicados .carousel-inner');
+      const carouselEl = document.getElementById('carouselComunicados');
+      
+      if(!elContainer || !elInner || !carouselEl) return;
+      const source = flattenGrouped(grouped);
+      const picks = source
+        .filter(it => parseInt(it?.doc?.comunicado || 0) === 1)
+        .filter(it => {
+          const raw = String(it?.doc?.ruta_fisica || '');
+          const name = String(it?.doc?.nombre_original || '');
+          return isImage(raw) || isImage(name) || isVideo(raw) || isVideo(name);
+        });
       
       const filteredPicks = filterByCarpeta(picks);
 
@@ -897,29 +1330,36 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
       elInner.innerHTML = filteredPicks.map((it, idx) => {
         const raw = String(it.doc?.ruta_fisica || '');
         const name = String(it.doc?.nombre_original || '');
-        const src = (isImage(raw) || isImage(name)) ? (docAPI + '?accion=descargar&inline=1&id_documento=' + it.doc.id_documento) : resolveSrc(raw);
         const active = idx === 0 ? 'active' : '';
         const title = it.doc.nombre_portal || it.doc.nombre_original;
-        return `
-          <div class="carousel-item ${active}">
-            <img src="${src}" class="d-block w-100" alt="${title}" style="height: 360px; object-fit: cover;">
-            <div class="carousel-caption d-none d-md-block p-4 rounded-3 bg-dark bg-opacity-50 backdrop-blur-sm">
-              <h5 class="fw-bold mb-1">${title}</h5>
-              <p class="small mb-0 opacity-75">${I18N.documento_destacado}</p>
-            </div>
-          </div>`;
+        const isVid = isVideo(raw) || isVideo(name);
+        const secure = docAPI + '?accion=descargar&inline=1&id_documento=' + it.doc.id_documento;
+        if (isVid) {
+          return `
+            <div class="carousel-item ${active}">
+              <div class="ratio ratio-16x9">
+                <video controls playsinline preload="metadata" src="${secure}"></video>
+              </div>
+              <div class="carousel-caption d-none d-md-block p-4 rounded-3 bg-dark bg-opacity-50 backdrop-blur-sm caption-hover">
+                <h5 class="fw-bold mb-1">${title}</h5>
+                <p class="small mb-0 opacity-75">${it.doc.descripcion || ''}</p>
+              </div>
+            </div>`;
+        } else {
+          const src = docAPI + '?accion=descargar&inline=1&id_documento=' + it.doc.id_documento;
+          return `
+            <div class="carousel-item ${active}">
+              <img src="${src}" class="d-block w-100" alt="${title}" style="height: 350px; object-fit: contain;">
+              <div class="carousel-caption d-none d-md-block p-4 rounded-3 bg-dark bg-opacity-50 backdrop-blur-sm caption-hover">
+                <h5 class="fw-bold mb-1">${title}</h5>
+                <p class="small mb-0 opacity-75">${it.doc.descripcion || ''}</p>
+              </div>
+            </div>`;
+        }
       }).join('');
-
-      const showControls = filteredPicks.length > 1;
-      const prevBtn = carouselEl.querySelector('.carousel-control-prev');
-      const nextBtn = carouselEl.querySelector('.carousel-control-next');
-      if(prevBtn) prevBtn.classList.toggle('d-none', !showControls);
-      if(nextBtn) nextBtn.classList.toggle('d-none', !showControls);
-
-      const interval = showControls ? 8000 : false;
-      const instance = bootstrap.Carousel.getOrCreateInstance(carouselEl, { interval, ride: showControls ? 'carousel' : false, pause: 'hover', wrap: true, touch: true });
-      try { instance.to(0); } catch(e){}
-      setTimeout(() => { try { showControls ? instance.cycle() : instance.pause(); } catch(e){} }, 50);
+      
+      const controls = carouselEl.querySelectorAll('.carousel-control-prev, .carousel-control-next');
+      controls.forEach(el => el.classList.toggle('d-none', filteredPicks.length <= 1));
     }
 
     function renderVideos(grouped){
@@ -968,7 +1408,10 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
                 ${thumbContent}
               </div>
               <div class="doc-card-body">
-                <div class="doc-title mb-2">${title}</div>
+                <div class="doc-title mb-2">
+                     ${title}
+                     ${isNew(it.doc) ? '<span class="badge bg-danger ms-1" style="font-size:0.6em">NUEVO</span>' : ''}
+                 </div>
                 <button class="btn btn-primary w-100 btn-sm rounded-pill" onclick="playVideo('${src}', ${it.doc.id_documento})">
                   <i class="bi bi-play-fill me-1"></i> Reproducir
                 </button>
@@ -1321,13 +1764,13 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
                 <i class="bi ${icon}"></i>
               </div>
               <div class="overflow-hidden">
-                <div class="fw-semibold text-dark text-truncate">${title}</div>
-                <div class="small text-muted text-truncate">${carpName} · ${I18N.vigencia} ${vig}</div>
+                <div class="fw-semibold text-dark text-truncate">${title} ${isNew(d)?'<span class="badge-new ms-2">NUEVO</span>':''}</div>
+                <div class="small text-muted text-truncate">${carpName} · Vigencia ${vig}</div>
               </div>
             </div>
             <div class="d-flex gap-2 flex-shrink-0 ms-3">
-              <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openPreview('${src}','${type}', ${d.id_documento})">${I18N.ver}</button>
-              <a class="btn btn-sm btn-light" href="${docAPI}?accion=descargar&id_documento=${d.id_documento}"><i class="bi bi-download"></i></a>
+              <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="openPreview('${src}','${type}', ${d.id_documento})">Ver</button>
+              ${canDownload(d) ? `<a class="btn btn-sm btn-light" href="${docAPI}?accion=descargar&id_documento=${d.id_documento}"><i class="bi bi-download"></i></a>` : ''}
             </div>
           </div>`;
       }).join('');
@@ -1350,15 +1793,15 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
             <td class="text-muted small">#${d.id_documento}</td>
             <td class="fw-medium text-dark">
               <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-file-earmark-text text-primary"></i> ${title}
+                <i class="bi bi-file-earmark-text text-primary"></i> ${title} ${isNew(d)?'<span class="badge-new ms-2">NUEVO</span>':''}
               </div>
             </td>
-            <td><span class="badge bg-light text-dark border fw-normal">${d.tipo||I18N.doc}</span></td>
+            <td><span class="badge bg-light text-dark border fw-normal">${d.tipo||'Doc'}</span></td>
             <td class="text-muted small">${carpName}</td>
             <td class="text-muted small">${formatDate(d.fecha_vigencia)}</td>
             <td class="text-end">
               <button class="btn btn-sm btn-icon text-primary" onclick="openPreview('${src}','${type}', ${d.id_documento})"><i class="bi bi-eye"></i></button>
-              <a class="btn btn-sm btn-icon text-secondary" href="${docAPI}?accion=descargar&id_documento=${d.id_documento}"><i class="bi bi-download"></i></a>
+              ${canDownload(d) ? `<a class="btn btn-sm btn-icon text-secondary" href="${docAPI}?accion=descargar&id_documento=${d.id_documento}"><i class="bi bi-download"></i></a>` : ''}
             </td>
           </tr>`;
       }).join('');
@@ -1427,7 +1870,7 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
                 <i class="bi ${icon}"></i>
               </div>
               <div>
-                <div class="fw-semibold text-dark text-truncate" style="max-width: 250px;">${title}</div>
+                <div class="fw-semibold text-dark text-truncate" style="max-width: 250px;">${title} ${isNew(d)?'<span class="badge-new ms-2">NUEVO</span>':''}</div>
                 <div class="small text-muted">${formatDate(d.fecha_alta)}</div>
               </div>
             </div>
@@ -1435,9 +1878,7 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
                 <button class="btn btn-icon text-muted hover-text-primary" onclick="openPreview('${src}','${type}', ${d.id_documento})">
                   <i class="bi ${type==='video'?'bi-play-fill':'bi-eye'}"></i>
                 </button>
-                <a href="${docAPI}?accion=descargar&id_documento=${d.id_documento}" class="btn btn-icon text-muted hover-text-primary">
-                  <i class="bi bi-download"></i>
-                </a>
+                ${canDownload(d) ? `<a href="${docAPI}?accion=descargar&id_documento=${d.id_documento}" class="btn btn-icon text-muted hover-text-primary"><i class="bi bi-download"></i></a>` : ''}
             </div>
           </li>`;
       }).join('');
@@ -1463,14 +1904,14 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
             <div class="accordion-item border-0 mb-3 shadow-sm rounded-3 overflow-hidden">
                 <h2 class="accordion-header" id="head-${id}">
                     <button class="accordion-button ${idx===0?'':'collapsed'} fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#${id}">
-                        ${d.nombre_portal || d.nombre_original}
+                        ${d.nombre_portal || d.nombre_original} ${isNew(d)?'<span class="badge-new ms-2">NUEVO</span>':''}
                     </button>
                 </h2>
                 <div id="${id}" class="accordion-collapse collapse ${idx===0?'show':''}" data-bs-parent="#accordionDocs">
                     <div class="accordion-body text-muted">
-                        <p>${d.descripcion || I18N.sin_descripcion_detallada}</p>
-                        <div class="mt-3">
-                             <button class="btn btn-sm btn-primary rounded-pill px-4" onclick="openPreview('${src}','file', ${d.id_documento})">${I18N.ver_documento}</button>
+                        <p>${d.descripcion || 'Sin descripción detallada.'}</p>
+                        <div class="mt-auto">
+                             <button class="btn btn-sm btn-primary rounded-pill px-4" onclick="openPreview('${src}','file', ${d.id_documento})">Ver Documento</button>
                         </div>
                     </div>
                 </div>
@@ -1483,72 +1924,181 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
         const wrapper = document.getElementById('treeDocs');
         if(!container || !wrapper) return;
 
-        const filtered = uniqueItems(filterByCarpeta(flattenGrouped(grouped)));
-        container.style.display = filtered.length ? '' : 'none';
+        // ERROR HANDLING: 1. Configuration Check
+        if (!state.carpetas || !Array.isArray(state.carpetas)) {
+             wrapper.innerHTML = '<div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>No se pudo cargar la configuración de carpetas virtuales.</div>';
+             container.style.display = '';
+             return;
+        }
+
+        // 1. Build Folder Map from State (Virtual Folders)
+        const folderMap = new Map();
+        (state.carpetas || []).forEach(c => {
+            folderMap.set(String(c.id_carpeta), { 
+                ...c, 
+                children: [], 
+                docs: [] 
+            });
+        });
+
+        // 2. Build Hierarchy with Cycle Prevention
+        const roots = [];
+        
+        folderMap.forEach(f => {
+            const pid = f.parent_id;
+            const pidStr = String(pid);
+            
+            if(pid && pid !== '0' && folderMap.has(pidStr)){
+                // Check for self-reference
+                if(pidStr === String(f.id_carpeta)) {
+                     roots.push(f);
+                } else {
+                     folderMap.get(pidStr).children.push(f);
+                }
+            } else {
+                roots.push(f);
+            }
+        });
+
+        // 3. Assign Docs
+        // We use the full list (respecting search query) but IGNORING the current folder filter
+        // because the Tree View is meant to show the full hierarchy for navigation.
+        const list = uniqueItems(flattenGrouped(grouped));
+        const orphanDocs = [];
+        
+        list.forEach(it => {
+            const d = it.doc;
+            const cid = String(d.id_carpeta || '0');
+            if(folderMap.has(cid)){
+                folderMap.get(cid).docs.push(it);
+            } else {
+                orphanDocs.push(it);
+            }
+        });
+
+        // Show container
+        container.style.display = '';
 
         const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-        const getFolderParts = (d, carpetaKey) => {
-          const raw = String(d?.ruta_fisica || '').replace(/\\/g,'/').replace(/^\/+/,'');
-          let parts = raw.split('/').filter(Boolean);
-          if (parts[0] === 'storage') parts = parts.slice(1);
-          if (parts.length && /\.[a-z0-9]{1,8}$/i.test(parts[parts.length - 1])) parts = parts.slice(0, -1);
-          if (currentCarpeta === 'all') return [carpetaKey || getDocCarpetaKey(d), ...parts];
-          return parts.length ? parts : [I18N.sin_carpeta];
-        };
-
-        const root = { children: Object.create(null), docs: [] };
-        filtered.forEach(it => {
-          const d = it.doc;
-          const carpetaKey = it.carpetaKey || getDocCarpetaKey(d);
-          const parts = getFolderParts(d, carpetaKey);
-          let node = root;
-          parts.forEach(p => {
-              const name = String(p);
-              if (!node.children[name]) node.children[name] = { children: Object.create(null), docs: [] };
-              node = node.children[name];
-          });
-          node.docs.push(it);
-      });
-
-        let folderSeq = 0;
-        const renderNode = (node, depth) => {
-          const keys = Object.keys(node.children || {}).sort((a,b) => norm(a).localeCompare(norm(b)));
-          const docs = (node.docs || []).slice().sort((a,b) => {
+        const sortNodes = (nodes) => nodes.sort((a,b) => norm(a.nombre).localeCompare(norm(b.nombre)));
+        const sortDocs = (docs) => docs.sort((a,b) => {
             const an = norm(a?.doc?.nombre_portal || a?.doc?.nombre_original || '');
             const bn = norm(b?.doc?.nombre_portal || b?.doc?.nombre_original || '');
             return an.localeCompare(bn);
-          });
-          let html = '';
-          keys.forEach(k => {
-            const child = node.children[k];
-            const ulId = 'tree-ul-' + (++folderSeq);
-            const collapsed = depth >= 1 ? 'd-none' : '';
-            html += `
-              <li>
-                <div class="folder-toggle mb-1" onclick="document.getElementById('${ulId}').classList.toggle('d-none')">
-                  <i class="bi ${depth===0 ? 'bi-folder-fill' : 'bi-folder'} text-warning"></i> ${escapeHtml(k)}
-                </div>
-                <ul id="${ulId}" class="${collapsed} border-start ms-2 ps-3">
-                  ${renderNode(child, depth + 1)}
-                </ul>
-              </li>`;
-          });
-          docs.forEach(it => {
-            const d = it.doc;
-            const src = BASE + String(d.ruta_fisica||'').replace(/^\/+/,'');
-            const title = escapeHtml(d.nombre_portal || d.nombre_original);
-            html += `
-              <li class="d-flex align-items-center gap-2 py-1">
-                <i class="bi bi-file-text text-secondary"></i>
-                <a href="#" class="text-decoration-none text-dark hover-primary" onclick="openPreview('${src}','file', ${d.id_documento}); return false;">
-                  ${title}
-                </a>
-              </li>`;
-          });
-          return html;
+        });
+
+        // PRUNING: Only show folders that have content (docs or visible subfolders)
+        // This ensures permissions are respected (empty folders due to no access are hidden)
+        const markVisibility = (node, visited = new Set()) => {
+            if(visited.has(node.id_carpeta)) return false; // Cycle detected, treat as empty branch
+            visited.add(node.id_carpeta);
+            
+            const hasDocs = node.docs.length > 0;
+            const hasVisibleChildren = node.children.some(child => markVisibility(child, new Set(visited)));
+            
+            node._isVisible = hasDocs || hasVisibleChildren;
+            return node._isVisible;
+        };
+        
+        roots.forEach(r => markVisibility(r));
+        const visibleRoots = roots.filter(r => r._isVisible);
+
+        let folderSeq = 0;
+        
+        // Render recursive with depth limit and cycle detection
+        const renderNode = (node, depth, visitedIds = new Set()) => {
+             if(depth > 20) return '<li><span class="text-danger small">Profundidad máxima excedida</span></li>';
+             if(visitedIds.has(node.id_carpeta)) return '<li><span class="text-danger small">Ciclo detectado</span></li>';
+             
+             const newVisited = new Set(visitedIds);
+             newVisited.add(node.id_carpeta);
+
+             // Filter only visible children
+             const visibleChildren = node.children.filter(c => c._isVisible);
+             sortNodes(visibleChildren);
+             sortDocs(node.docs);
+
+             let html = '';
+             
+             // Render subfolders
+             visibleChildren.forEach(child => {
+                 const ulId = 'tree-ul-' + (++folderSeq);
+                 const collapsed = depth >= 1 ? 'd-none' : ''; 
+                 
+                 html += `
+                  <li>
+                    <div class="folder-toggle mb-1 text-dark" style="cursor:pointer" onclick="document.getElementById('${ulId}').classList.toggle('d-none'); this.querySelector('i').classList.toggle('bi-folder2-open');">
+                      <i class="bi bi-folder-fill text-warning me-2"></i>${escapeHtml(child.nombre)}
+                    </div>
+                    <ul id="${ulId}" class="${collapsed} border-start ms-2 ps-3 list-unstyled">
+                      ${renderNode(child, depth + 1, newVisited)}
+                    </ul>
+                  </li>`;
+             });
+
+             // Render docs
+             node.docs.forEach(it => {
+                const d = it.doc;
+                const src = BASE + String(d.ruta_fisica||'').replace(/^\/+/,'');
+                const title = escapeHtml(d.nombre_portal || d.nombre_original);
+                html += `
+                  <li class="d-flex align-items-center gap-2 py-1">
+                    <i class="bi bi-file-text text-secondary"></i>
+                    <a href="#" class="text-decoration-none text-dark hover-primary" onclick="openPreview('${src}','file', ${d.id_documento}); return false;">
+                      ${title}
+                    </a>
+                  </li>`;
+             });
+             
+             return html;
         };
 
-        wrapper.innerHTML = `<div class="tree-view"><ul>${renderNode(root, 0)}</ul></div>`;
+        let treeHtml = '';
+        sortNodes(visibleRoots);
+        
+        if(visibleRoots.length > 0) {
+            visibleRoots.forEach(root => {
+                const ulId = 'tree-root-' + root.id_carpeta;
+                treeHtml += `
+                <li>
+                  <div class="folder-toggle mb-1 text-dark" style="cursor:pointer" onclick="document.getElementById('${ulId}').classList.toggle('d-none'); this.querySelector('i').classList.toggle('bi-folder2-open');">
+                    <i class="bi bi-folder-fill text-warning me-2"></i>${escapeHtml(root.nombre)}
+                  </div>
+                  <ul id="${ulId}" class="border-start ms-2 ps-3 list-unstyled">
+                    ${renderNode(root, 0)}
+                  </ul>
+                </li>`;
+            });
+        }
+
+        // Render orphans
+        if(orphanDocs.length > 0){
+            sortDocs(orphanDocs);
+            treeHtml += `
+            <li>
+                <div class="folder-toggle mb-1 text-dark fw-bold mt-2">
+                    <i class="bi bi-hdd me-2"></i>Sin Carpeta / General
+                </div>
+                <ul class="border-start ms-2 ps-3 list-unstyled">`;
+            
+            orphanDocs.forEach(it => {
+                const d = it.doc;
+                const src = BASE + String(d.ruta_fisica||'').replace(/^\/+/,'');
+                const title = escapeHtml(d.nombre_portal || d.nombre_original);
+                treeHtml += `
+                  <li class="d-flex align-items-center gap-2 py-1">
+                    <i class="bi bi-file-text text-secondary"></i>
+                    <a href="#" class="text-decoration-none text-dark hover-primary" onclick="openPreview('${src}','file', ${d.id_documento}); return false;">
+                      ${title}
+                    </a>
+                  </li>`;
+            });
+            treeHtml += `</ul></li>`;
+        }
+
+        if(treeHtml === '') treeHtml = '<div class="text-muted p-3"><i class="bi bi-info-circle me-2"></i>No hay elementos para mostrar.</div>';
+
+        wrapper.innerHTML = `<div class="tree-view"><ul class="list-unstyled">${treeHtml}</ul></div>`;
     }
 
     function renderTimeline(grouped){
@@ -1608,8 +2158,8 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
                 <div class="calendar-events">
                     <div class="card border-0 bg-light p-3 mb-2">
                         <div class="fw-bold text-dark">${d.nombre_portal || d.nombre_original}</div>
-                        <div class="small text-muted mb-2">${I18N.vence} ${formatDate(d.fecha_vigencia)}</div>
-                         <button class="btn btn-sm btn-white border shadow-sm" onclick="openPreview('${src}','file', ${d.id_documento})">${I18N.ver_detalle}</button>
+                        <div class="small text-muted mb-2">Vence ${formatDate(d.fecha_vigencia)}</div>
+                        <button class="btn btn-sm btn-white border shadow-sm" onclick="openPreview('${src}','file', ${d.id_documento})">Ver Detalle</button>
                     </div>
                 </div>
             </div>`;
@@ -1639,7 +2189,7 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
                 ${img}
                 <h6 class="fw-bold mb-2">${d.nombre_portal || d.nombre_original}</h6>
                 <p class="small text-muted">${d.descripcion || '...'}</p>
-                 <button class="btn btn-sm btn-light w-100 mt-2" onclick="openPreview('${src}','file', ${d.id_documento})">${I18N.explorar}</button>
+                 <button class="btn btn-sm btn-light w-100 mt-2" onclick="openPreview('${src}','file', ${d.id_documento})">Explorar</button>
             </div>`;
         }).join('');
     }
@@ -1708,17 +2258,17 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
             <div class="wiki-article mb-5">
                 <div class="wiki-title">${d.nombre_portal || d.nombre_original}</div>
                 <div class="wiki-meta">
-                    ${I18N.publicado_el} ${formatDate(d.fecha_alta)} ${I18N.en} ${state.maps.carpById[d.id_carpeta]?.nombre || I18N.general}
+                    Publicado el ${formatDate(d.fecha_alta)} en ${state.maps.carpById[d.id_carpeta]?.nombre || 'General'}
                 </div>
                 <div class="lead text-dark mb-4">${d.descripcion || ''}</div>
                 <div class="bg-light p-4 rounded border">
-                    <h6 class="fw-bold mb-3"><i class="bi bi-paperclip me-2"></i>${I18N.adjunto}</h6>
+                    <h6 class="fw-bold mb-3"><i class="bi bi-paperclip me-2"></i>Adjunto</h6>
                     <div class="d-flex align-items-center justify-content-between bg-white p-3 rounded border">
                         <div class="d-flex align-items-center gap-3">
                             <i class="bi bi-file-earmark-pdf fs-3 text-danger"></i>
                             <div>${d.nombre_original}</div>
                         </div>
-                        <button class="btn btn-primary btn-sm" onclick="openPreview('${src}','file', ${d.id_documento})">${I18N.leer_documento}</button>
+                        <button class="btn btn-primary btn-sm" onclick="openPreview('${src}','file', ${d.id_documento})">Leer Documento</button>
                     </div>
                 </div>
             </div>`;
@@ -1748,7 +2298,7 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
                 <i class="bi bi-link-45deg fs-2"></i>
               </div>
               <div class="fw-bold mb-3 text-dark">${title}</div>
-              <a href="${it.doc.enlace}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-4">${I18N.visitar}</a>
+              <a href="${it.doc.enlace}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-4">Visitar</a>
             </div>
           </div>`;
       }).join('');
@@ -1769,7 +2319,9 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
       if(document.getElementById('dbgVisible')) document.getElementById('dbgVisible').textContent = totalVisible;
 
       renderCarpetas();
+      renderFolderTreeInOffcanvas();
       renderDestacados(grouped);
+      renderComunicados(grouped);
       renderTree(grouped);
       renderImagenesGaleria(grouped);
       renderVideosCarousel(grouped);
@@ -1790,10 +2342,16 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
        // Limpiar estados previos
        iframe.style.display = 'none';
        iframe.src = '';
-       if(videoWrapper) videoWrapper.style.display = 'none';
+       if(videoWrapper) {
+           videoWrapper.style.display = 'none';
+           const oldErr = document.getElementById('videoErrorMsg');
+           if(oldErr) oldErr.style.display = 'none';
+       }
        if(videoTag) {
            videoTag.pause();
            videoTag.src = '';
+           videoTag.style.display = ''; 
+           videoTag.onerror = null;
        }
 
        // Detectar tipo de contenido
@@ -1803,11 +2361,28 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
           if(videoWrapper && videoTag) {
               videoWrapper.style.display = 'flex';
               videoTag.src = videoSrc;
+              
+              videoTag.onerror = function() {
+                  console.error("Video load error", videoSrc);
+                  videoTag.style.display = 'none';
+                  
+                  let err = document.getElementById('videoErrorMsg');
+                  if(!err){
+                      err = document.createElement('div');
+                      err.id = 'videoErrorMsg';
+                      err.className = 'text-white text-center p-4';
+                      err.innerHTML = '<i class="bi bi-exclamation-circle fs-1 text-danger mb-3 d-block"></i><h5 class="mb-2">Error de Reproducción</h5><p class="small opacity-75">No se pudo cargar el video. Es posible que el archivo no exista o el formato no sea compatible.</p>';
+                      videoWrapper.appendChild(err);
+                  }
+                  err.style.display = 'block';
+              };
+
               videoTag.load();
               // Limpiar al cerrar
               modalEl.addEventListener('hidden.bs.modal', function () {
                 videoTag.pause();
                 videoTag.src = "";
+                videoTag.onerror = null;
               }, { once:true });
           }
        } else {
@@ -1821,6 +2396,8 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
 
 
     // Event Listeners
+    /* 
+    // REMOVED: Redundant listener that conflicts with inline onclick handlers
     const filterBar = document.getElementById('carpetasFilterBar');
     if(filterBar){
       filterBar.addEventListener('click', e => {
@@ -1832,6 +2409,7 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
         }
       });
     }
+    */
     
     // Search Listener
     const searchInput = document.getElementById('buscarInput');
@@ -1853,6 +2431,19 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
 
     // Exponer globalmente para onclicks
     window.openPreview = function(src, type, id){
+      // Actualizar estado de vistos localmente para reflejar cambios en contadores
+      if (id) {
+          // Registrar en backend explícitamente para asegurar conteo (especialmente videos/rangos)
+          postJSON(docAPI, {accion:'registrar_preview', id_documento: id});
+
+          const idInt = parseInt(id);
+          if (!state.vistos.includes(idInt)) {
+              state.vistos.push(idInt);
+              updateStats();
+              renderCarpetas();
+          }
+      }
+
       // Normalize src just in case
       src = src.replace(/\\/g, '/');
       const secureUrl = docAPI + '?accion=descargar&inline=1&id_documento=' + id;
@@ -1885,9 +2476,6 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
         const isOfficeFile = (type === 'office') || /\.(doc|docx|xls|xlsx|ppt|pptx)$/.test(src.split('?')[0].toLowerCase());
 
         if (isOfficeFile) {
-            // Registrar preview
-            if(id) postJSON(docAPI, {accion:'registrar_preview', id_documento: id});
-
             const isLocalhost = window.location.hostname === 'localhost' || 
                               window.location.hostname === '127.0.0.1' || 
                               window.location.hostname.startsWith('192.168.') || 
@@ -1903,7 +2491,7 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
                         newBtn.onclick = () => window.open(secureUrl, '_blank');
                     }
                     if(fallbackMsg) {
-                        fallbackMsg.innerHTML = I18N.fallback_office_local.replace('{host}', window.location.hostname);
+                        fallbackMsg.innerHTML = 'La vista previa online de Microsoft requiere que el sitio sea público.<br>Como estás en una red local ({host}), no se puede usar el visor externo.'.replace('{host}', window.location.hostname);
                     }
                 }
             } else {
@@ -1950,4 +2538,3 @@ if (!isset($userData['id_usuario']) && isset($_SESSION['user_id'])) {
 
     })();
   </script>
-

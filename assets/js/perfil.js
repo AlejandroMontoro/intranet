@@ -16,6 +16,9 @@ if (typeof window.perfilInitialized === 'undefined') {
     let modoEdicion = false;
     let datosOriginales = {};
 
+    // Referencias a I18N removidas
+
+
 /**
  * Habilita el modo de edición del perfil (solo email)
  */
@@ -65,12 +68,12 @@ function guardarPerfil() {
 
     // Validar email
     if (!email) {
-      mostrarErrorCampo('email', MESSAGES.perfil.email.required);
+      mostrarErrorCampo('email', 'El correo electrónico es requerido');
         return;
     }
 
     if (!validarEmail(email)) {
-      mostrarErrorCampo('email', MESSAGES.perfil.email.invalid);
+      mostrarErrorCampo('email', 'El formato del correo electrónico no es válido');
         return;
     }
 
@@ -89,7 +92,7 @@ function guardarPerfil() {
     // Mostrar loading
     const btnGuardar = document.getElementById('btnGuardarPerfil');
     const textoOriginal = btnGuardar.innerHTML;
-  const prog = (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.progresoGuardando) || 'Guardando...';
+  const prog = 'Guardando...';
   btnGuardar.innerHTML = `<i class="spinner-border spinner-border-sm me-1"></i>${prog}`;
     btnGuardar.disabled = true;
 
@@ -99,7 +102,7 @@ function guardarPerfil() {
     })
     .then(data => {
         if (data.success) {
-    mostrarMensaje(MESSAGES.perfil.email.actualizar.success, 'success');
+    mostrarMensaje('Correo electrónico actualizado correctamente', 'success');
             
             // Actualizar datos originales
             datosOriginales.email = email;
@@ -114,12 +117,12 @@ function guardarPerfil() {
                 cancelarEdicion();
             }, 100);
         } else {
-    mostrarMensaje((data && data.message) ? data.message : MESSAGES.perfil.email.actualizar.error, 'error');
+    mostrarMensaje((data && data.message) ? data.message : 'Error al actualizar el correo electrónico', 'error');
         }
     })
     .catch(error => {
         console.error('Error:', error);
-    mostrarMensaje((error && error.message) ? ('Error: ' + error.message) : MESSAGES.generales.errorNetwork, 'error');
+    mostrarMensaje((error && error.message) ? ('Error: ' + error.message) : 'Error de red al procesar la solicitud', 'error');
     })
     .finally(() => {
         btnGuardar.innerHTML = textoOriginal;
@@ -192,12 +195,12 @@ function cambiarPassword() {
 
     // Validaciones
     if (!passwordActual || !passwordNueva || !passwordConfirmar) {
-  mostrarMensaje(MESSAGES.perfil.password.requiredAll, 'error');
+  mostrarMensaje('Todos los campos de contraseña son requeridos', 'error');
         return;
     }
 
     if (passwordNueva !== passwordConfirmar) {
-  mostrarMensaje(MESSAGES.perfil.password.mismatch, 'error');
+  mostrarMensaje('Las contraseñas nuevas no coinciden', 'error');
         return;
     }
 
@@ -220,19 +223,19 @@ function cambiarPassword() {
     })
     .then(data => {
         if (data.success) {
-  mostrarMensaje(MESSAGES.perfil.password.cambiar.success, 'success');
+  mostrarMensaje('Contraseña actualizada correctamente', 'success');
             
             // Limpiar campos
             document.getElementById('passwordActual').value = '';
             document.getElementById('passwordNueva').value = '';
             document.getElementById('passwordConfirmar').value = '';
         } else {
-  mostrarMensaje((data && data.message) ? data.message : MESSAGES.perfil.password.cambiar.error, 'error');
+  mostrarMensaje((data && data.message) ? data.message : 'Error al cambiar la contraseña', 'error');
         }
     })
     .catch(error => {
         console.error('Error:', error);
-  mostrarMensaje((error && error.message) ? ('Error: ' + error.message) : MESSAGES.generales.errorNetwork, 'error');
+  mostrarMensaje((error && error.message) ? ('Error: ' + error.message) : 'Error de red', 'error');
     })
     .finally(() => {
         btnCambiar.innerHTML = textoOriginal;
@@ -244,7 +247,7 @@ function cambiarPassword() {
  * Ver historial de sesiones
  */
 function verHistorialSesiones() {
-  mostrarMensaje(MESSAGES.perfil.general.enDesarrollo, 'info');
+  mostrarMensaje('Funcionalidad en desarrollo', 'info');
 }
 
 /**
@@ -378,7 +381,7 @@ function registrarEventListenersPerfil() {
 function validarEmailTiempoReal() {
     if (modoEdicion && this.value.trim()) {
         if (!validarEmail(this.value.trim())) {
-  mostrarErrorCampo('email', MESSAGES.perfil.email.invalid);
+  mostrarErrorCampo('email', 'El formato del correo electrónico no es válido');
         } else {
             // Limpiar error si el email es válido
             this.classList.remove('is-invalid');
@@ -435,13 +438,14 @@ function cargarActividadReciente() {
     })
     .then(resp => {
         if (!resp || !resp.success) {
-  throw new Error(resp && resp.message ? resp.message : MESSAGES.perfil.actividad.errorObtener);
+            throw new Error(resp && resp.message ? resp.message : 'Error al obtener la actividad');
         }
         renderActividadReciente(resp.data || []);
     })
     .catch(err => {
         console.error('Error actividad reciente:', err);
-  timeline.innerHTML = '<div class="text-danger small">' + MESSAGES.perfil.actividad.errorCargar + '</div>';
+        const errorMsg = 'Error al cargar la actividad';
+        timeline.innerHTML = '<div class="text-danger small">' + errorMsg + '</div>';
     });
 }
 
@@ -453,7 +457,8 @@ function renderActividadReciente(eventos) {
     if (!timeline) return;
 
     if (!Array.isArray(eventos) || eventos.length === 0) {
-  timeline.innerHTML = '<div class="text-muted small">' + MESSAGES.perfil.actividad.sinDatos + '</div>';
+        const sinDatosMsg = 'No hay actividad reciente registrada';
+        timeline.innerHTML = '<div class="text-muted small">' + sinDatosMsg + '</div>';
         return;
     }
 

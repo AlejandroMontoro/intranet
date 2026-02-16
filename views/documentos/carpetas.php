@@ -8,26 +8,26 @@ $systemConfig = getSystemConfig();
     <div class="row">
         <div class="col-12">
             <div class="d-flex align-items-center mb-3">
-                <h2 class="mb-0 me-2"><i class="bi bi-grid"></i> <?php echo getMsg('views.documentos.carpetas.titulo','Carpetas de Documento'); ?></h2>
+                <h2 class="mb-0 me-2"><i class="bi bi-grid"></i> Carpetas de Documento</h2>
                 <button type="button" class="btn btn-link p-0 text-info" data-bs-toggle="modal" data-bs-target="#infoModalCarpetas" title="¿Qué puedes hacer aquí?">
                     <i class="bi bi-info-circle fs-5"></i>
                 </button>
                 <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#modalCarpeta">
-                    <i class="bi bi-plus-circle me-2"></i><?php echo getMsg('views.documentos.carpetas.btnNueva','Nueva carpeta'); ?>
+                    <i class="bi bi-plus-circle me-2"></i>Nueva carpeta
                 </button>
             </div>
-            <p class="text-muted mb-4"><?php echo getMsg('views.documentos.carpetas.descripcion','Administra las carpetas donde se muestran documentos.'); ?></p>
+            <p class="text-muted mb-4">Administra las carpetas donde se muestran documentos.</p>
             <div class="card">
                 <div class="card-header">
-                    <h5 class="card-title mb-0"><?php echo getMsg('views.documentos.carpetas.listado','Listado'); ?></h5>
+                    <h5 class="card-title mb-0">Listado</h5>
                 </div>
                 <div class="card-body">
                     <div id="tablaCarpetas" class="w-100">
                         <div class="text-center py-4">
                             <div class="spinner-border text-primary" role="status">
-                                <span class="visually-hidden"><?php echo getMsg('generales.cargando','Cargando...'); ?></span>
+                                <span class="visually-hidden">Cargando...</span>
                             </div>
-                            <p class="mt-2 text-muted"><?php echo getMsg('views.documentos.carpetas.cargando','Cargando carpetas...'); ?></p>
+                            <p class="mt-2 text-muted">Cargando carpetas...</p>
                         </div>
                     </div>
                 </div>
@@ -40,30 +40,30 @@ $systemConfig = getSystemConfig();
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="modalCarpetaLabel"><i class="bi bi-plus-circle me-2"></i><?php echo getMsg('views.documentos.carpetas.modal.nueva','Nueva carpeta'); ?></h5>
+                <h5 class="modal-title" id="modalCarpetaLabel"><i class="bi bi-plus-circle me-2"></i>Nueva carpeta</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form id="formCarpeta">
                 <div class="modal-body">
                     <input type="hidden" name="id" id="carpetaId" />
                     <div class="mb-3">
-                        <label class="form-label"><?php echo getMsg('generales.form.nombre','Nombre'); ?></label>
+                        <label class="form-label">Nombre</label>
                         <input type="text" class="form-control" name="nombre" id="carpetaNombre" required minlength="2" maxlength="100" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label"><?php echo getMsg('views.documentos.carpetas.form.padre','Dentro de'); ?></label>
+                        <label class="form-label">Dentro de</label>
                         <select class="form-select" name="parent_id" id="carpetaParent">
-                            <option value=""><?php echo getMsg('views.documentos.carpetas.form.raiz','(Raíz)'); ?></option>
+                            <option value="">(Raíz)</option>
                         </select>
                     </div>
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" id="carpetaActivo" name="activo" checked>
-                        <label class="form-check-label" for="carpetaActivo"><?php echo getMsg('generales.form.activo','Activo'); ?></label>
+                        <label class="form-check-label" for="carpetaActivo">Activo</label>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm px-4 me-2" data-bs-dismiss="modal"><i class="bi bi-x-circle me-1"></i><?php echo getMsg('generales.accionCancelar','Cancelar'); ?></button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4"><i class="bi bi-save me-1"></i><?php echo getMsg('generales.accionGuardar','Guardar'); ?></button>
+                    <button type="button" class="btn btn-secondary btn-sm px-4 me-2" data-bs-dismiss="modal"><i class="bi bi-x-circle me-1"></i>Cancelar</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4"><i class="bi bi-save me-1"></i>Guardar</button>
                 </div>
             </form>
         </div>
@@ -74,17 +74,17 @@ $systemConfig = getSystemConfig();
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-info text-white">
-                <h5 class="modal-title" id="infoModalCarpetasLabel"><i class="bi bi-info-circle me-2"></i><?php echo getMsg('common.ayudaQuePuedesHacerAqui','¿Qué puedes hacer aquí?'); ?></h5>
+                <h5 class="modal-title" id="infoModalCarpetasLabel"><i class="bi bi-info-circle me-2"></i>¿Qué puedes hacer aquí?</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <ul class="list-unstyled mb-0">
-                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i><?php echo getMsg('views.documentos.carpetas.ayuda.crearEditarEliminar','Crear, editar y eliminar carpetas'); ?></li>
-                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i><?php echo getMsg('views.documentos.carpetas.ayuda.activarDesactivar','Activar o desactivar carpetas'); ?></li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Crear, editar y eliminar carpetas</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Activar o desactivar carpetas</li>
                 </ul>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal"><?php echo getMsg('common.entendido','Entendido'); ?></button>
+                <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Entendido</button>
             </div>
         </div>
     </div>
@@ -92,17 +92,7 @@ $systemConfig = getSystemConfig();
 
 <script>
 (function(){
-    const I18N = {
-        raiz: '<?php echo getMsg('views.documentos.carpetas.form.raiz','(Raíz)'); ?>',
-        activo: '<?php echo getMsg('generales.activo', 'Activo'); ?>',
-        desactivado: '<?php echo getMsg('generales.desactivado', 'Desactivado'); ?>',
-        error_eliminar: '<?php echo getMsg('generales.error.eliminar', 'No se pudo eliminar'); ?>',
-        error_guardar: '<?php echo getMsg('generales.error.guardar', 'No se pudo guardar'); ?>',
-        error_cambiar_estatus: '<?php echo getMsg('generales.error.cambiarEstatus', 'Error al cambiar estatus'); ?>',
-        error_desconocido: '<?php echo getMsg('generales.error.desconocido', 'Error desconocido'); ?>',
-        error_conexion: '<?php echo getMsg('generales.error.conexion', 'Error de conexión'); ?>'
-    };
-
+    // I18N removed - using hardcoded Spanish strings
     const url = '<?php echo BASE_URL; ?>controllers/DocumentosCarpetaController.php';
     const cont = document.getElementById('tablaCarpetas');
     const modalEl = document.getElementById('modalCarpeta');
@@ -143,7 +133,7 @@ $systemConfig = getSystemConfig();
         if (excludeId) {
             folders = allFolders.filter(f => f.id_carpeta != excludeId);
         }
-        select.innerHTML = `<option value="">${I18N.raiz}</option>` + buildFolderOptions(folders);
+        select.innerHTML = `<option value="">(Raíz)</option>` + buildFolderOptions(folders);
     };
 
     const getFlattenedHierarchy = (flatList, parentId = null, level = 0) => {
@@ -169,7 +159,7 @@ $systemConfig = getSystemConfig();
     const cargarEditar = (id) => {
         obtener(id).then(j => {
             if (!j.success) return;
-            document.getElementById('modalCarpetaLabel').textContent = '<?php echo getMsg('views.documentos.carpetas.modal.editar','Editar carpeta'); ?>';
+            document.getElementById('modalCarpetaLabel').textContent = 'Editar carpeta';
             document.getElementById('carpetaId').value = j.data.id_carpeta;
             document.getElementById('carpetaNombre').value = j.data.nombre;
             populateParentOptions(j.data.id_carpeta);
@@ -182,23 +172,23 @@ $systemConfig = getSystemConfig();
     const confirmarEliminar = (id) => {
         if (typeof ModalHandler !== 'undefined') {
             ModalHandler.confirm(
-                '<?php echo getMsg('generales.modal.confirmarEliminacionTitulo','Confirmar eliminación'); ?>',
-                '<?php echo getMsg('generales.modal.confirmarEliminacion','¿Deseas eliminar este registro?'); ?><br><small class="text-muted"><?php echo getMsg('generales.modal.accionIrreversible','Esta acción no se puede deshacer.'); ?></small>',
+                'Confirmar eliminación',
+                '¿Deseas eliminar este registro?<br><small class="text-muted">Esta acción no se puede deshacer.</small>',
                 'warning', 
                 function(){ 
                     eliminar(id).then(j=>{ 
                         if(j.success){ 
                             listar().then(r=>{ if(r.success) renderListado(r.data); }); 
                         } else { 
-                            if (typeof ModalHandler !== 'undefined') { ModalHandler.error(j.message||I18N.error_eliminar); } 
-                            else { alert(j.message||I18N.error_eliminar); } 
+                            if (typeof ModalHandler !== 'undefined') { ModalHandler.error(j.message||'No se pudo eliminar'); } 
+                            else { alert(j.message||'No se pudo eliminar'); } 
                         } 
                         if (typeof ModalHandler !== 'undefined' && typeof ModalHandler.close === 'function') { try { ModalHandler.close(); } catch(_){} } 
                     });
                 }
             );
         } else {
-            if (window.confirm('<?php echo getMsg('generales.modal.confirmarEliminacion','¿Deseas eliminar este registro?'); ?>')) { 
+            if (window.confirm('¿Deseas eliminar este registro?')) { 
                 eliminar(id).then(j=>{ 
                     if(j.success){ listar().then(r=>{ if(r.success) renderListado(r.data); }); } 
                 });
@@ -218,17 +208,17 @@ $systemConfig = getSystemConfig();
                 <table class="table table-bordered table-hover table-sm align-middle" id="tablaCarpetasTable">
                     <thead>
                         <tr>
-                            <th><?php echo getMsg('generales.tabla.id','#'); ?></th>
-                            <th><?php echo getMsg('generales.tabla.nombre','Nombre'); ?></th>
-                            <th><?php echo getMsg('generales.tabla.estatus','Estatus'); ?></th>
-                            <th><?php echo getMsg('generales.tabla.acciones','Acciones'); ?></th>
+                            <th>#</th>
+                            <th>Nombre</th>
+                            <th>Estatus</th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>`;
         
         hierarchyData.forEach(d => {
-            const estAct = (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.estatus && MESSAGES.generales.estatus.activo) || 'Activo';
-            const estDes = (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.estatus && MESSAGES.generales.estatus.desactivado) || 'Desactivado';
+            const estAct = 'Activo';
+            const estDes = 'Desactivado';
             const est = (parseInt(d.activo) === 1
                 ? '<div class="d-flex align-items-center justify-content-center"><span class="status-dot status-dot--active" title="'+estAct+'"></span><span class="status-dot__label text-success fw-semibold small ms-2">'+estAct+'</span></div>'
                 : '<div class="d-flex align-items-center justify-content-center"><span class="status-dot status-dot--disabled" title="'+estDes+'"></span><span class="status-dot__label text-warning fw-semibold small ms-2">'+estDes+'</span></div>');
@@ -267,7 +257,7 @@ $systemConfig = getSystemConfig();
             header.insertAdjacentHTML('beforeend', `
                 <span id="${toolbarId}" class="float-end">
                   <div class="btn-group btn-group-sm" role="group" aria-label="Exportación">
-                    <button type="button" class="btn btn-outline-secondary" id="carpetasExpCopy" data-bs-toggle="tooltip" title="<?php echo getMsg('generales.accionCopiar','Copiar'); ?>"><i class="bi bi-clipboard"></i></button>
+                    <button type="button" class="btn btn-outline-secondary" id="carpetasExpCopy" data-bs-toggle="tooltip" title="Copiar"><i class="bi bi-clipboard"></i></button>
                     <button type="button" class="btn btn-outline-secondary" id="carpetasExpCsv" data-bs-toggle="tooltip" title="CSV"><i class="bi bi-filetype-csv"></i></button>
                   </div>
                 </span>
@@ -291,11 +281,11 @@ $systemConfig = getSystemConfig();
         (function prepararExportacionesFallback(items){
             const btnCopy = document.getElementById('carpetasExpCopy');
             const btnCsv = document.getElementById('carpetasExpCsv');
-            const headers = [('<?php echo getMsg('generales.tabla.id','#'); ?>'),('<?php echo getMsg('generales.tabla.nombre','Nombre'); ?>'),('<?php echo getMsg('generales.tabla.estado','Estado'); ?>')];
+            const headers = ['#', 'Nombre', 'Estado'];
             const rows = items.map(d => [
                 d.id_carpeta,
                 (d.nombre||''),
-                (parseInt(d.activo)===1 ? ((window.MESSAGES&&MESSAGES.generales&&MESSAGES.generales.estatus&&MESSAGES.generales.estatus.activo)||'Activo') : ((window.MESSAGES&&MESSAGES.generales&&MESSAGES.generales.estatus&&MESSAGES.generales.estatus.desactivado)||'Desactivado'))
+                (parseInt(d.activo)===1 ? 'Activo' : 'Desactivado')
             ]);
             function toCSV(){
               const esc = (val)=>{ const v = String(val).replace(/"/g,'""'); return /[",\n]/.test(v) ? '"'+v+'"' : v; };
@@ -346,12 +336,12 @@ $systemConfig = getSystemConfig();
             const id = parseInt(toggleIcon.dataset.id);
             const activo = parseInt(toggleIcon.dataset.activo);
             const nuevo = activo === 1 ? 0 : 1;
-            const botonTexto = nuevo === 1 ? ((window.MESSAGES&&MESSAGES.generales&&MESSAGES.generales.activar)||'Activar') : ((window.MESSAGES&&MESSAGES.generales&&MESSAGES.generales.desactivar)||'Desactivar');
+            const botonTexto = nuevo === 1 ? 'Activar' : 'Desactivar';
             
             if (typeof ModalHandler !== 'undefined') {
                 ModalHandler.confirm(
-                    '<?php echo getMsg('generales.modal.cambiarEstatus','Cambiar estatus'); ?>',
-                    '<?php echo getMsg('generales.modal.confirmarCambioEstatus','¿Deseas cambiar el estatus de este registro?'); ?>',
+                    'Cambiar estatus',
+                    '¿Deseas cambiar el estatus de este registro?',
                     'warning', 
                     function(){
                         const fd = new FormData();
@@ -362,7 +352,7 @@ $systemConfig = getSystemConfig();
                             if(j && j.success){
                                 listar().then(r=>{ if(r.success) renderListado(r.data||[]); });
                             } else {
-                                if (typeof ModalHandler !== 'undefined') { ModalHandler.error((j&&j.message)||I18N.error_cambiar_estatus); }
+                                if (typeof ModalHandler !== 'undefined') { ModalHandler.error((j&&j.message)||'Error al cambiar estatus'); }
                             }
                             if (typeof ModalHandler !== 'undefined' && typeof ModalHandler.close === 'function') { try { ModalHandler.close(); } catch(_){} }
                         });
@@ -377,7 +367,7 @@ $systemConfig = getSystemConfig();
     modalEl.addEventListener('show.bs.modal', () => {
         const id = document.getElementById('carpetaId').value;
         if (!id) {
-            document.getElementById('modalCarpetaLabel').textContent = '<?php echo getMsg('views.documentos.carpetas.modal.nueva','Nueva carpeta'); ?>';
+            document.getElementById('modalCarpetaLabel').textContent = 'Nueva carpeta';
             form.reset();
             document.getElementById('carpetaId').value = '';
             populateParentOptions(null);
@@ -392,7 +382,7 @@ $systemConfig = getSystemConfig();
         fd.append('accion', id ? 'actualizar' : 'crear');
         crear(fd).then(j => {
             if (j.success) { bs().hide(); listar().then(r=>{ if(r.success) renderListado(r.data||[]); }); }
-            else { if (typeof ModalHandler !== 'undefined') { ModalHandler.error(j.message||I18N.error_guardar); } else { alert(j.message||I18N.error_guardar); } }
+            else { if (typeof ModalHandler !== 'undefined') { ModalHandler.error(j.message||'Error al guardar'); } else { alert(j.message||'Error al guardar'); } }
         });
     });
 
@@ -402,11 +392,11 @@ $systemConfig = getSystemConfig();
             renderListado(j.data || []);
         } else {
             console.error('Error al listar carpetas:', j);
-            cont.innerHTML = `<div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>${I18N.error_desconocido}: ${j.message || I18N.error_desconocido}</div>`;
+            cont.innerHTML = `<div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Error desconocido: ${j.message || 'Error desconocido'}</div>`;
         }
     }).catch(e => {
         console.error('Error de red al listar carpetas:', e);
-        cont.innerHTML = `<div class="alert alert-danger"><i class="bi bi-wifi-off me-2"></i>${I18N.error_conexion}: ${e.message}</div>`;
+        cont.innerHTML = `<div class="alert alert-danger"><i class="bi bi-wifi-off me-2"></i>Error de conexión: ${e.message}</div>`;
     });
 })();
 </script>

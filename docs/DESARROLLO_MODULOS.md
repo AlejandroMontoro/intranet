@@ -206,7 +206,7 @@ Sigue estos pasos para incorporar un módulo nuevo (ej.: Inventario, Ventas):
 3. Vistas y Frontend:
    - Crea vistas en `views/<modulo>/`.
    - Implementa JS en `assets/js/<modulo>.js` con `standardFetch` para llamadas.
-   - Usa mensajes centralizados en `config/messages.php` cuando aplique.
+   - Usa textos en español directamente en el código (hardcoded).
 
 4. Menús y Roles:
    - Agrega menús en `core_menus` (principales o submenús con `menu_padre_id`).

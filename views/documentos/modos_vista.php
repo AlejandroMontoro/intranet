@@ -8,15 +8,15 @@ $systemConfig = getSystemConfig();
     <div class="row">
         <div class="col-12">
             <div class="d-flex align-items-center mb-3">
-                <h2 class="mb-0 me-2"><i class="bi bi-layout-text-window"></i> <?php echo getMsg('views.documentos.modos_vista.titulo','Modos de Vista'); ?></h2>
+                <h2 class="mb-0 me-2"><i class="bi bi-layout-text-window"></i> Modos de Vista</h2>
                 <button type="button" class="btn btn-link p-0 text-info" data-bs-toggle="modal" data-bs-target="#infoModalPresentaciones" title="¿Qué puedes hacer aquí?">
                     <i class="bi bi-info-circle fs-5"></i>
                 </button>
                 <button type="button" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#modalPresentacion">
-                    <i class="bi bi-plus-circle me-2"></i><?php echo getMsg('views.documentos.modos_vista.btnNueva','Nuevo modo de vista'); ?>
+                    <i class="bi bi-plus-circle me-2"></i>Nuevo modo de vista
                 </button>
             </div>
-            <p class="text-muted mb-4"><?php echo getMsg('views.documentos.modos_vista.descripcion','Administra los modos de vista para los documentos.'); ?></p>
+            <p class="text-muted mb-4">Administra los modos de vista para los documentos.</p>
             <div class="card">
                 <div class="card-header">
                     <h5 class="card-title mb-0">Listado</h5>
@@ -27,7 +27,7 @@ $systemConfig = getSystemConfig();
                             <div class="spinner-border text-primary" role="status">
                                 <span class="visually-hidden">Cargando...</span>
                             </div>
-                            <p class="mt-2 text-muted"><?php echo getMsg('views.documentos.modos_vista.msg.cargando', 'Cargando modos de vista...'); ?></p>
+                            <p class="mt-2 text-muted">Cargando modos de vista...</p>
                         </div>
                     </div>
                 </div>
@@ -40,7 +40,7 @@ $systemConfig = getSystemConfig();
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="modalPresentacionLabel"><i class="bi bi-plus-circle me-2"></i><?php echo getMsg('views.documentos.modos_vista.modal.nueva','Nuevo modo de vista'); ?></h5>
+                <h5 class="modal-title" id="modalPresentacionLabel"><i class="bi bi-plus-circle me-2"></i>Nuevo modo de vista</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form id="formPresentacion">
@@ -56,8 +56,8 @@ $systemConfig = getSystemConfig();
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm px-4 me-2" data-bs-dismiss="modal"><i class="bi bi-x-circle me-1"></i><?php echo getMsg('generales.accionCancelar','Cancelar'); ?></button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4"><i class="bi bi-save me-1"></i><?php echo getMsg('generales.accionGuardar','Guardar'); ?></button>
+                    <button type="button" class="btn btn-secondary btn-sm px-4 me-2" data-bs-dismiss="modal"><i class="bi bi-x-circle me-1"></i>Cancelar</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4"><i class="bi bi-save me-1"></i>Guardar</button>
                 </div>
             </form>
         </div>
@@ -68,17 +68,17 @@ $systemConfig = getSystemConfig();
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-info text-white">
-                <h5 class="modal-title" id="infoModalPresentacionesLabel"><i class="bi bi-info-circle me-2"></i><?php echo getMsg('common.ayudaQuePuedesHacerAqui','¿Qué puedes hacer aquí?'); ?></h5>
+                <h5 class="modal-title" id="infoModalPresentacionesLabel"><i class="bi bi-info-circle me-2"></i>¿Qué puedes hacer aquí?</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <ul class="list-unstyled mb-0">
-                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i><?php echo getMsg('views.documentos.modos_vista.ayuda.crearEditarEliminar','Crear, editar y eliminar modos de vista'); ?></li>
-                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i><?php echo getMsg('views.documentos.modos_vista.ayuda.activarDesactivar','Activar o desactivar modos de vista'); ?></li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Crear, editar y eliminar modos de vista</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Activar o desactivar modos de vista</li>
                 </ul>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal"><?php echo getMsg('common.entendido','Entendido'); ?></button>
+                <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Entendido</button>
             </div>
         </div>
     </div>
@@ -86,20 +86,12 @@ $systemConfig = getSystemConfig();
 
 <script>
 (function(){
+    const modalEl = document.getElementById('modalPresentacion');
+    const form = document.getElementById('formPresentacion');
+    const bs = () => bootstrap.Modal.getOrCreateInstance(modalEl);
+
     const url = '<?php echo BASE_URL; ?>controllers/DocumentosModoVistaController.php';
     const cont = document.getElementById('tablaPresentaciones');
-    const I18N = {
-        error_eliminar: '<?php echo getMsg('generales.error.eliminar', 'No se pudo eliminar'); ?>',
-        error_guardar: '<?php echo getMsg('generales.error.guardar', 'No se pudo guardar'); ?>',
-        confirm_titulo: '<?php echo getMsg('generales.modal.confirmarTitulo', 'Confirmar acción'); ?>',
-        confirm_status_pre: '<?php echo getMsg('generales.modal.confirmarStatusPre', '¿Deseas '); ?>',
-        confirm_status_post: '<?php echo getMsg('generales.modal.confirmarStatusPost', ' este registro?'); ?>',
-        activar: '<?php echo getMsg('generales.accionActivar', 'Activar'); ?>',
-        desactivar: '<?php echo getMsg('generales.accionDesactivar', 'Desactivar'); ?>',
-        confirm_del_titulo: '<?php echo getMsg('generales.modal.confirmarEliminacionTitulo', 'Confirmar eliminación'); ?>',
-        confirm_del_msg: '<?php echo getMsg('generales.modal.confirmarEliminacionMensaje', '¿Deseas eliminar este registro?<br><small class="text-muted">Esta acción no se puede deshacer.</small>'); ?>',
-        confirm_del_simple: '<?php echo getMsg('generales.modal.confirmarEliminacionSimple', '¿Eliminar este registro?'); ?>'
-    };
     
     // API Functions
     const listar = () => standardFetch(url, { method:'POST', body:new URLSearchParams({ accion:'listar' })});
@@ -133,16 +125,16 @@ $systemConfig = getSystemConfig();
                 <table class="table table-bordered table-hover table-sm align-middle" id="tablaPresentacionesTable">
                     <thead>
                         <tr>
-                            <th><?php echo getMsg('generales.tabla.id','#'); ?></th>
-                            <th><?php echo getMsg('generales.tabla.nombre','Nombre'); ?></th>
-                            <th><?php echo getMsg('generales.tabla.estatus','Estatus'); ?></th>
-                            <th><?php echo getMsg('generales.tabla.acciones','Acciones'); ?></th>
+                            <th>#</th>
+                            <th>Nombre</th>
+                            <th>Estatus</th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>`;
         datos.forEach(d => {
-            const estAct = (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.estatus && MESSAGES.generales.estatus.activo) || 'Activo';
-            const estDes = (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.estatus && MESSAGES.generales.estatus.desactivado) || 'Desactivado';
+            const estAct = 'Activo';
+            const estDes = 'Desactivado';
             const est = (parseInt(d.activo) === 1
                 ? '<div class="d-flex align-items-center justify-content-center"><span class="status-dot status-dot--active" title="'+estAct+'"></span><span class="status-dot__label text-success fw-semibold small ms-2">'+estAct+'</span></div>'
                 : '<div class="d-flex align-items-center justify-content-center"><span class="status-dot status-dot--disabled" title="'+estDes+'"></span><span class="status-dot__label text-warning fw-semibold small ms-2">'+estDes+'</span></div>');
@@ -175,7 +167,7 @@ $systemConfig = getSystemConfig();
             header.insertAdjacentHTML('beforeend', `
                 <span id="${toolbarId}" class="float-end">
                   <div class="btn-group btn-group-sm" role="group" aria-label="Exportación">
-                    <button type="button" class="btn btn-outline-secondary" id="presentacionesExpCopy" data-bs-toggle="tooltip" title="<?php echo getMsg('generales.accionCopiar','Copiar'); ?>"><i class="bi bi-clipboard"></i></button>
+                    <button type="button" class="btn btn-outline-secondary" id="presentacionesExpCopy" data-bs-toggle="tooltip" title="Copiar"><i class="bi bi-clipboard"></i></button>
                     <button type="button" class="btn btn-outline-secondary" id="presentacionesExpCsv" data-bs-toggle="tooltip" title="CSV"><i class="bi bi-filetype-csv"></i></button>
                   </div>
                 </span>
@@ -204,11 +196,11 @@ $systemConfig = getSystemConfig();
         (function prepararExportacionesFallback(items){
             const btnCopy = document.getElementById('presentacionesExpCopy');
             const btnCsv = document.getElementById('presentacionesExpCsv');
-            const headers = [('<?php echo getMsg('generales.tabla.id','#'); ?>'),('<?php echo getMsg('generales.tabla.nombre','Nombre'); ?>'),('<?php echo getMsg('generales.tabla.estado','Estado'); ?>')];
+            const headers = ['#','Nombre','Estado'];
             const rows = items.map(d => [
                 d.id_modo_vista,
                 (d.nombre||''),
-                (parseInt(d.activo)===1 ? ((window.MESSAGES&&MESSAGES.generales&&MESSAGES.generales.estatus&&MESSAGES.generales.estatus.activo)||'Activo') : ((window.MESSAGES&&MESSAGES.generales&&MESSAGES.generales.estatus&&MESSAGES.generales.estatus.desactivado)||'Desactivado'))
+                (parseInt(d.activo)===1 ? 'Activo' : 'Desactivado')
             ]);
             function toCSV(){
               const esc = (val)=>{ const v = String(val).replace(/"/g,'""'); return /[",\n]/.test(v) ? '"'+v+'"' : v; };
@@ -250,9 +242,7 @@ $systemConfig = getSystemConfig();
         const editIcon = e.target.closest('i[data-action="editar"]');
         if (editIcon) { 
             const id = parseInt(editIcon.dataset.id);
-            if (typeof window.cargarEditarModoVista === 'function') {
-                window.cargarEditarModoVista(id);
-            }
+            cargarEditar(id);
             return; 
         }
         const delIcon = e.target.closest('i[data-action="eliminar"]');
@@ -263,9 +253,9 @@ $systemConfig = getSystemConfig();
             const id = parseInt(toggleIcon.dataset.id);
             const activo = parseInt(toggleIcon.dataset.activo);
             const nuevo = activo === 1 ? 0 : 1;
-            const botonTexto = nuevo === 1 ? I18N.activar : I18N.desactivar;
+            const botonTexto = nuevo === 1 ? 'Activar' : 'Desactivar';
             if (typeof ModalHandler !== 'undefined') {
-                ModalHandler.confirm(I18N.confirm_titulo, I18N.confirm_status_pre + botonTexto.toLowerCase() + I18N.confirm_status_post, 'warning', function(){
+                ModalHandler.confirm('Confirmar acción', '¿Deseas ' + botonTexto.toLowerCase() + ' este modo de vista?', 'warning', function(){
                     const fd = new FormData();
                     fd.append('accion','cambiar_estado');
                     fd.append('id', id);
@@ -290,7 +280,7 @@ $systemConfig = getSystemConfig();
     modalEl.addEventListener('show.bs.modal', () => {
         const id = document.getElementById('presentacionId').value;
         if (!id) {
-            document.getElementById('modalPresentacionLabel').textContent = '<?php echo getMsg('views.documentos.modos_vista.modal.nueva','Nuevo modo de vista'); ?>';
+            document.getElementById('modalPresentacionLabel').textContent = 'Nuevo modo de vista';
             form.reset();
             document.getElementById('presentacionId').value = '';
             document.getElementById('presentacionActivo').checked = true;
@@ -303,7 +293,8 @@ $systemConfig = getSystemConfig();
         fd.append('accion', id ? 'actualizar' : 'crear');
         crear(fd).then(j => {
             if (j.success) { bs().hide(); listar().then(r=>{ if(r.success) renderListado(r.data||[]); }); }
-            else { if (typeof ModalHandler !== 'undefined') { ModalHandler.error(j.message||I18N.error_guardar); } else { alert(j.message||I18N.error_guardar); } }
+            else { if (typeof ModalHandler !== 'undefined') { ModalHandler.error(j.message||'Error al guardar'); } else { alert(j.message||'Error al guardar'); } }
+            if (j && j.success) { if (typeof ModalHandler !== 'undefined') { ModalHandler.success('Modo de vista guardado correctamente'); } }
         });
     });
 })();

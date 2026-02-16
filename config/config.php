@@ -129,8 +129,8 @@ define('STORAGE_VENCIDOS_PATH', STORAGE_PATH . '/documentos_vencidos');
 define('STORAGE_ELIMINADOS_PATH', STORAGE_PATH . '/documentos_eliminados');
 define('STORAGE_URL_BASE', BASE_URL . 'storage/');
 
-// Incluir mapa de mensajes del lado servidor para disponer de getMsg()
-require_once __DIR__ . '/messages.php';
+// Cargar configuración adicional si existe
+// require_once __DIR__ . '/custom_config.php';
 
  
 

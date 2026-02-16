@@ -1,7 +1,6 @@
 <?php
 // Carga de configuración con ruta estable basada en __DIR__
 require_once __DIR__ . '/../../config/config.php';
-require_once __DIR__ . '/../../config/messages.php';
 $systemConfig = getSystemConfig();
 
 // Verificar modo mantenimiento
@@ -38,7 +37,7 @@ if (isset($_SESSION['user_id'])) {
 <body>
     <div class="login-container">
         <div class="login-header">
-            <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? 'logo.png'); ?>" alt="Logo del Sistema">
+            <img src="<?php echo BASE_URL . 'assets/img/' . ($systemConfig['logo_sistema'] ?? 'logo.png'); ?>" alt="<?php echo 'Logo del Sistema'; ?>" class="img-fluid" style="height: auto; max-height: 128px; width: auto;">
             <h2 class="system-name-title"><?php echo getSystemNameOrDefault(''); ?></h2>
             <p><?php echo $systemConfig['descripcion_sistema'] ?? ''; ?><br>Ver.<?php echo $systemConfig['version_sistema'] ?? (defined('APP_VERSION') ? APP_VERSION : '1.0.0'); ?></p>
         </div>
@@ -50,20 +49,20 @@ if (isset($_SESSION['user_id'])) {
             if ($maintenanceActive || (isset($_GET['maintenance']) && $_GET['maintenance'] == '1')) {
                 $maintenanceMessage = trim($systemConfig['mensaje_mantenimiento'] ?? '');
                 if ($maintenanceMessage === '') {
-                    $maintenanceMessage = getMsg('auth.login.maintenanceDefault');
+                    $maintenanceMessage = 'Sistema en mantenimiento. Solo administradores pueden acceder.';
                 }
                 echo showMessage($maintenanceMessage, 'warning');
             }
 
             // Mostrar mensajes por errores en flujo no-AJAX
             if (isset($_GET['error']) && $_GET['error'] == '1') {
-                echo showMessage(getMsg('auth.login.userPassInvalid'), 'error');
+                echo showMessage('Usuario o contraseña incorrectos', 'error');
             }
             if (isset($_GET['server_error']) && $_GET['server_error'] == '1') {
-                echo showMessage(getMsg('auth.login.serverError'), 'error');
+                echo showMessage('Error del servidor', 'error');
             }
             if (isset($_GET['expired']) && $_GET['expired'] == '1') {
-                echo showMessage(getMsg('auth.login.sessionExpired'), 'warning');
+                echo showMessage('Tu sesión ha expirado', 'warning');
             }
         ?>
 
@@ -138,8 +137,6 @@ if (isset($_SESSION['user_id'])) {
 
     <!-- Bootstrap 5 JS Bundle with Popper -->
     <script src="<?php echo BASE_URL; ?>assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <!-- Mensajes centralizados -->
-    <script src="<?php echo BASE_URL; ?>assets/js/messages.js"></script>
     <!-- Modal Handler -->
     <script src="<?php echo BASE_URL; ?>assets/js/modal-handler.js"></script>
     
@@ -213,7 +210,7 @@ if (isset($_SESSION['user_id'])) {
                         window.location.href = data.data.redirect;
                     } else {
                         // Mostrar error en el formulario
-                        showError((data && data.message) ? data.message : MESSAGES.auth.login.error);
+                        showError((data && data.message) ? data.message : 'Error al iniciar sesión');
                         
                         // Restaurar botón
                         loginButton.disabled = false;
@@ -228,7 +225,7 @@ if (isset($_SESSION['user_id'])) {
                     loginSpinner.classList.add('d-none');
                     
                     // Mostrar error en el formulario
-                    showError(MESSAGES.auth.login.errorProcessing);
+                    showError('Error al procesar la solicitud. Inténtelo de nuevo.');
                     console.error('Error:', error);
                 });
             });

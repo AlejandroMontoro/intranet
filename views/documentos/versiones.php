@@ -8,12 +8,12 @@ $systemConfig = getSystemConfig();
 
 <div class="container-fluid py-3">
   <div class="d-flex align-items-center mb-2">
-    <h2 class="mb-0 me-2"><i class="bi bi-clock-history"></i> <?php echo getMsg('views.documentos.versiones.titulo','Versiones'); ?></h2>
+    <h2 class="mb-0 me-2"><i class="bi bi-clock-history"></i> Versiones</h2>
     <button type="button" class="btn btn-link p-0 text-info" data-bs-toggle="modal" data-bs-target="#infoModalVersiones" title="¿Qué puedes hacer aquí?">
       <i class="bi bi-info-circle fs-5"></i>
     </button>
   </div>
-  <p class="text-muted"><?php echo getMsg('views.documentos.versiones.descripcion','Administra versiones, vistas y descargas.'); ?></p>
+  <p class="text-muted">Administra versiones, vistas y descargas.</p>
   <style>
     #listaDocumentos .doc-name { color: #6c757d; font-size: .9rem; }
     #listaDocumentos .doc-date { color: #6c757d; font-variant-numeric: tabular-nums; font-size: .75rem; }
@@ -30,14 +30,14 @@ $systemConfig = getSystemConfig();
     <div class="col-12 col-md-4 col-lg-3">
       <div class="card h-100">
         <div class="card-header d-flex align-items-center justify-content-between">
-          <h6 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i><?php echo getMsg('views.documentos.versiones.panel.documentos','Documentos'); ?></h6>
+          <h6 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>Documentos</h6>
           <div class="d-flex align-items-center gap-2">
             <span id="docCountBadge" class="badge bg-light text-secondary border" title="Documentos visibles">0</span>
             <button class="btn btn-outline-secondary btn-sm" id="btnRefreshDocs" title="Refrescar lista"><i class="bi bi-arrow-clockwise"></i></button>
           </div>
         </div>
         <div class="card-body">
-          <input type="search" id="searchDocInput" class="form-control form-control-sm mb-2" placeholder="<?php echo getMsg('generales.buscar','Buscar...'); ?>">
+          <input type="search" id="searchDocInput" class="form-control form-control-sm mb-2" placeholder="Buscar...">
           <div id="listaDocumentos" class="list-group list-group-flush" aria-live="polite"></div>
         </div>
       </div>
@@ -50,13 +50,13 @@ $systemConfig = getSystemConfig();
       <div class="card mb-3">
         <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-start gap-2">
           <div class="w-100">
-            <h4 id="docTitulo" class="mb-1 text-truncate"><?php echo getMsg('views.documentos.versiones.msg.sinDocumento','Sin documento seleccionado'); ?></h4>
-            <div id="docMeta" class="text-muted small"><?php echo getMsg('views.documentos.versiones.msg.seleccionaDoc','Selecciona un documento en la lista para ver detalles, versiones y acciones.'); ?></div>
+            <h4 id="docTitulo" class="mb-1 text-truncate">Sin documento seleccionado</h4>
+            <div id="docMeta" class="text-muted small">Selecciona un documento en la lista para ver detalles, versiones y acciones.</div>
             <div id="docChips" class="mt-2"></div>
           </div>
 
           <div class="d-flex gap-2 align-items-center mt-2 mt-md-0">
-            <button class="btn btn-outline-secondary btn-sm" id="btnDownloadAll" disabled data-bs-toggle="tooltip" title="Descargar última versión"><i class="bi bi-download me-1"></i><?php echo getMsg('generales.accionDescargar','Descargar'); ?></button>
+            <button class="btn btn-outline-secondary btn-sm" id="btnDownloadAll" disabled data-bs-toggle="tooltip" title="Descargar última versión"><i class="bi bi-download me-1"></i>Descargar</button>
           </div>
         </div>
       </div>
@@ -66,13 +66,13 @@ $systemConfig = getSystemConfig();
         <div class="col-12">
             <div class="card mb-0">
             <div class="card-header">
-              <h6 class="mb-0"><?php echo getMsg('views.documentos.versiones.panel.historial','Historial de versiones'); ?></h6>
+              <h6 class="mb-0">Historial de versiones</h6>
             </div>
             <div class="card-body">
               <div id="tablaVersiones" class="mb-3">
                   <div class="text-center py-4 text-muted">
                       <i class="bi bi-arrow-left-circle fs-3 d-block mb-2"></i>
-                      <?php echo getMsg('views.documentos.versiones.msg.seleccionaParaHistorial','Seleccione un documento para ver su historial'); ?>
+                      Seleccione un documento para ver su historial
                   </div>
               </div>
 
@@ -92,8 +92,8 @@ $systemConfig = getSystemConfig();
                   <div class="col-12 col-md-3">
                     <label class="form-label form-label-sm">Tamaño / Acciones</label>
                     <div class="d-flex gap-2">
-                      <button type="button" class="btn btn-secondary btn-sm w-100" id="btnResetForm"><?php echo getMsg('generales.accionLimpiar','Limpiar'); ?></button>
-                      <button type="submit" class="btn btn-primary btn-sm w-100" id="btnRegistrarVersion" disabled><?php echo getMsg('generales.accionRegistrar','Registrar'); ?></button>
+                      <button type="button" class="btn btn-secondary btn-sm w-100" id="btnResetForm">Limpiar</button>
+                      <button type="submit" class="btn btn-primary btn-sm w-100" id="btnRegistrarVersion" disabled>Registrar</button>
                     </div>
                   </div>
 
@@ -114,18 +114,18 @@ $systemConfig = getSystemConfig();
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header bg-info text-white">
-        <h5 class="modal-title" id="infoModalVersionesLabel"><i class="bi bi-info-circle me-2"></i><?php echo getMsg('common.ayudaQuePuedesHacerAqui','¿Qué puedes hacer aquí?'); ?></h5>
+        <h5 class="modal-title" id="infoModalVersionesLabel"><i class="bi bi-info-circle me-2"></i>¿Qué puedes hacer aquí?</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <ul class="list-unstyled mb-0">
-          <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i><?php echo getMsg('views.documentos.versiones.help.item1', 'Buscar y seleccionar un documento desde el listado lateral'); ?></li>
-          <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i><?php echo getMsg('views.documentos.versiones.help.item2', 'Ver el historial de versiones y realizar acciones'); ?></li>
-          <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i><?php echo getMsg('views.documentos.versiones.help.item3', 'Registrar una nueva versión con archivo y número de versión'); ?></li>
+          <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Buscar y seleccionar un documento desde el listado lateral</li>
+          <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Ver el historial de versiones y realizar acciones</li>
+          <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Registrar una nueva versión con archivo y número de versión</li>
         </ul>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><i class="bi bi-x-circle me-1"></i><?php echo getMsg('common.cerrar','Cerrar'); ?></button>
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><i class="bi bi-x-circle me-1"></i>Cerrar</button>
       </div>
     </div>
   </div>
@@ -136,7 +136,7 @@ $systemConfig = getSystemConfig();
   <div class="modal-dialog modal-xl">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-eye me-2"></i><?php echo getMsg('views.documentos.versiones.modal.preview', 'Vista previa'); ?></h5>
+        <h5 class="modal-title"><i class="bi bi-eye me-2"></i>Vista previa</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body p-0" style="height:75vh;">
@@ -148,17 +148,17 @@ $systemConfig = getSystemConfig();
         <!-- Fallback Office Local -->
         <div id="previewFallback" class="w-100 h-100 d-none d-flex flex-column align-items-center justify-content-center text-center bg-light p-4">
             <i class="bi bi-file-earmark-text display-1 text-secondary mb-3 opacity-50"></i>
-            <h4 class="fw-bold text-dark mb-2"><?php echo getMsg('views.documentos.versiones.modal.preview_unavailable', 'Vista previa no disponible'); ?></h4>
+            <h4 class="fw-bold text-dark mb-2">Vista previa no disponible</h4>
             <p class="text-muted mb-4" id="previewFallbackMsg">
-                <?php echo getMsg('views.documentos.versiones.msg.fallback_office_local_static', 'La vista previa online de Microsoft requiere que el sitio sea público.<br>Como estás en una red local, no se puede usar el visor externo.'); ?>
+                La vista previa online de Microsoft requiere que el sitio sea público.<br>Como estás en una red local, no se puede usar el visor externo.
             </p>
             <button id="previewFallbackBtn" class="btn btn-primary px-4 py-2 rounded-pill shadow-sm">
-                <i class="bi bi-download me-2"></i><?php echo getMsg('views.documentos.versiones.btn.descargar_abrir', 'Descargar / Abrir'); ?>
+                <i class="bi bi-download me-2"></i>Descargar / Abrir
             </button>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?php echo getMsg('common.cerrar','Cerrar'); ?></button>
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
       </div>
     </div>
   </div>
@@ -171,8 +171,8 @@ $systemConfig = getSystemConfig();
       <div class="modal-body text-center">
         <p id="confirmMsg" class="mb-3"></p>
         <div class="d-flex justify-content-center gap-2">
-          <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?php echo getMsg('generales.accionCancelar','Cancelar'); ?></button>
-          <button class="btn btn-danger btn-sm" id="confirmOk"><?php echo getMsg('generales.accionConfirmar','Confirmar'); ?></button>
+          <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn btn-danger btn-sm" id="confirmOk">Confirmar</button>
         </div>
       </div>
     </div>
@@ -183,16 +183,7 @@ $systemConfig = getSystemConfig();
 (function(){
   const BASE = (window.BASE_URL || '<?php echo BASE_URL; ?>');
   const API = BASE + 'controllers/DocumentosController.php';
-  const I18N = {
-      label_documento: '<?php echo getMsg('views.documentos.versiones.label.documento', 'Documento'); ?>',
-      label_tipo: '<?php echo getMsg('views.documentos.versiones.label.tipo', 'Tipo'); ?>',
-      label_vigencia: '<?php echo getMsg('views.documentos.versiones.label.vigencia', 'Vigencia'); ?>',
-      label_alta: '<?php echo getMsg('views.documentos.versiones.label.alta', 'Alta'); ?>',
-      error_vacio: '<?php echo getMsg('views.documentos.versiones.error.cargar_vacio', 'No se pudo cargar versiones (respuesta vacía)'); ?>',
-      error_cargar: '<?php echo getMsg('views.documentos.versiones.error.cargar_generic', 'No se pudo cargar'); ?>',
-      descargar: '<?php echo getMsg('generales.accionDescargar', 'Descargar'); ?>',
-      preview: '<?php echo getMsg('views.documentos.versiones.btn.preview', 'Vista previa'); ?>'
-  };
+  // I18N removed - using hardcoded strings
   const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
   const ALLOWED_MIMES = [
     'application/pdf',
@@ -240,7 +231,7 @@ $systemConfig = getSystemConfig();
       body: new URLSearchParams({ accion: 'listar', q })
     }).then(res => {
       if (!res) {
-        if (listaDocumentos) listaDocumentos.innerHTML = '<div class="text-danger small p-2"><?php echo getMsg('views.documentos.versiones.error.vacia','Error de respuesta vacía.'); ?></div>';
+        if (listaDocumentos) listaDocumentos.innerHTML = '<div class="text-danger small p-2">Error de respuesta vacía.</div>';
         return;
       }
       if (res.success) {
@@ -249,12 +240,12 @@ $systemConfig = getSystemConfig();
         renderListaDocuments(documentosCache);
       } else {
         console.error('Error listar documentos', res);
-        if (listaDocumentos) listaDocumentos.innerHTML = '<div class="text-danger small p-2">Error: ' + escapeHtml(res.message||'<?php echo getMsg('views.documentos.versiones.error.cargar','Error al cargar'); ?>') + '</div>';
+        if (listaDocumentos) listaDocumentos.innerHTML = '<div class="text-danger small p-2">Error: ' + escapeHtml(res.message||'Error al cargar') + '</div>';
       }
       return documentosCache;
     }).catch(err => {
       console.error('Fetch error', err);
-      if (listaDocumentos) listaDocumentos.innerHTML = '<div class="text-danger small p-2"><?php echo getMsg('generales.errorConexion','Error de conexión.'); ?></div>';
+      if (listaDocumentos) listaDocumentos.innerHTML = '<div class="text-danger small p-2">Error de conexión.</div>';
     });
   }
 
@@ -263,7 +254,7 @@ $systemConfig = getSystemConfig();
     const frag = document.createDocumentFragment();
     listaDocumentos.innerHTML = '';
     if (!items || items.length === 0) {
-      listaDocumentos.innerHTML = '<div class="text-muted small"><?php echo getMsg('views.documentos.versiones.msg.noDocumentos','No hay documentos'); ?></div>';
+      listaDocumentos.innerHTML = '<div class="text-muted small">No hay documentos</div>';
       if (docCountBadge) { docCountBadge.textContent = '0'; }
       return;
     }
@@ -300,15 +291,15 @@ $systemConfig = getSystemConfig();
     if (!doc) return;
     seleccionado = doc;
     // UI updates
-    const displayName = doc.nombre_portal || doc.nombre_original || I18N.label_documento;
+    const displayName = doc.nombre_portal || doc.nombre_original || 'Documento';
     const secondaryName = doc.nombre_portal ? doc.nombre_original : '';
     
     docTitulo.innerHTML = `<span>${escapeHtml(displayName)}</span>
                            ${secondaryName ? `<small class="d-block text-muted h6 mt-1 mb-0">${escapeHtml(secondaryName)}</small>` : ''}`;
                            
-    docMeta.innerHTML = `<span class="me-2"><strong>${I18N.label_tipo}:</strong> ${escapeHtml(doc.tipo||'-')}</span>
-                         <span class="me-2"><strong>${I18N.label_vigencia}:</strong> ${doc.fecha_vigencia ? escapeHtml(doc.fecha_vigencia) : '—'}</span>
-                         <span><strong>${I18N.label_alta}:</strong> ${escapeHtml(doc.fecha_alta||'—')}</span>`;
+    docMeta.innerHTML = `<span class="me-2"><strong>Tipo:</strong> ${escapeHtml(doc.tipo||'-')}</span>
+                         <span class="me-2"><strong>Vigencia:</strong> ${doc.fecha_vigencia ? escapeHtml(doc.fecha_vigencia) : '—'}</span>
+                          <span><strong>Alta:</strong> ${escapeHtml(doc.fecha_alta||'—')}</span>`;
     // chips
     docChips.innerHTML = '';
     const chip = document.createElement('span'); chip.className='badge bg-light text-secondary border me-1'; chip.textContent = `ID ${doc.id_documento}`; docChips.appendChild(chip);
@@ -335,7 +326,7 @@ $systemConfig = getSystemConfig();
           <div class="spinner-border text-primary" role="status">
               <span class="visually-hidden">Cargando...</span>
           </div>
-          <p class="mt-2 text-muted"><?php echo getMsg('views.documentos.versiones.msg.cargandoHistorial','Cargando historial...'); ?></p>
+          <p class="mt-2 text-muted">Cargando historial...</p>
       </div>`;
 
     return safeFetch(API, { method:'POST', body: fd })
@@ -348,23 +339,23 @@ $systemConfig = getSystemConfig();
             const list = (res.data && Array.isArray(res.data.versiones)) ? res.data.versiones : ((Array.isArray(res.data)) ? res.data : []);
             return renderVersiones(list);
         } else {
-            tablaVersiones.innerHTML = '<div class="text-danger small">Error: ' + escapeHtml(res.message||I18N.error_cargar) + '</div>';
+            tablaVersiones.innerHTML = '<div class="text-danger small">Error: ' + escapeHtml(res.message||'Error al cargar versiones.') + '</div>';
         }
       }).catch(err => {
         console.error(err);
-        tablaVersiones.innerHTML = '<div class="text-danger small"><?php echo getMsg('generales.errorConexion','Error de conexión al cargar versiones'); ?></div>';
+        tablaVersiones.innerHTML = '<div class="text-danger small">Error de conexión al cargar versiones</div>';
       });
   }
 
   // Render versions table
   function renderVersiones(list){
     if (!Array.isArray(list) || list.length===0) {
-      tablaVersiones.innerHTML = '<div class="text-muted small"><?php echo getMsg('views.documentos.versiones.msg.noVersiones','No hay versiones registradas para este documento.'); ?></div>';
+      tablaVersiones.innerHTML = '<div class="text-muted small">No hay versiones registradas para este documento.</div>';
       return;
     }
     let html = `<div class="table-responsive"><table class="table table-bordered table-hover table-sm align-middle" id="tablaVersionesTable">
       <thead><tr>
-        <th>ID</th><th><?php echo getMsg('views.documentos.versiones.tabla.version','Versión'); ?></th><th><?php echo getMsg('views.documentos.versiones.tabla.archivo','Archivo'); ?></th><th><?php echo getMsg('views.documentos.versiones.tabla.fecha','Fecha'); ?></th><th><?php echo getMsg('views.documentos.versiones.tabla.usuario','Usuario'); ?></th><th class="text-center"><?php echo getMsg('generales.tabla.acciones','Acciones'); ?></th>
+        <th>ID</th><th>Versión</th><th>Archivo</th><th>Fecha</th><th>Usuario</th><th class="text-center">Acciones</th>
       </tr></thead><tbody>`;
     list.forEach(v => {
       const src = v.ruta_fisica ? (BASE + v.ruta_fisica.replace(/^\//,'')) : '';
@@ -376,8 +367,8 @@ $systemConfig = getSystemConfig();
         <td>${escapeHtml(v.usuario||'')}</td>
         <td class="text-center">
           <div class="d-flex gap-1 align-items-center justify-content-center text-nowrap" role="group" aria-label="Acciones">
-            ${src ? `<i class=\"bi bi-download text-primary cursor-pointer action-icon\" title=\"${I18N.descargar}\" data-bs-toggle=\"tooltip\" data-action=\"descargar\" data-src=\"${src}\"></i>` : ''}
-            ${src && src.toLowerCase().endsWith('.pdf') ? `<i class=\"bi bi-eye text-secondary cursor-pointer action-icon\" title=\"${I18N.preview}\" data-bs-toggle=\"tooltip\" data-action=\"preview\" data-src=\"${src}\"></i>` : ''}
+            ${src ? `<i class=\"bi bi-download text-primary cursor-pointer action-icon\" title=\"Descargar\" data-bs-toggle=\"tooltip\" data-action=\"descargar\" data-src=\"${src}\"></i>` : ''}
+            ${src && src.toLowerCase().endsWith('.pdf') ? `<i class=\"bi bi-eye text-secondary cursor-pointer action-icon\" title=\"Vista previa\" data-bs-toggle=\"tooltip\" data-action=\"preview\" data-src=\"${src}\"></i>` : ''}
           </div>
         </td>
       </tr>`;
@@ -533,15 +524,17 @@ $systemConfig = getSystemConfig();
                 cargarVersiones(idHidden.value);
                 // tal vez recargar docs para actualizar version badge?
                 cargarDocs();
+                if (typeof ModalHandler !== 'undefined') { ModalHandler.success('Versión registrada correctamente'); }
             } else {
-                alert('Error: ' + (res.message || 'No se pudo registrar la versión'));
+                const msg = (res && res.message) ? res.message : 'No se pudo registrar la versión';
+                if (typeof ModalHandler !== 'undefined') { ModalHandler.error(msg); } else { alert('Error: ' + msg); }
             }
         })
         .catch(err => {
             console.error(err);
             btnRegistrar.disabled = false;
             btnRegistrar.innerHTML = originalText;
-            alert('Error de conexión.');
+            if (typeof ModalHandler !== 'undefined') { ModalHandler.error('Error de conexión o servidor'); } else { alert('Error de conexión.'); }
         });
   });
 

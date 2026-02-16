@@ -32,13 +32,9 @@ checkMaintenanceMode();
 <body>
     <div class="recovery-container">
         <div class="recovery-header">
-            <img class="max-w-120 h-auto" src="<?php echo BASE_URL; ?>assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_sistema.png'; ?>" alt="<?php echo $systemConfig['nombre_sistema'] ?? 'Sistema'; ?> Logo">
+            <img class="img-fluid" style="height: auto; max-height: 96px; width: auto;" src="<?php echo BASE_URL; ?>assets/img/<?php echo $systemConfig['logo_sistema'] ?? 'logo_sistema.png'; ?>" alt="<?php echo $systemConfig['nombre_sistema'] ?? 'Sistema'; ?> Logo">
             <h2>Recuperar Contraseña</h2>
-            <p>Ingresa tu número de usuario registrado</p>
-        </div>
-
-        <div class="instructions">
-            <i class="bi bi-info-circle"></i> En breve recibirás en tu correo electrónico registrado los nuevos datos de acceso. Por favor revisa tu bandeja de entrada y, si no lo encuentras, la carpeta de spam.
+            <p class="text-muted">Ingresa tu número de usuario para recibir tus credenciales por correo.</p>
         </div>
 
         <form id="recoveryForm" action="../../controllers/RecoveryController.php" method="post">
@@ -69,7 +65,7 @@ checkMaintenanceMode();
         document.addEventListener('DOMContentLoaded', function() {
             // Mostrar mensaje de éxito si viene de envío exitoso
             <?php if (isset($_GET['sent']) && $_GET['sent'] == 1): ?>
-                ModalHandler.success('Se han enviado las nuevas credenciales a tu correo electrónico.');
+                ModalHandler.success('Si el usuario existe, se enviarán las credenciales al correo registrado.');
             <?php endif; ?>
             
             // Manejar el envío del formulario con AJAX
@@ -123,7 +119,7 @@ checkMaintenanceMode();
                     recoverySpinner.style.display = 'none';
                     
                     // Mostrar modal de error
-                    ModalHandler.error('Error al procesar la solicitud. Inténtelo de nuevo.');
+                    ModalHandler.error('Ocurrió un error al procesar la solicitud');
                     console.error('Error:', error);
                 });
             });

@@ -11,15 +11,15 @@ $isAdmin = (intval($rolId) === 1 || strtolower((string)$nombreRol) === 'administ
     <div class="row">
         <div class="col-12">
             <div class="d-flex align-items-center mb-3">
-                <h2 class="mb-0 me-2"><i class="bi bi-files"></i> <?php echo getMsg('views.documentos.index.titulo','Documentos'); ?></h2>
-                <button type="button" class="btn btn-link p-0 text-info" data-bs-toggle="modal" data-bs-target="#infoModalDocumentos" title="<?php echo getMsg('common.ayudaQuePuedesHacerAqui','¿Qué puedes hacer aquí?'); ?>">
+                <h2 class="mb-0 me-2"><i class="bi bi-files"></i> Documentos</h2>
+                <button type="button" class="btn btn-link p-0 text-info" data-bs-toggle="modal" data-bs-target="#infoModalDocumentos" title="¿Qué puedes hacer aquí?">
                     <i class="bi bi-info-circle fs-5"></i>
                 </button>
                 <button type="button" class="btn btn-primary ms-2" id="btnNuevoDoc" onclick="abrirModalDocumento()">
-                    <i class="bi bi-upload me-2"></i><?php echo getMsg('views.documentos.index.btnNuevo','Nuevo documento'); ?>
+                    <i class="bi bi-upload me-2"></i> Nuevo documento
                 </button>
             </div>
-            <p class="text-muted mb-4"><?php echo getMsg('views.documentos.index.descripcion','Gestiona documentos, versiones y metadatos.'); ?></p>
+            <p class="text-muted mb-4">Gestiona documentos, versiones y metadatos.</p>
             <div class="card mt-3">
                 <div class="card-header">
                     <h5 class="card-title mb-0">Listado</h5>
@@ -30,7 +30,7 @@ $isAdmin = (intval($rolId) === 1 || strtolower((string)$nombreRol) === 'administ
                             <div class="spinner-border text-primary" role="status">
                                 <span class="visually-hidden">Cargando...</span>
                             </div>
-                            <p class="mt-2 text-muted"><?php echo getMsg('views.documentos.index.msg.cargando', 'Cargando documentos...'); ?></p>
+                            <p class="mt-2 text-muted">Cargando documentos...</p>
                         </div>
                     </div>
                 </div>
@@ -44,19 +44,19 @@ $isAdmin = (intval($rolId) === 1 || strtolower((string)$nombreRol) === 'administ
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="modalGestionCarpetasLabel"><i class="bi bi-folder me-2"></i><?php echo getMsg('views.documentos.carpetas.titulo','Gestionar Carpetas'); ?></h5>
+                <h5 class="modal-title" id="modalGestionCarpetasLabel"><i class="bi bi-folder me-2"></i>Gestionar Carpetas</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form id="formNuevaCarpeta" class="mb-3">
                     <div class="input-group mb-2">
-                        <input type="text" class="form-control form-control-sm" name="nombre" placeholder="<?php echo getMsg('views.documentos.carpetas.placeholderNombre','Nombre nueva carpeta'); ?>" required>
-                        <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> <?php echo getMsg('generales.accionCrear','Crear'); ?></button>
+                        <input type="text" class="form-control form-control-sm" name="nombre" placeholder="Nombre nueva carpeta" required>
+                        <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Crear</button>
                     </div>
                     <div class="input-group input-group-sm">
-                        <span class="input-group-text bg-light"><?php echo getMsg('views.documentos.carpetas.dentroDe','Dentro de:'); ?></span>
+                        <span class="input-group-text bg-light">Dentro de:</span>
                         <select class="form-select form-select-sm" name="parent_id" id="newFolderParent">
-                            <option value=""><?php echo getMsg('views.documentos.carpetas.raiz','(Raíz)'); ?></option>
+                            <option value="">(Raíz)</option>
                         </select>
                     </div>
                 </form>
@@ -65,13 +65,15 @@ $isAdmin = (intval($rolId) === 1 || strtolower((string)$nombreRol) === 'administ
                 </div>
             </div>
             <div class="modal-footer">
-                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?php echo getMsg('generales.accionCerrar','Cerrar'); ?></button>
+                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
             </div>
         </div>
     </div>
 </div>
 <script>
 window.buildFolderOptions = (flatList, parentId = null, level = 0) => {
+    if (!Array.isArray(flatList)) return ''; // Fix for TypeError: flatList.filter is not a function
+    
     let html = '';
     const children = flatList.filter(item => {
         const p = item.parent_id;
@@ -105,8 +107,8 @@ window.abrirGestionCarpetas = function(){
          if (typeof window.cargarCatalogos !== 'function') return;
          window.cargarCatalogos().then(j => {
              if(!j || !j.success || !j.data) return;
-             const carpetas = j.data || [];
-             const opts = '<option value="" selected><?php echo getMsg('views.documentos.carpetas.sinCarpeta','Sin carpeta'); ?></option>' + window.buildFolderOptions(carpetas);
+             const carpetas = j.data.carpetas || [];
+             const opts = '<option value="" selected>Sin carpeta</option>' + window.buildFolderOptions(carpetas);
              const s1 = document.getElementById('docCarpeta');
              const s2 = document.getElementById('editCarpeta');
              if(s1) { const v = s1.value; s1.innerHTML = opts; s1.value = v; }
@@ -123,7 +125,7 @@ window.abrirGestionCarpetas = function(){
         });
 
         if (children.length === 0 && depth === 0 && flatList.length === 0) {
-            return '<div class="text-center p-3 text-muted small"><?php echo getMsg('views.documentos.carpetas.noCarpetas','No hay carpetas creadas'); ?></div>';
+            return '<div class="text-center p-3 text-muted small">No hay carpetas creadas</div>';
         }
 
         children.forEach(c => {
@@ -155,7 +157,7 @@ window.abrirGestionCarpetas = function(){
                 lista.innerHTML = buildFolderList(j.data);
                 // Update parent select in create form
                 if(parentSel) {
-                    parentSel.innerHTML = '<option value=""><?php echo getMsg('views.documentos.carpetas.raiz','(Raíz)'); ?></option>' + window.buildFolderOptions(j.data);
+                    parentSel.innerHTML = '<option value="">(Raíz)</option>' + window.buildFolderOptions(j.data);
                 }
             } else {
                 lista.innerHTML = '<div class="text-danger p-3 small">Error al cargar</div>';
@@ -181,7 +183,7 @@ window.abrirGestionCarpetas = function(){
     };
 
     window.eliminarCarpeta = (id) => {
-        if(!confirm('<?php echo getMsg('views.documentos.carpetas.confirmarEliminar','¿Eliminar esta carpeta? Si tiene subcarpetas, podrían quedar huérfanas.'); ?>')) return;
+        if(!confirm('¿Eliminar esta carpeta? Si tiene subcarpetas, podrían quedar huérfanas.')) return;
         const fd = new URLSearchParams({ accion:'eliminar', id: id });
         const urlSec = (window.BASE_URL || '<?php echo BASE_URL; ?>') + 'controllers/DocumentosCarpetaController.php';
         standardFetch(urlSec, { method:'POST', body: fd }).then(j => {
@@ -205,67 +207,75 @@ window.abrirGestionCarpetas = function(){
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="modalNuevoDocumentoLabel"><i class="bi bi-upload me-2"></i><?php echo getMsg('views.documentos.index.modal.nuevo','Nuevo documento'); ?></h5>
+                <h5 class="modal-title" id="modalNuevoDocumentoLabel"><i class="bi bi-upload me-2"></i>Nuevo documento</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <form id="formNuevoDocumento" enctype="multipart/form-data">
+            <form id="formNuevoDocumento" enctype="multipart/form-data" novalidate>
                 <div class="modal-body py-2">
+                    <div id="newDocAlert" class="alert alert-danger d-none py-1 px-2 small mb-2"></div>
                     <div class="row">
                         <!-- Columna Izquierda: Formulario -->
                         <div class="col-lg-8 border-end">
                             <div class="row g-2 mb-2">
                                 <div class="col-md-7">
-                                    <label class="form-label small mb-1"><?php echo getMsg('generales.form.archivo','Archivo'); ?></label>
+                                    <label class="form-label small mb-1">Archivo</label>
                                     <input type="file" class="form-control form-control-sm" name="archivo" required />
+                                    <div class="invalid-feedback">Por favor seleccione un archivo.</div>
                                 </div>
                                 <div class="col-md-5">
-                                    <label class="form-label small mb-1"><?php echo getMsg('views.documentos.index.form.vigencia','Fecha de vigencia'); ?></label>
+                                    <label class="form-label small mb-1">Fecha de vigencia</label>
                                     <input type="datetime-local" class="form-control form-control-sm" name="fecha_vigencia" />
                                 </div>
                             </div>
                             
                             <div class="mb-2">
-                                <label class="form-label small mb-1"><?php echo getMsg('views.documentos.index.form.nombrePortal','Nombre Visual (Portal)'); ?></label>
+                                <label class="form-label small mb-1">Nombre Visual (Portal)</label>
                                 <input type="text" class="form-control form-control-sm" name="nombre_portal" placeholder="Nombre corto" />
-                                <div class="form-text" style="font-size: 0.75rem; margin-top: 2px;"><?php echo getMsg('views.documentos.index.form.nombrePortalHelp','Si vacío, usa nombre original.'); ?></div>
+                                <div class="form-text" style="font-size: 0.75rem; margin-top: 2px;">Si vacío, usa nombre original.</div>
                             </div>
 
                             <div class="row g-2 mb-2">
                                 <div class="col-md-6">
-                                    <label class="form-label small mb-1"><?php echo getMsg('generales.form.tipo','Tipo'); ?></label>
+                                    <label class="form-label small mb-1">Tipo</label>
                                     <select class="form-select form-select-sm" name="id_tipo" id="docTipo" required>
-                                        <option value="" selected><?php echo getMsg('generales.form.seleccione','Seleccione...'); ?></option>
+                                        <option value="" selected>Seleccione...</option>
                                     </select>
+                                    <div class="invalid-feedback">Seleccione un tipo.</div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label small mb-1"><?php echo getMsg('generales.form.estado','Estado'); ?></label>
+                                    <label class="form-label small mb-1">Estado</label>
                                     <select class="form-select form-select-sm" name="id_estado" id="docEstado" required>
-                                        <option value="" selected><?php echo getMsg('generales.form.seleccione','Seleccione...'); ?></option>
+                                        <option value="" selected>Seleccione...</option>
                                     </select>
+                                    <div class="invalid-feedback">Seleccione un estado.</div>
                                 </div>
                             </div>
                             <div class="mb-2">
                                  <div class="form-check">
                                     <input class="form-check-input" type="checkbox" name="destacado" id="newDestacado" value="1" <?php echo $isAdmin ? '' : 'disabled'; ?>>
-                                    <label class="form-check-label small" for="newDestacado"><?php echo getMsg('views.documentos.index.form.carrusel','Carrusel (Imágenes)'); ?></label>
+                                    <label class="form-check-label small" for="newDestacado">Destacados (Imágenes)</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="comunicado" id="newComunicado" value="1" <?php echo $isAdmin ? '' : 'disabled'; ?>>
+                                    <label class="form-check-label small" for="newComunicado">Comunicados (Imágenes/Videos)</label>
                                 </div>
                             </div>
 
                             <div class="mb-2">
-                                <label class="form-label small mb-1"><?php echo getMsg('views.documentos.index.form.carpeta','Carpeta de archivo'); ?></label>
+                                <label class="form-label small mb-1">Carpeta de archivo</label>
                                 <div class="input-group input-group-sm">
                                     <span class="input-group-text"><i class="bi bi-folder2-open"></i></span>
                                     <select class="form-select" name="id_carpeta" id="docCarpeta">
-                                        <option value="" selected><?php echo getMsg('views.documentos.carpetas.sinCarpeta','Sin carpeta'); ?></option>
+                                        <option value="" selected>Sin carpeta</option>
                                     </select>
-                                    <button class="btn btn-outline-primary" type="button" onclick="abrirGestionCarpetas()" title="<?php echo getMsg('views.documentos.carpetas.titulo','Gestionar Carpetas'); ?>">
+                                    <button class="btn btn-outline-primary" type="button" onclick="abrirGestionCarpetas()" title="Gestionar Carpetas">
                                         <i class="bi bi-plus-circle me-1"></i>
                                     </button>
                                 </div>
                             </div>
 
                             <div class="mb-2">
-                                <label class="form-label small mb-1"><?php echo getMsg('generales.form.descripcion','Descripción'); ?></label>
+                                <label class="form-label small mb-1">Descripción</label>
                                 <textarea class="form-control form-control-sm" name="descripcion" rows="2"></textarea>
                             </div>
                         </div>
@@ -275,15 +285,22 @@ window.abrirGestionCarpetas = function(){
                             <div class="card bg-light border-0 h-100">
                                 <div class="card-body p-2 d-flex flex-column">
                                     <div class="d-flex align-items-center justify-content-between mb-2">
-                                        <label class="form-label small mb-0 fw-bold"><?php echo getMsg('views.documentos.index.form.visibilidad','Visibilidad'); ?></label>
+                                        <label class="form-label small mb-0 fw-bold">Visibilidad <span class="text-danger">*</span></label>
                                         <div class="form-check form-switch m-0">
                                             <input class="form-check-input" type="checkbox" name="es_publico" id="newEsPublico" value="1">
-                                            <label class="form-check-label small" for="newEsPublico"><?php echo getMsg('views.documentos.index.form.publico','Público (Todos)'); ?></label>
+                                            <label class="form-check-label small" for="newEsPublico">Público (Todos)</label>
                                         </div>
                                     </div>
-                                    <label class="form-label small mb-1 text-muted"><?php echo getMsg('views.documentos.index.form.rolesAcceso','Roles con acceso:'); ?></label>
+                                    <label class="form-label small mb-1 text-muted">Roles con acceso:</label>
                                     <div id="newRolesContainer" class="border rounded bg-white p-2 flex-grow-1" style="overflow-y: auto; min-height: 200px;">
-                                        <div class="text-muted small text-center"><?php echo getMsg('generales.cargando','Cargando...'); ?></div>
+                                        <div class="text-muted small text-center">Cargando...</div>
+                                    </div>
+                                    <div id="newRolesFeedback" class="text-danger small mt-1 d-none">
+                                        <i class="bi bi-exclamation-circle me-1"></i>Debe seleccionar al menos un rol o marcar como público.
+                                    </div>
+                                    <div class="form-check mt-2">
+                                        <input class="form-check-input" type="checkbox" id="newPermitirDescarga">
+                                        <label class="form-check-label small" for="newPermitirDescarga">Permitir descarga</label>
                                     </div>
                                 </div>
                             </div>
@@ -291,8 +308,8 @@ window.abrirGestionCarpetas = function(){
                     </div>
                 </div>
                 <div class="modal-footer py-1">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?php echo getMsg('generales.accionCancelar','Cancelar'); ?></button>
-                    <button type="submit" class="btn btn-primary btn-sm"><?php echo getMsg('generales.accionGuardar','Guardar'); ?></button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
                 </div>
             </form>
         </div>
@@ -303,18 +320,18 @@ window.abrirGestionCarpetas = function(){
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-info text-white">
-                <h5 class="modal-title" id="infoModalDocumentosLabel"><i class="bi bi-info-circle me-2"></i><?php echo getMsg('common.ayudaQuePuedesHacerAqui','¿Qué puedes hacer aquí?'); ?></h5>
+                <h5 class="modal-title" id="infoModalDocumentosLabel"><i class="bi bi-info-circle me-2"></i>¿Qué puedes hacer aquí?</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <ul class="list-unstyled mb-0">
-                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i><?php echo getMsg('views.documentos.index.ayuda.subir','Subir nuevos documentos y asignar metadatos'); ?></li>
-                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i><?php echo getMsg('views.documentos.index.ayuda.consultar','Consultar listado y estado de documentos'); ?></li>
-                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i><?php echo getMsg('views.documentos.index.ayuda.gestionar','Gestionar versiones y vigencias'); ?></li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Subir nuevos documentos y asignar metadatos</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Consultar listado y estado de documentos</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Gestionar versiones y vigencias</li>
                 </ul>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal"><?php echo getMsg('common.entendido','Entendido'); ?></button>
+                <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Entendido</button>
             </div>
         </div>
     </div>
@@ -324,7 +341,7 @@ window.abrirGestionCarpetas = function(){
   <div class="modal-dialog modal-xl modal-fullscreen-md-down">
     <div class="modal-content border-0 shadow-lg rounded-4">
       <div class="modal-header border-0 pb-0">
-        <h5 class="modal-title fw-bold"><?php echo getMsg('views.documentos.index.modal.vistaPrevia','Vista Previa'); ?></h5>
+        <h5 class="modal-title fw-bold">Vista Previa</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body p-0" style="height: 85vh;">
@@ -336,19 +353,19 @@ window.abrirGestionCarpetas = function(){
           <!-- Fallback para Office Local -->
           <div id="visorFallback" class="w-100 h-100 d-none d-flex flex-column align-items-center justify-content-center text-center bg-light p-4">
               <i class="bi bi-file-earmark-text display-1 text-secondary mb-3 opacity-50"></i>
-              <h4 class="fw-bold text-dark mb-2"><?php echo getMsg('views.documentos.index.preview.noDisponible','Vista previa no disponible'); ?></h4>
+              <h4 class="fw-bold text-dark mb-2">Vista previa no disponible</h4>
               <p class="text-muted mb-4" id="visorFallbackMsg">
-                  <?php echo getMsg('views.documentos.index.preview.officeMsg','La vista previa online de Microsoft requiere que el sitio sea público.<br>Como estás en una red local, no se puede usar el visor externo.'); ?>
+                  La vista previa online de Microsoft requiere que el sitio sea público.<br>Como estás en una red local, no se puede usar el visor externo.
               </p>
               <button id="visorFallbackBtn" class="btn btn-primary px-4 py-2 rounded-pill shadow-sm">
-                  <i class="bi bi-download me-2"></i><?php echo getMsg('generales.accionDescargarAbrir','Descargar / Abrir'); ?>
+                  <i class="bi bi-download me-2"></i>Descargar / Abrir
               </button>
           </div>
 
           <!-- Contenedor Video -->
           <div id="visorVideoContainer" class="w-100 h-100 d-none bg-black d-flex align-items-center justify-content-center">
               <video id="visorVideoPlayer" controls class="w-100 h-100" style="max-height: 85vh;">
-                  <?php echo getMsg('generales.video.noSoporte','Tu navegador no soporta video HTML5.'); ?>
+                  Tu navegador no soporta video HTML5.
               </video>
           </div>
       </div>
@@ -358,25 +375,21 @@ window.abrirGestionCarpetas = function(){
 
 <script>
 (function(){
-    const I18N = {
-        error_eliminar: '<?php echo getMsg('generales.error.eliminar', 'No se pudo eliminar'); ?>',
-        error_actualizar: '<?php echo getMsg('generales.error.actualizar', 'No se pudo actualizar'); ?>',
-        fallback_office_local: '<?php echo getMsg('views.documentos.dashboard.modal.preview_fallback_local', 'La vista previa online de Microsoft requiere que el sitio sea público.<br>Como estás en una red local ({hostname}), no se puede usar el visor externo.<br><small class="text-muted">El archivo se descargará o abrirá según la configuración de tu equipo.</small>'); ?>'
-    };
+    // I18N removed
     const getControllerPath = () => 'controllers/DocumentosController.php';
     const url = getControllerPath();
     const IS_ADMIN = <?php echo $isAdmin ? 'true' : 'false'; ?>;
     const renderListado = (data) => {
         const cont = document.getElementById('tablaDocumentos');
         const H = { 
-            id: '<?php echo getMsg('generales.tabla.id','#'); ?>', 
-            nombre: '<?php echo getMsg('generales.tabla.nombre','Nombre'); ?>', 
-            tipo: '<?php echo getMsg('generales.tabla.tipo','Tipo'); ?>', 
-            estado: '<?php echo getMsg('generales.tabla.estatus','Estatus'); ?>', 
-            version: '<?php echo getMsg('views.documentos.index.tabla.version','Versión'); ?>', 
-            alta: '<?php echo getMsg('views.documentos.index.tabla.alta','Alta'); ?>', 
-            vigencia: '<?php echo getMsg('views.documentos.index.tabla.vigencia','Vigencia'); ?>', 
-            acciones: '<?php echo getMsg('generales.tabla.acciones','Acciones'); ?>' 
+            id: '#', 
+            nombre: 'Nombre', 
+            tipo: 'Tipo', 
+            estado: 'Estatus', 
+            version: 'Versión', 
+            alta: 'Alta', 
+            vigencia: 'Vigencia', 
+            acciones: 'Acciones' 
         };
         let html = `
             <div class="table-responsive">
@@ -405,41 +418,48 @@ window.abrirGestionCarpetas = function(){
             const estRaw = estVal.toLowerCase();
             let estClass = 'status-dot--inactive';
             let labelClass = 'text-muted';
-            const EST = (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.estatus) || {};
-            let estLabel = d.estado || (EST.desconocido || 'Desconocido');
-            if (estVal === 'A' || estRaw.startsWith('act')) { estClass = 'status-dot--active'; labelClass = 'text-success'; }
-            else if (estVal === 'D' || estRaw.startsWith('desact') || estRaw.startsWith('ina')) { estClass = 'status-dot--disabled'; labelClass = 'text-warning'; }
-            else if (estVal === 'B' || estRaw.startsWith('elim') || estRaw.startsWith('baj')) { estClass = 'status-dot--inactive'; labelClass = 'text-danger'; }
-            if (estVal === 'A' || estRaw.startsWith('act')) { estLabel = EST.activo || 'Activo'; }
-            else if (estVal === 'D' || estRaw.startsWith('desact') || estRaw.startsWith('ina')) { estLabel = EST.desactivado || 'Desactivado'; }
-            else if (estVal === 'B' || estRaw.startsWith('elim') || estRaw.startsWith('baj')) { estLabel = EST.eliminado || 'Eliminado'; }
-            const displayName = d.nombre_portal || d.nombre_original;
-            const secondaryName = d.nombre_portal ? d.nombre_original : '';
-            html += `
-                <tr>
-                    <td>${d.id_documento}</td>
-                    <td>
-                        <span class="d-block fw-semibold text-truncate" style="max-width:380px" title="${displayName}">${displayName}</span>
-                        ${secondaryName ? `<small class="d-block text-muted text-truncate" style="max-width:380px">${secondaryName}</small>` : ''}
-                    </td>
-                    <td>${d.tipo || ''}</td>
-                    <td>
-                      <div class="d-flex align-items-center">
-                        <span class="status-dot ${estClass}" data-bs-toggle="tooltip" title="${estLabel}" aria-label="${estLabel}"></span>
-                        <span class="status-dot__label small fw-semibold ${labelClass}">${estLabel}</span>
-                      </div>
-                    </td>
-                    <td><span class="text-truncate d-inline-block small" style="max-width: 100px;">${d.version || ''}</span></td>
-                    <td><span class="text-truncate d-inline-block small" style="max-width: 120px;">${d.fecha_alta || ''}</span></td>
-                    <td><span class="text-truncate d-inline-block small" style="max-width: 120px;">${d.fecha_vigencia || ''}</span></td>
-                    <td>
-                      <div class="d-flex gap-1 align-items-center justify-content-center text-nowrap" role="group" aria-label="Acciones">
-                        ${src ? `<i class=\"bi bi-download text-primary cursor-pointer action-icon\" title=\"Descargar\" data-action=\"descargar\" data-src=\"${src}\"></i>` : ''}
-                        ${(src && canPreview) ? `<i class=\"bi bi-eye text-secondary cursor-pointer action-icon\" title=\"Vista previa\" data-action=\"preview\" data-src=\"${src}&inline=1\" data-id=\"${d.id_documento}\"></i>` : ''}
-                        ${(src && isOffice) ? `<i class=\"bi bi-eye text-secondary cursor-pointer action-icon\" title=\"Vista previa (Navegador)\" data-action=\"preview_office\" data-src=\"${src}&inline=1\" data-id=\"${d.id_documento}\"></i>` : ''}
-                        ${(src && isVideo) ? `<i class=\"bi bi-play-circle text-secondary cursor-pointer action-icon\" title=\"Reproducir video\" data-action=\"preview_video\" data-src=\"${src}&inline=1\" data-id=\"${d.id_documento}\"></i>` : ''}
-                        <i class="bi bi-pencil text-primary cursor-pointer action-icon" title="Editar" data-action="editar" data-id="${d.id_documento}"></i>
-                        <i class="bi bi-clock-history text-muted cursor-pointer action-icon" title="Versiones" data-action="versiones" data-id="${d.id_documento}"></i>
+            // EST removed as MESSAGES is no longer used
+        let estLabel = d.estado || 'Desconocido';
+        if (estVal === 'A' || estRaw.startsWith('act')) { estClass = 'status-dot--active'; labelClass = 'text-success'; }
+        else if (estVal === 'D' || estRaw.startsWith('desact') || estRaw.startsWith('ina')) { estClass = 'status-dot--disabled'; labelClass = 'text-warning'; }
+        else if (estVal === 'B' || estRaw.startsWith('elim') || estRaw.startsWith('baj')) { estClass = 'status-dot--inactive'; labelClass = 'text-danger'; }
+        if (estVal === 'A' || estRaw.startsWith('act')) { estLabel = 'Activo'; }
+        else if (estVal === 'D' || estRaw.startsWith('desact') || estRaw.startsWith('ina')) { estLabel = 'Desactivado'; }
+        else if (estVal === 'B' || estRaw.startsWith('elim') || estRaw.startsWith('baj')) { estLabel = 'Eliminado'; }
+        const displayName = d.nombre_portal || d.nombre_original;
+        const secondaryName = d.nombre_portal ? d.nombre_original : '';
+        let permitirDescarga = true;
+        try {
+          const p = d && typeof d.permisos === 'string' ? JSON.parse(d.permisos) : (d && typeof d.permisos === 'object' ? d.permisos : null);
+          if (p && Object.prototype.hasOwnProperty.call(p, 'descarga')) {
+            permitirDescarga = parseInt(p.descarga) === 1;
+          }
+        } catch(_){}
+        html += `
+            <tr>
+                <td>${d.id_documento}</td>
+                <td>
+                    <span class="d-block fw-semibold text-truncate" style="max-width:380px" title="${displayName}">${displayName}</span>
+                    ${secondaryName ? `<small class="d-block text-muted text-truncate" style="max-width:380px">${secondaryName}</small>` : ''}
+                </td>
+                <td>${d.tipo || ''}</td>
+                <td>
+                  <div class="d-flex align-items-center">
+                    <span class="status-dot ${estClass}" data-bs-toggle="tooltip" title="${estLabel}" aria-label="${estLabel}"></span>
+                    <span class="status-dot__label small fw-semibold ${labelClass}">${estLabel}</span>
+                  </div>
+                </td>
+                <td><span class="text-truncate d-inline-block small" style="max-width: 100px;">${d.version || ''}</span></td>
+                <td><span class="text-truncate d-inline-block small" style="max-width: 120px;">${d.fecha_alta || ''}</span></td>
+                <td><span class="text-truncate d-inline-block small" style="max-width: 120px;">${d.fecha_vigencia || ''}</span></td>
+                <td>
+                  <div class="d-flex gap-1 align-items-center justify-content-center text-nowrap" role="group" aria-label="Acciones">
+                    ${src && permitirDescarga ? `<i class=\"bi bi-download text-primary cursor-pointer action-icon\" title=\"Descargar\" data-action=\"descargar\" data-src=\"${src}\"></i>` : ''}
+                    ${(src && canPreview) ? `<i class=\"bi bi-eye text-secondary cursor-pointer action-icon\" title=\"Vista previa\" data-action=\"preview\" data-src=\"${src}&inline=1\" data-id=\"${d.id_documento}\"></i>` : ''}
+                    ${(src && isOffice) ? `<i class=\"bi bi-eye text-secondary cursor-pointer action-icon\" title=\"Vista previa (Navegador)\" data-action=\"preview_office\" data-src=\"${src}&inline=1\" data-id=\"${d.id_documento}\"></i>` : ''}
+                    ${(src && isVideo) ? `<i class=\"bi bi-play-circle text-secondary cursor-pointer action-icon\" title=\"Reproducir video\" data-action=\"preview_video\" data-src=\"${src}&inline=1\" data-id=\"${d.id_documento}\"></i>` : ''}
+                    <i class="bi bi-pencil text-primary cursor-pointer action-icon" title="Editar" data-action="editar" data-id="${d.id_documento}"></i>
+                    <i class="bi bi-clock-history text-muted cursor-pointer action-icon" title="Versiones" data-action="versiones" data-id="${d.id_documento}"></i>
                         <i class="bi bi-trash text-danger cursor-pointer action-icon" title="Eliminar" data-action="eliminar" data-id="${d.id_documento}"></i>
                       </div>
                     </td>
@@ -600,17 +620,17 @@ window.abrirGestionCarpetas = function(){
                 const confirmarEliminar = () => {
                     const fd = new URLSearchParams({ accion:'eliminar', id_documento: String(id) });
                     standardFetch(url, { method:'POST', body: fd })
-                        .then(j => { if (j && j.success) listarDocumentos(); else { ModalHandler.error((j && j.message) || I18N.error_eliminar); } });
+                        .then(j => { if (j && j.success) listarDocumentos(); else { ModalHandler.error((j && j.message) || 'Error al eliminar el documento.'); } });
                 };
                 if (typeof ModalHandler !== 'undefined') {
                     ModalHandler.confirm(
-                        '<?php echo getMsg('generales.modal.confirmarEliminacionTitulo','Confirmar eliminación'); ?>', 
-                        '<?php echo getMsg('generales.modal.confirmarEliminacionMensaje','¿Deseas eliminar este registro?<br><small class="text-muted">Esta acción no se puede deshacer.</small>'); ?>', 
+                        'Confirmar eliminación', 
+                        '¿Deseas eliminar este registro?<br><small class="text-muted">Esta acción no se puede deshacer.</small>', 
                         'warning', 
                         confirmarEliminar
                     );
                 } else {
-                    if (window.confirm('<?php echo getMsg('generales.modal.confirmarEliminacionSimple','¿Eliminar este registro?'); ?>')) { confirmarEliminar(); }
+                    if (window.confirm('¿Eliminar este registro?')) { confirmarEliminar(); }
                 }
                 return;
             }
@@ -618,6 +638,13 @@ window.abrirGestionCarpetas = function(){
             if (elEdit) {
                 const id = parseInt(elEdit.getAttribute('data-id'));
                 const doc = (documentosCache||[]).find(d => parseInt(d.id_documento) === id) || {};
+                let permitirDescarga = true;
+                try {
+                  const p = doc && typeof doc.permisos === 'string' ? JSON.parse(doc.permisos) : (doc && typeof doc.permisos === 'object' ? doc.permisos : null);
+                  if (p && Object.prototype.hasOwnProperty.call(p, 'descarga')) {
+                    permitirDescarga = parseInt(p.descarga) === 1;
+                  }
+                } catch(_){}
                 abrirModalEditarDocumento({
                   id: id,
                   nombre: doc.nombre_original || '',
@@ -629,9 +656,11 @@ window.abrirGestionCarpetas = function(){
                   descripcion: doc.descripcion || '',
                   esPublico: parseInt(doc.es_publico || 0) === 1,
                   destacado: parseInt(doc.destacado || 0) === 1,
+                  comunicado: parseInt(doc.comunicado || 0) === 1,
                   idCarpeta: parseInt(doc.id_carpeta || 0) || 0,
                   rutaFisica: doc.ruta_fisica || '',
-                  nombreOriginal: doc.nombre_original || ''
+                  nombreOriginal: doc.nombre_original || '',
+                  permitirDescarga: permitirDescarga
                 });
                 return;
             }
@@ -668,7 +697,7 @@ window.abrirGestionCarpetas = function(){
     const renderRolesCheckboxes = (container, roles, selectedIds = []) => {
         if(!container) return;
         if(!roles || roles.length === 0) {
-            container.innerHTML = '<div class="text-muted small text-center"><?php echo getMsg('views.documentos.index.roles.vacio','No hay roles disponibles'); ?></div>';
+            container.innerHTML = '<div class="text-muted small text-center">No hay roles disponibles</div>';
             return;
         }
         container.innerHTML = roles.map(r => `
@@ -687,6 +716,14 @@ window.abrirGestionCarpetas = function(){
         const form = document.getElementById('formNuevoDocumento');
         if (form) {
             form.reset();
+            form.classList.remove('was-validated');
+            // Reset custom alerts
+            const alertEl = document.getElementById('newDocAlert');
+            if(alertEl) { alertEl.classList.add('d-none'); alertEl.textContent = ''; }
+            const rolesFeedback = document.getElementById('newRolesFeedback');
+            if(rolesFeedback) rolesFeedback.classList.add('d-none');
+            const rolesCont = document.getElementById('newRolesContainer');
+            if(rolesCont) rolesCont.classList.remove('border-danger');
         }
         const tipoSel = document.getElementById('docTipo');
         const catSel = document.getElementById('docCategoria');
@@ -694,16 +731,17 @@ window.abrirGestionCarpetas = function(){
         const secSel = document.getElementById('docCarpeta');
         const fileInput = document.querySelector('#formNuevoDocumento input[type="file"][name="archivo"]');
         const carruselChk = document.getElementById('newDestacado');
+        const comunicadoChk = document.getElementById('newComunicado');
         const body = document.querySelector('#formNuevoDocumento .modal-body');
-        if (tipoSel) tipoSel.innerHTML = '<option value="" selected><?php echo getMsg('generales.form.seleccione','Seleccione...'); ?></option>';
-        if (estSel) estSel.innerHTML = '<option value="" selected><?php echo getMsg('generales.form.seleccione','Seleccione...'); ?></option>';
-        if (secSel) secSel.innerHTML = '<option value="" selected><?php echo getMsg('views.documentos.carpetas.sinCarpeta','Sin carpeta'); ?></option>';
+        if (tipoSel) tipoSel.innerHTML = '<option value="" selected>Seleccione...</option>';
+        if (estSel) estSel.innerHTML = '<option value="" selected>Seleccione...</option>';
+        if (secSel) secSel.innerHTML = '<option value="" selected>Sin carpeta</option>';
         if (body) {
             const prevWarning = body.querySelector('.alert.alert-warning');
             if (prevWarning) prevWarning.remove();
         }
         const rolesCont = document.getElementById('newRolesContainer');
-        if(rolesCont) rolesCont.innerHTML = '<div class="text-muted small text-center"><?php echo getMsg('generales.cargando','Cargando roles...'); ?></div>';
+        if(rolesCont) rolesCont.innerHTML = '<div class="text-muted small text-center">Cargando roles...</div>';
 
         bs.show();
         cargarCatalogos().then(j => {
@@ -712,14 +750,14 @@ window.abrirGestionCarpetas = function(){
             const fill = (selectId, items, idKey, labelKey) => {
                 const sel = document.getElementById(selectId);
                 if (!sel) return;
-                sel.innerHTML = '<option value="" selected><?php echo getMsg('generales.form.seleccione','Seleccione...'); ?></option>' + items.map(it => `<option value="${it[idKey]}">${it[labelKey]}</option>`).join('');
+                sel.innerHTML = '<option value="" selected>Seleccione...</option>' + items.map(it => `<option value="${it[idKey]}">${it[labelKey]}</option>`).join('');
             };
             fill('docTipo', tipos, 'id_tipo', 'nombre');
 
             fill('docEstado', estados, 'id_estado', 'nombre');
             if (secSel) {
                 // Use recursive builder for hierarchy
-                secSel.innerHTML = '<option value="" selected><?php echo getMsg('views.documentos.carpetas.sinCarpeta','Sin carpeta'); ?></option>' + window.buildFolderOptions(carpetas);
+                secSel.innerHTML = '<option value="" selected>Sin carpeta</option>' + window.buildFolderOptions(carpetas);
             }
             
             renderRolesCheckboxes(rolesCont, roles);
@@ -744,7 +782,7 @@ window.abrirGestionCarpetas = function(){
             const submitBtn = document.querySelector('#formNuevoDocumento button[type="submit"]');
             const warning = document.createElement('div');
             warning.className = 'alert alert-warning mt-3';
-            warning.textContent = '<?php echo getMsg('views.documentos.index.warning.configurarCatalogo','Antes de dar de alta documentos, configure Tipo y Estado en el catálogo.'); ?>';
+            warning.textContent = 'Antes de dar de alta documentos, configure Tipo y Estado en el catálogo.';
             
             if (tipos.length === 0 || estados.length === 0) {
                 if (submitBtn) submitBtn.disabled = true;
@@ -756,16 +794,23 @@ window.abrirGestionCarpetas = function(){
             if (focusEl) focusEl.focus();
         }).catch(() => {});
 
-        if (IS_ADMIN && carruselChk) {
+        if (IS_ADMIN && (carruselChk || comunicadoChk)) {
             carruselChk.checked = false;
             carruselChk.disabled = true;
+            if (comunicadoChk) { comunicadoChk.checked = false; comunicadoChk.disabled = true; }
             const isImageName = (name) => /\.(png|jpe?g|webp|gif|bmp)$/i.test(String(name || ''));
+            const isVideoName = (name) => /\.(mp4|mov|m4v|webm|ogg)$/i.test(String(name || ''));
             if (fileInput) {
                 fileInput.onchange = function() {
                     const f = fileInput.files && fileInput.files[0];
                     const ok = f && isImageName(f.name);
                     carruselChk.disabled = !ok;
                     if (!ok) carruselChk.checked = false;
+                    const okComm = f && (isImageName(f.name) || isVideoName(f.name));
+                    if (comunicadoChk) {
+                      comunicadoChk.disabled = !okComm;
+                      if (!okComm) comunicadoChk.checked = false;
+                    }
                 };
             }
         }
@@ -789,12 +834,20 @@ window.abrirGestionCarpetas = function(){
         document.getElementById('editVersion').value = info.versionTxt || '';
         document.getElementById('editFechaVigencia').value = info.vigenciaTxt || '';
         const destChk = document.getElementById('editDestacado');
+        const commChk = document.getElementById('editComunicado');
         if (destChk) { destChk.checked = !!info.destacado; }
-        if (IS_ADMIN && destChk) {
+        if (IS_ADMIN && (destChk || commChk)) {
             const isImageName = (name) => /\.(png|jpe?g|webp|gif|bmp)$/i.test(String(name || ''));
+            const isVideoName = (name) => /\.(mp4|mov|m4v|webm|m4v|ogg)$/i.test(String(name || ''));
             const canCarrusel = isImageName(info.rutaFisica) || isImageName(info.nombreOriginal) || isImageName(info.nombre);
             destChk.disabled = !canCarrusel;
             if (!canCarrusel) destChk.checked = false;
+            const canComm = isImageName(info.rutaFisica) || isImageName(info.nombreOriginal) || isImageName(info.nombre) || isVideoName(info.rutaFisica) || isVideoName(info.nombreOriginal) || isVideoName(info.nombre);
+            if (commChk) {
+              commChk.disabled = !canComm;
+              commChk.checked = !!info.comunicado && canComm;
+              if (!canComm) commChk.checked = false;
+            }
         }
         const tipoSel = document.getElementById('editTipo');
         const estSel = document.getElementById('editEstado');
@@ -802,10 +855,10 @@ window.abrirGestionCarpetas = function(){
         const body = document.querySelector('#formEditarDocumento .modal-body');
         if (tipoSel) tipoSel.innerHTML = '<option value="" selected>Seleccione...</option>';
         if (estSel) estSel.innerHTML = '<option value="" selected>Seleccione...</option>';
-        if (secSel) secSel.innerHTML = '<option value="" selected><?php echo getMsg('views.documentos.carpetas.sinCarpeta','Sin carpeta'); ?></option>';
+        if (secSel) secSel.innerHTML = '<option value="" selected>Sin carpeta</option>';
         
         const rolesCont = document.getElementById('editRolesContainer');
-        if(rolesCont) rolesCont.innerHTML = '<div class="text-muted small text-center"><?php echo getMsg('generales.cargando','Cargando roles...'); ?></div>';
+        if(rolesCont) rolesCont.innerHTML = '<div class="text-muted small text-center">Cargando roles...</div>';
 
         bs.show();
         cargarCatalogos().then(j => {
@@ -813,12 +866,12 @@ window.abrirGestionCarpetas = function(){
             const { tipos = [], estados = [], carpetas = [], roles = [] } = j.data;
             const fill = (selectEl, items, idKey, labelKey) => {
                 if (!selectEl) return;
-                selectEl.innerHTML = '<option value="" selected><?php echo getMsg('generales.form.seleccione','Seleccione...'); ?></option>' + items.map(it => `<option value="${it[idKey]}">${it[labelKey]}</option>`).join('');
+                selectEl.innerHTML = '<option value="" selected>Seleccione...</option>' + items.map(it => `<option value="${it[idKey]}">${it[labelKey]}</option>`).join('');
             };
             fill(tipoSel, tipos, 'id_tipo', 'nombre');
             fill(estSel, estados, 'id_estado', 'nombre');
             if (secSel) {
-                secSel.innerHTML = '<option value="" selected><?php echo getMsg('views.documentos.carpetas.sinCarpeta','Sin carpeta'); ?></option>' + window.buildFolderOptions(carpetas);
+                secSel.innerHTML = '<option value="" selected>Sin carpeta</option>' + window.buildFolderOptions(carpetas);
                 const sid = parseInt(info.idCarpeta || 0);
                 if (sid > 0) secSel.value = String(sid);
             }
@@ -866,8 +919,10 @@ window.abrirGestionCarpetas = function(){
                     }
                 }).catch(()=>{});
             }
-            document.getElementById('editDescripcion').value = info.descripcion || '';
-            document.getElementById('editDescripcion').focus();
+        document.getElementById('editDescripcion').value = info.descripcion || '';
+        document.getElementById('editDescripcion').focus();
+        const chkDl = document.getElementById('editPermitirDescarga');
+        if (chkDl) { chkDl.checked = (info && Object.prototype.hasOwnProperty.call(info,'permitirDescarga')) ? !!info.permitirDescarga : true; }
         }).catch(()=>{});
     };
 
@@ -875,26 +930,37 @@ window.abrirGestionCarpetas = function(){
     if (formEditar) {
         formEditar.addEventListener('submit', function(e){
             e.preventDefault();
+            const btn = formEditar.querySelector('button[type="submit"]');
+            const originalText = btn ? btn.innerHTML : '';
             const esPubChk = document.getElementById('editEsPublico');
             const rolesCont = document.getElementById('editRolesContainer');
             const isPublic = esPubChk ? !!esPubChk.checked : false;
             const hasRole = rolesCont ? (rolesCont.querySelectorAll('input:checked').length > 0) : true;
             if (!isPublic && !hasRole) {
-                ModalHandler.error('<?php echo getMsg('views.documentos.index.error.roles','Selecciona al menos un rol o marca el documento como público'); ?>');
+                ModalHandler.error('Selecciona al menos un rol o marca el documento como público');
                 return;
             }
             const fd = new FormData(formEditar);
+            (function(){ 
+                const chk = document.getElementById('editPermitirDescarga'); 
+                const allow = chk ? !!chk.checked : true; 
+                try { fd.set('permisos', JSON.stringify({ descarga: allow ? 1 : 0 })); } catch(_){ fd.set('permisos','{"descarga":1}'); } 
+            })();
             fd.append('accion','actualizar');
+            if(btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Guardando...'; }
             standardFetch(url, { method:'POST', body: fd }).then(j => {
                 if (j && j.success) {
                     const modalEl = document.getElementById('modalEditarDocumento');
                     const inst = bootstrap.Modal.getInstance(modalEl);
                     if (inst) inst.hide();
                     listarDocumentos();
+                    ModalHandler.success('Documento actualizado');
                 } else {
                     ModalHandler.error((j && j.message) || 'No se pudo actualizar');
                 }
-            }).catch(()=> ModalHandler.error('Error al actualizar documento'));
+            }).catch(()=> ModalHandler.error('Error al actualizar documento')).finally(() => {
+                if(btn) { btn.disabled = false; btn.innerHTML = originalText; }
+            });
         });
     }
 
@@ -902,16 +968,49 @@ window.abrirGestionCarpetas = function(){
     if (formNuevo) {
         formNuevo.addEventListener('submit', function(e) {
             e.preventDefault();
-            const esPubChk = document.getElementById('newEsPublico');
+            
+            // Reset custom validation states
+            const alertEl = document.getElementById('newDocAlert');
+            const rolesFeedback = document.getElementById('newRolesFeedback');
             const rolesCont = document.getElementById('newRolesContainer');
-            const isPublic = esPubChk ? !!esPubChk.checked : false;
-            const hasRole = rolesCont ? (rolesCont.querySelectorAll('input:checked').length > 0) : true;
-            if (!isPublic && !hasRole) {
-                ModalHandler.error('<?php echo getMsg('views.documentos.index.error.roles','Selecciona al menos un rol o marca el documento como público'); ?>');
+            
+            if(alertEl) alertEl.classList.add('d-none');
+            if(rolesFeedback) rolesFeedback.classList.add('d-none');
+            if(rolesCont) rolesCont.classList.remove('border-danger');
+
+            // Standard HTML5/Bootstrap Validation
+            if (!formNuevo.checkValidity()) {
+                e.stopPropagation();
+                formNuevo.classList.add('was-validated');
                 return;
             }
+
+            // Custom Validation: Roles vs Public
+            const esPubChk = document.getElementById('newEsPublico');
+            const isPublic = esPubChk ? !!esPubChk.checked : false;
+            const hasRole = rolesCont ? (rolesCont.querySelectorAll('input:checked').length > 0) : true;
+            
+            if (!isPublic && !hasRole) {
+                if(rolesFeedback) rolesFeedback.classList.remove('d-none');
+                if(rolesCont) rolesCont.classList.add('border-danger');
+                return;
+            }
+
+            formNuevo.classList.add('was-validated');
+
             const fd = new FormData(formNuevo);
+            (function(){ 
+                const chk = document.getElementById('newPermitirDescarga'); 
+                const allow = chk ? !!chk.checked : true; 
+                try { fd.set('permisos', JSON.stringify({ descarga: allow ? 1 : 0 })); } catch(_){ fd.set('permisos','{"descarga":1}'); } 
+            })();
             fd.append('accion','crear');
+            
+            // Disable button
+            const btn = formNuevo.querySelector('button[type="submit"]');
+            const originalText = btn ? btn.innerHTML : '';
+            if(btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Guardando...'; }
+
             standardFetch(url, {
                 method: 'POST',
                 body: fd
@@ -921,10 +1020,27 @@ window.abrirGestionCarpetas = function(){
                     const inst = bootstrap.Modal.getInstance(modalEl);
                     if (inst) inst.hide();
                     listarDocumentos();
+                    ModalHandler.success('Documento creado correctamente');
                 } else {
-                    ModalHandler.error((j && j.message) || 'No se pudo crear');
+                    const msg = (j && j.message) || 'No se pudo crear el documento';
+                    if(alertEl) {
+                        alertEl.textContent = msg;
+                        alertEl.classList.remove('d-none');
+                    } else {
+                        ModalHandler.error(msg);
+                    }
                 }
-            }).catch(() => ModalHandler.error('Error al crear documento'));
+            }).catch(() => {
+                const msg = 'Error de conexión o servidor';
+                 if(alertEl) {
+                        alertEl.textContent = msg;
+                        alertEl.classList.remove('d-none');
+                 } else {
+                        ModalHandler.error(msg);
+                 }
+            }).finally(() => {
+                if(btn) { btn.disabled = false; btn.innerHTML = originalText; }
+            });
         });
     }
     // Preview modal
@@ -1038,7 +1154,7 @@ window.abrirGestionCarpetas = function(){
   <div class="modal-dialog modal-xl">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="modalEditarDocumentoLabel"><i class="bi bi-pencil-square me-2"></i><?php echo getMsg('views.documentos.index.modal.editar','Editar documento'); ?></h5>
+        <h5 class="modal-title" id="modalEditarDocumentoLabel"><i class="bi bi-pencil-square me-2"></i>Editar documento</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <form id="formEditarDocumento">
@@ -1050,51 +1166,51 @@ window.abrirGestionCarpetas = function(){
               <div class="col-lg-8 border-end">
                   <div class="row g-2 mb-2">
                       <div class="col-md-8">
-                        <label class="form-label small mb-1"><?php echo getMsg('generales.tabla.nombre','Nombre'); ?></label>
+                        <label class="form-label small mb-1">Nombre</label>
                         <input type="text" class="form-control form-control-sm" name="nombre_original" id="editNombreOriginal" required minlength="2" />
                       </div>
                       <div class="col-md-4">
-                        <label class="form-label small mb-1"><?php echo getMsg('views.documentos.index.tabla.version','Versión'); ?></label>
+                        <label class="form-label small mb-1">Versión</label>
                         <input type="text" class="form-control form-control-sm" name="version" id="editVersion" />
                       </div>
                   </div>
 
                   <div class="mb-2">
-                    <label class="form-label small mb-1"><?php echo getMsg('views.documentos.index.form.nombrePortal','Nombre Visual (Portal)'); ?></label>
+                    <label class="form-label small mb-1">Nombre Visual (Portal)</label>
                     <input type="text" class="form-control form-control-sm" name="nombre_portal" id="editNombrePortal" placeholder="Nombre corto" />
-                    <div class="form-text" style="font-size: 0.75rem; margin-top: 2px;"><?php echo getMsg('views.documentos.index.form.nombrePortalHelp','Si vacío, usa nombre original.'); ?></div>
+                    <div class="form-text" style="font-size: 0.75rem; margin-top: 2px;">Si vacío, usa nombre original.</div>
                   </div>
 
                   <div class="row g-2 mb-2">
                     <div class="col-md-6">
-                      <label class="form-label small mb-1"><?php echo getMsg('generales.form.tipo','Tipo'); ?></label>
+                      <label class="form-label small mb-1">Tipo</label>
                       <select class="form-select form-select-sm" name="id_tipo" id="editTipo" required>
-                        <option value="" selected><?php echo getMsg('generales.form.seleccione','Seleccione...'); ?></option>
+                        <option value="" selected>Seleccione...</option>
                       </select>
                     </div>
                     <div class="col-md-6">
-                      <label class="form-label small mb-1"><?php echo getMsg('generales.form.estado','Estado'); ?></label>
+                      <label class="form-label small mb-1">Estado</label>
                       <select class="form-select form-select-sm" name="id_estado" id="editEstado" required>
-                        <option value="" selected><?php echo getMsg('generales.form.seleccione','Seleccione...'); ?></option>
+                        <option value="" selected>Seleccione...</option>
                       </select>
                     </div>
                   </div>
                    <div class="row g-2 mb-2">
                      <div class="col-md-8">
-                        <label class="form-label small mb-1"><?php echo getMsg('views.documentos.index.form.vigencia','Fecha de vigencia'); ?></label>
+                        <label class="form-label small mb-1">Fecha de vigencia</label>
                         <input type="datetime-local" class="form-control form-control-sm" name="fecha_vigencia" id="editFechaVigencia" />
                      </div>
                   </div>
 
                   <div class="row g-2 mb-2">
                       <div class="col-md-8">
-                          <label class="form-label small mb-1"><?php echo getMsg('views.documentos.index.form.carpeta','Carpeta de archivo'); ?></label>
+                          <label class="form-label small mb-1">Carpeta de archivo</label>
                           <div class="input-group input-group-sm">
                               <span class="input-group-text"><i class="bi bi-folder2-open"></i></span>
                               <select class="form-select" name="id_carpeta" id="editCarpeta">
-                                <option value="" selected><?php echo getMsg('views.documentos.carpetas.sinCarpeta','Sin carpeta'); ?></option>
+                                <option value="" selected>Sin carpeta</option>
                               </select>
-                              <button class="btn btn-outline-primary" type="button" onclick="abrirGestionCarpetas()" title="<?php echo getMsg('views.documentos.carpetas.titulo','Gestionar Carpetas'); ?>">
+                              <button class="btn btn-outline-primary" type="button" onclick="abrirGestionCarpetas()" title="Gestionar Carpetas">
                                   <i class="bi bi-plus-circle me-1"></i>
                               </button>
                           </div>
@@ -1102,40 +1218,53 @@ window.abrirGestionCarpetas = function(){
                       <div class="col-md-4 d-flex align-items-end">
                           <div class="form-check mb-1">
                             <input class="form-check-input" type="checkbox" name="destacado" id="editDestacado" value="1" <?php echo $isAdmin ? '' : 'disabled'; ?>>
-                            <label class="form-check-label small" for="editDestacado"><?php echo getMsg('views.documentos.index.form.carrusel','Carrusel'); ?></label>
+                            <label class="form-check-label small" for="editDestacado">Carrusel</label>
+                          </div>
+                      </div>
+                  </div>
+                  <div class="row g-2 mb-2">
+                      <div class="col-md-8"></div>
+                      <div class="col-md-4 d-flex align-items-end">
+                          <div class="form-check mb-1">
+                            <input class="form-check-input" type="checkbox" name="comunicado" id="editComunicado" value="1" <?php echo $isAdmin ? '' : 'disabled'; ?>>
+                            <label class="form-check-label small" for="editComunicado">Comunicados</label>
                           </div>
                       </div>
                   </div>
 
                   <div class="mb-2">
-                    <label class="form-label small mb-1"><?php echo getMsg('generales.form.descripcion','Descripción'); ?></label>
+                    <label class="form-label small mb-1">Descripción</label>
                     <textarea class="form-control form-control-sm" name="descripcion" id="editDescripcion" rows="2"></textarea>
                   </div>
               </div>
               
               <!-- Columna Derecha -->
               <div class="col-lg-4">
-                  <div class="card bg-light border-0 h-100">
-                      <div class="card-body p-2 d-flex flex-column">
-                          <div class="d-flex align-items-center justify-content-between mb-2">
-                            <label class="form-label small mb-0 fw-bold"><?php echo getMsg('views.documentos.index.form.visibilidad','Visibilidad'); ?></label>
-                            <div class="form-check form-switch m-0">
-                              <input class="form-check-input" type="checkbox" name="es_publico" id="editEsPublico" value="1">
-                              <label class="form-check-label small" for="editEsPublico"><?php echo getMsg('views.documentos.index.form.publico','Público (Todos)'); ?></label>
-                            </div>
-                          </div>
-                          <label class="form-label small mb-1 text-muted"><?php echo getMsg('views.documentos.index.form.rolesAcceso','Roles con acceso:'); ?></label>
-                          <div id="editRolesContainer" class="border rounded bg-white p-2 flex-grow-1" style="overflow-y: auto; min-height: 200px;">
-                              <div class="text-muted small text-center"><?php echo getMsg('generales.cargando','Cargando roles...'); ?></div>
+                          <div class="card bg-light border-0 h-100">
+                              <div class="card-body p-2 d-flex flex-column">
+                                  <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <label class="form-label small mb-0 fw-bold">Visibilidad</label>
+                                    <div class="form-check form-switch m-0">
+                                      <input class="form-check-input" type="checkbox" name="es_publico" id="editEsPublico" value="1">
+                                      <label class="form-check-label small" for="editEsPublico">Público (Todos)</label>
+                                    </div>
+                                  </div>
+                                  <label class="form-label small mb-1 text-muted">Roles con acceso:</label>
+                                  <div id="editRolesContainer" class="border rounded bg-white p-2 flex-grow-1" style="overflow-y: auto; min-height: 200px;">
+                                      <div class="text-muted small text-center">Cargando roles...</div>
+                                  </div>
+                                  <div class="form-check mt-2">
+                                      <input class="form-check-input" type="checkbox" id="editPermitirDescarga">
+                                      <label class="form-check-label small" for="editPermitirDescarga">Permitir descarga</label>
+                                  </div>
+                              </div>
                           </div>
                       </div>
                   </div>
-              </div>
-          </div>
-        </div>
+                </div>
         <div class="modal-footer py-1">
-          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?php echo getMsg('generales.accionCancelar','Cancelar'); ?></button>
-          <button type="submit" class="btn btn-primary btn-sm"><?php echo getMsg('generales.accionGuardar','Guardar'); ?></button>
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
         </div>
       </form>
     </div>
@@ -1145,22 +1274,22 @@ window.abrirGestionCarpetas = function(){
   <div class="modal-dialog modal-xl">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="previewDocModalLabel"><i class="bi bi-eye me-2"></i><?php echo getMsg('views.documentos.index.modal.vistaPrevia','Vista previa'); ?></h5>
+        <h5 class="modal-title" id="previewDocModalLabel"><i class="bi bi-eye me-2"></i>Vista previa</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body" style="height:75vh">
         <embed id="previewDocEmbed" src="" type="application/pdf" width="100%" height="100%" />
         <div id="previewDocFallback" class="d-none h-100 d-flex flex-column align-items-center justify-content-center">
             <i class="bi bi-file-earmark-x display-1 text-muted mb-3"></i>
-            <h4 class="mb-2"><?php echo getMsg('views.documentos.index.preview.noDisponible','Vista previa no disponible'); ?></h4>
-            <p class="text-muted mb-4" id="previewDocFallbackMsg"><?php echo getMsg('views.documentos.index.preview.noNavegador','Este archivo no se puede visualizar directamente en el navegador.'); ?></p>
+            <h4 class="mb-2">Vista previa no disponible</h4>
+            <p class="text-muted mb-4" id="previewDocFallbackMsg">Este archivo no se puede visualizar directamente en el navegador.</p>
             <button id="previewDocFallbackBtn" class="btn btn-primary btn-lg rounded-pill px-5">
-                <i class="bi bi-download me-2"></i> <?php echo getMsg('generales.accionDescargar','Descargar Archivo'); ?>
+                <i class="bi bi-download me-2"></i> Descargar Archivo
             </button>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><i class="bi bi-x-circle me-1"></i><?php echo getMsg('generales.accionCerrar','Cerrar'); ?></button>
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><i class="bi bi-x-circle me-1"></i>Cerrar</button>
       </div>
     </div>
   </div>
@@ -1177,7 +1306,7 @@ window.abrirGestionCarpetas = function(){
             <!-- Video tag para archivos locales -->
             <div id="videoPlayerWrapper" style="width:100%; height:100%; display:none; align-items:center; justify-content:center;">
                 <video id="videoPlayer" controls autoplay style="max-width: 100%; max-height: 100%; width: auto; height: auto;">
-                    <?php echo getMsg('generales.video.noSoporte','Tu navegador no soporta la reproducción de video.'); ?>
+                    Tu navegador no soporta la reproducción de video.
                 </video>
             </div>
         </div>

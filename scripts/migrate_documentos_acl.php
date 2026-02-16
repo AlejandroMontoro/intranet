@@ -45,6 +45,9 @@ if (!hasColumn($conn, 'documentos', 'destacado')) {
 if (!hasColumn($conn, 'documentos', 'excluir_dashboard')) {
     execq($conn, "ALTER TABLE `documentos` ADD COLUMN `excluir_dashboard` TINYINT(1) NOT NULL DEFAULT 0");
 }
+if (!hasColumn($conn, 'documentos', 'comunicado')) {
+    execq($conn, "ALTER TABLE `documentos` ADD COLUMN `comunicado` TINYINT(1) NOT NULL DEFAULT 0");
+}
 
 if (!hasTable($conn, 'documentos_roles')) {
     execq($conn, "CREATE TABLE `documentos_roles` (
@@ -67,7 +70,9 @@ if (hasColumn($conn, 'documentos', 'destacado')) {
 if (hasColumn($conn, 'documentos', 'excluir_dashboard')) {
     execq($conn, "UPDATE `documentos` SET `excluir_dashboard` = 0 WHERE `excluir_dashboard` IS NULL");
 }
+if (hasColumn($conn, 'documentos', 'comunicado')) {
+    execq($conn, "UPDATE `documentos` SET `comunicado` = 0 WHERE `comunicado` IS NULL");
+}
 
 echo "DONE\n";
 exit(0);
-

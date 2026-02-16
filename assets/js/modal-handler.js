@@ -187,15 +187,11 @@ window.ModalHandler = window.ModalHandler || {
             existingModal.remove();
         }
 
-        // Centralizar textos de botones con MESSAGES si está disponible
-        const cancelText = (window.MESSAGES && window.MESSAGES.generales && window.MESSAGES.generales.accionCancelar)
-          ? window.MESSAGES.generales.accionCancelar
-          : 'Cancelar';
+        // Centralizar textos de botones
+        const cancelText = 'Cancelar';
         const confirmTextFinal = (confirmButtonText && String(confirmButtonText).trim().length > 0)
           ? confirmButtonText
-          : ((window.MESSAGES && window.MESSAGES.generales && window.MESSAGES.generales.accionEliminar)
-              ? window.MESSAGES.generales.accionEliminar
-              : 'Eliminar');
+          : 'Eliminar';
 
         // Crear el modal dinámicamente
         const modalHTML = `
@@ -409,17 +405,13 @@ window.ModalHandler = window.ModalHandler || {
      * @param {Function} onCancel - Función a ejecutar al cancelar (opcional)
      */
     customConfirm: function(title, message, confirmText, cancelText, type, onConfirm, onCancel) {
-        // Valores por defecto con MESSAGES cuando están disponibles
+        // Valores por defecto
         confirmText = (confirmText && String(confirmText).trim().length > 0)
           ? confirmText
-          : ((window.MESSAGES && window.MESSAGES.generales && window.MESSAGES.generales.accionConfirmar)
-              ? window.MESSAGES.generales.accionConfirmar
-              : 'Aceptar');
+          : 'Aceptar';
         cancelText = (cancelText && String(cancelText).trim().length > 0)
           ? cancelText
-          : ((window.MESSAGES && window.MESSAGES.generales && window.MESSAGES.generales.accionCancelar)
-              ? window.MESSAGES.generales.accionCancelar
-              : 'Cancelar');
+          : 'Cancelar';
         type = type || 'warning';
         // Cerrar todos los modales abiertos antes de mostrar el nuevo
         const openModals = document.querySelectorAll('.modal.show');

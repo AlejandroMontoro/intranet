@@ -121,6 +121,13 @@ class SessionManager {
             return; // Ya existe
         }
 
+        // Definir textos usando I18N o fallbacks
+        const title = 'Sesión a punto de expirar';
+        const bodyText = 'Tu sesión expirará en <strong id="sessionCountdown">5:00</strong> minutos.';
+        const questionText = '¿Deseas mantener tu sesión activa?';
+        const keepAliveText = 'Seguir conectado';
+        const logoutText = 'Cerrar sesión';
+
         const modalHtml = `
             <div class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" id="sessionModal" tabindex="-1" aria-labelledby="sessionModalLabel" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
@@ -128,18 +135,18 @@ class SessionManager {
                         <div class="modal-header bg-warning text-dark">
                             <h5 class="modal-title" id="sessionModalLabel">
                                 <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                                Sesión a punto de expirar
+                                ${title}
                             </h5>
                         </div>
                         <div class="modal-body">
-                            <p class="mb-3">Tu sesión expirará en <strong id="sessionCountdown">5:00</strong> minutos.</p>
-                            <p class="mb-0 text-muted">¿Deseas mantener tu sesión activa?</p>
+                            <p class="mb-3">${bodyText}</p>
+                            <p class="mb-0 text-muted">${questionText}</p>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" id="logoutNow" class="btn btn-outline-danger">Cerrar sesión</button>
+                            <button type="button" id="logoutNow" class="btn btn-outline-danger">${logoutText}</button>
                             <button type="button" id="keepSessionAlive" class="btn btn-success">
                                 <i class="bi bi-arrow-clockwise me-1"></i>
-                                Seguir conectado
+                                ${keepAliveText}
                             </button>
                         </div>
                     </div>
@@ -365,14 +372,16 @@ class SessionManager {
         this.clearTimers();
         // Cerrando sesión
         
+        const logoutMsg = 'Cerrando sesión...';
+        
         // Mostrar mensaje de carga
         document.body.innerHTML = `
             <div class="d-flex justify-content-center align-items-center vh-100">
                 <div class="text-center">
                     <div class="spinner-border text-primary mb-3" role="status">
-                        <span class="visually-hidden">Cerrando sesión...</span>
+                        <span class="visually-hidden">${logoutMsg}</span>
                     </div>
-                    <p>Cerrando sesión...</p>
+                    <p>${logoutMsg}</p>
                 </div>
             </div>
         `;

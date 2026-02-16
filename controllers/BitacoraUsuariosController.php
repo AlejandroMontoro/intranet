@@ -7,7 +7,6 @@
 session_start();
 require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../config/config.php';
-require_once __DIR__ . '/../config/messages.php';
 require_once __DIR__ . '/../helpers/BitacoraServicio.php';
 
 class BitacoraUsuariosController extends BaseController {
@@ -40,18 +39,18 @@ class BitacoraUsuariosController extends BaseController {
                 default:
                     $this->bitacora->registrarEvento('BITACORA_USUARIOS_CONSULTAR', 'denegado', [
                         'tipo_recurso' => 'bitacora',
-                        'descripcion' => getMsg('common.invalidAction', 'Acción no válida')
+                        'descripcion' => 'Acción no válida'
                     ]);
-                    $this->sendErrorResponse(getMsg('common.invalidAction', 'Acción no válida'), 400, 'INVALID_ACTION');
+                    $this->sendErrorResponse('Acción no válida', 400, 'INVALID_ACTION');
                     break;
             }
         } catch (Exception $e) {
             error_log('Error en BitacoraUsuariosController: ' . $e->getMessage());
             $this->bitacora->registrarEvento('BITACORA_USUARIOS_CONSULTAR', 'error', [
                 'tipo_recurso' => 'bitacora',
-                'descripcion' => getMsg('common.serverError', 'Excepción procesando petición')
+                'descripcion' => 'Excepción procesando petición'
             ]);
-            $this->sendErrorResponse(getMsg('common.serverError', 'Error interno del servidor'), 500, 'SERVER_ERROR');
+            $this->sendErrorResponse('Error interno del servidor', 500, 'SERVER_ERROR');
         }
     }
 
@@ -148,7 +147,7 @@ class BitacoraUsuariosController extends BaseController {
 
         $stmt = $this->conn->prepare($sql);
         if (!$stmt) {
-            $this->sendErrorResponse(getMsg('common.errorPreparingQuery', 'Error preparando consulta'), 500, 'ERROR_PREPARING_QUERY');
+            $this->sendErrorResponse('Error preparando consulta', 500, 'ERROR_PREPARING_QUERY');
             return;
         }
 

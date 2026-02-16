@@ -120,7 +120,7 @@ document.getElementById("formConfiguracionSistema").addEventListener("submit", f
         })
         .then(data => {
             if (data.success) {
-                ModalHandler.success("Configuración actualizada correctamente.", function () {
+                ModalHandler.success('Configuración guardada correctamente', function () {
                     // Actualizar vista previa y aplicar tema sin recargar
                     const select = document.getElementById('color_menu');
                     if (select) {
@@ -138,13 +138,13 @@ document.getElementById("formConfiguracionSistema").addEventListener("submit", f
                     cargarConfiguracion();
                 });
             } else {
-                ModalHandler.error("Error al actualizar: " + (data.message || "Error desconocido"));
+                ModalHandler.error('Error: ' + (data.message || "Error desconocido"));
             }
         })
         .catch(error => {
             console.error("Error completo:", error);
             // Mostrar el mensaje que proviene del servidor si está disponible
-            ModalHandler.error("Error al actualizar: " + (error.message || "Error desconocido"));
+            ModalHandler.error('Error: ' + (error.message || "Error desconocido"));
         });
 });
 
@@ -165,8 +165,8 @@ function manejarMensajeMantenimiento() {
     const cambioEstado = checkboxMantenimiento ? (checkboxMantenimiento.checked !== estadoInicialMantenimiento) : false;
     if (cambioEstado) {
         const msg = checkboxMantenimiento && checkboxMantenimiento.checked
-            ? 'Has activado el modo mantenimiento. Recuerda guardar la configuración para aplicar.'
-            : 'Has desactivado el modo mantenimiento. Recuerda guardar la configuración para aplicar.';
+            ? 'El modo mantenimiento ha sido activado'
+            : 'El modo mantenimiento ha sido desactivado';
         if (window.ModalHandler && typeof window.ModalHandler.info === 'function') {
             window.ModalHandler.info(msg);
         }
@@ -215,7 +215,7 @@ function manejarMensajeTheme() {
     if (!select) return;
     const hayCambio = estadoInicialTheme !== null && select.value !== estadoInicialTheme;
     if (hayCambio && window.ModalHandler && typeof window.ModalHandler.info === 'function') {
-        window.ModalHandler.info('Has cambiado el color del menú lateral. Recuerda guardar la configuración para aplicar.');
+        window.ModalHandler.info('El tema del menú se ha actualizado');
     }
 }
 

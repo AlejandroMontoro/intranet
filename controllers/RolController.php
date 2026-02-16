@@ -436,29 +436,29 @@ class RolController extends BaseController {
         $botones = '<div class="d-flex gap-1">';
 
         // Ver usuarios
-        $botones .= '<i class="bi bi-people text-info cursor-pointer action-icon" onclick="verUsuariosRol(' . $rol['id'] . ')" data-bs-toggle="tooltip" title="' . getMsg('generales.accionVerUsuarios', 'Ver usuarios') . '"></i>';
+        $botones .= '<i class="bi bi-people text-info cursor-pointer action-icon" onclick="verUsuariosRol(' . $rol['id'] . ')" data-bs-toggle="tooltip" title="Ver usuarios"></i>';
 
         // Editar (solo si no está cancelado)
         if ($rol['estatus'] !== 'B') {
-            $botones .= '<i class="bi bi-pencil text-primary cursor-pointer action-icon" onclick="editarRol(' . $rol['id'] . ')" data-bs-toggle="tooltip" title="' . getMsg('generales.accionEditar', 'Editar') . '"></i>';
+            $botones .= '<i class="bi bi-pencil text-primary cursor-pointer action-icon" onclick="editarRol(' . $rol['id'] . ')" data-bs-toggle="tooltip" title="Editar"></i>';
         }
 
         // Botones de estado según el estatus actual
         switch ($rol['estatus']) {
             case 'A':
-                $botones .= '<i class="bi bi-toggle-on text-success cursor-pointer action-icon" onclick="cambiarEstadoRol(' . $rol['id'] . ', this, 0)" data-bs-toggle="tooltip" title="' . getMsg('generales.accionDesactivar', 'Desactivar') . '"></i>';
-                $botones .= '<i class="bi bi-trash text-danger cursor-pointer action-icon" onclick="cancelarRol(' . $rol['id'] . ')" data-bs-toggle="tooltip" title="' . getMsg('generales.accionDarDeBaja', 'Dar de baja') . '"></i>';
+                $botones .= '<i class="bi bi-toggle-on text-success cursor-pointer action-icon" onclick="cambiarEstadoRol(' . $rol['id'] . ', this, 0)" data-bs-toggle="tooltip" title="Desactivar"></i>';
+                $botones .= '<i class="bi bi-trash text-danger cursor-pointer action-icon" onclick="cancelarRol(' . $rol['id'] . ')" data-bs-toggle="tooltip" title="Dar de baja"></i>';
                 break;
             case 'D':
-                $botones .= '<i class="bi bi-toggle-off text-warning cursor-pointer action-icon" onclick="cambiarEstadoRol(' . $rol['id'] . ', this, 1)" data-bs-toggle="tooltip" title="' . getMsg('generales.accionActivar', 'Activar') . '"></i>';
-                $botones .= '<i class="bi bi-trash text-danger cursor-pointer action-icon" onclick="cancelarRol(' . $rol['id'] . ')" data-bs-toggle="tooltip" title="' . getMsg('generales.accionDarDeBaja', 'Dar de baja') . '"></i>';
+                $botones .= '<i class="bi bi-toggle-off text-warning cursor-pointer action-icon" onclick="cambiarEstadoRol(' . $rol['id'] . ', this, 1)" data-bs-toggle="tooltip" title="Activar"></i>';
+                $botones .= '<i class="bi bi-trash text-danger cursor-pointer action-icon" onclick="cancelarRol(' . $rol['id'] . ')" data-bs-toggle="tooltip" title="Dar de baja"></i>';
                 break;
             case 'B':
                 // Los roles dados de baja no pueden cambiar de estado
-                $botones .= '<i class="bi bi-x-circle-fill text-muted" title="' . getMsg('generales.estadoDadoBajaPermanente', 'Dado de baja permanentemente') . '"></i>';
+                $botones .= '<i class="bi bi-x-circle-fill text-muted" title="Dado de baja permanentemente"></i>';
                 break;
             default:
-                $botones .= '<i class="bi bi-question-circle text-muted" title="' . getMsg('generales.estadoDesconocido', 'Estado desconocido') . '"></i>';
+                $botones .= '<i class="bi bi-question-circle text-muted" title="Estado desconocido"></i>';
         }
 
         // Acción permanente consolidada: usar solo "Dar de baja" (cancelar)

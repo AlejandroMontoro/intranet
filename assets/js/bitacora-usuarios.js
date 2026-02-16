@@ -13,8 +13,20 @@
     window.BASE_URL = __baseRaw.endsWith('/') ? __baseRaw : (__baseRaw + '/');
   }
 
-  // Headers de tabla centralizados desde MESSAGES, disponibles para todas las funciones
-  const H = (window.MESSAGES && MESSAGES.bitacora && MESSAGES.bitacora.table && MESSAGES.bitacora.table.headers) || {};
+  // Headers de tabla hardcoded
+  const H = {
+    fecha: 'Fecha',
+    usuario: 'Usuario',
+    usuario_id: 'Usuario ID',
+    modulo: 'Módulo',
+    accion: 'Acción',
+    estado: 'Estado',
+    descripcion: 'Descripción',
+    recurso: 'Recurso',
+    ruta: 'Ruta',
+    ip: 'IP',
+    navegador: 'Navegador'
+  };
 
   // Inicialización inmediata para vistas cargadas dinámicamente (sin DOMContentLoaded)
   (function initIfPresent() {
@@ -60,8 +72,17 @@
    * Muestra modal informativo: ¿Qué puedes hacer aquí?
    */
   function mostrarAyudaBitacora() {
-    const contenido = MESSAGES.bitacora.ayuda.html;
-    ModalHandler.show(MESSAGES.bitacora.ayuda.title, contenido, 'info');
+    const contenido = `
+      <p>Utiliza los filtros para buscar eventos específicos:</p>
+      <ul>
+        <li><strong>Usuario:</strong> Filtra por nombre de usuario.</li>
+        <li><strong>Estado:</strong> Éxito, Error, Advertencia, Info.</li>
+        <li><strong>Rango de Fechas:</strong> Filtra por fecha de ocurrencia.</li>
+      </ul>
+      <p>La tabla muestra los últimos eventos registrados. Puedes exportar los datos visibles a CSV.</p>
+    `;
+    const titulo = 'Ayuda - Bitácora';
+    ModalHandler.show(titulo, contenido, 'info');
   }
   /**
    * Handler: limpiar filtros
@@ -184,7 +205,7 @@
       contenedor.innerHTML = `
         <div class="alert alert-danger" role="alert">
           <i class="bi bi-x-circle me-2"></i>
-          ${error.message || (window.MESSAGES && MESSAGES.bitacora && MESSAGES.bitacora.cargar && MESSAGES.bitacora.cargar.error) || (window.MESSAGES && MESSAGES.generales && MESSAGES.generales.errorNetwork) || 'Error de conexión'}
+          ${error.message || 'Error de conexión al cargar la bitácora'}
         </div>
       `;
     });
@@ -198,11 +219,12 @@
     const contenedor = document.getElementById('tablaBitacoraUsuarios');
     if (!contenedor) return;
 
+    // Fallback si no hay datos
     if (!eventos.length) {
       contenedor.innerHTML = `
         <div class="alert alert-info" role="alert">
           <i class="bi bi-info-circle me-2"></i>
-          ${(window.MESSAGES && MESSAGES.bitacora && MESSAGES.bitacora.sinResultados) || 'No hay datos'}
+          No hay registros para mostrar
         </div>
       `;
       return;
@@ -224,17 +246,18 @@
     `).join('');
 
     // Construir toolbar minimal y ubicarla en el header para menor protagonismo
+    const copyTitle = 'Copiar al portapapeles';
     const toolbarHeaderHTML = `
       <span id="bitacoraExportToolbar" class="float-end">
         <div class="btn-group btn-group-sm" role="group" aria-label="Exportación">
-          <button type="button" class="btn btn-outline-secondary" id="expCopy" data-bs-toggle="tooltip" title="${(window.MESSAGES && MESSAGES.bitacora && MESSAGES.bitacora.toolbar && MESSAGES.bitacora.toolbar.copiarTitle) || 'Copiar'}"><i class="bi bi-clipboard"></i></button>
+          <button type="button" class="btn btn-outline-secondary" id="expCopy" data-bs-toggle="tooltip" title="${copyTitle}"><i class="bi bi-clipboard"></i></button>
           <button type="button" class="btn btn-outline-secondary" id="expCsv" data-bs-toggle="tooltip" title="CSV"><i class="bi bi-filetype-csv"></i></button>
         </div>
       </span>
     `;
 
     // Plantilla de tabla
-    const H = (window.MESSAGES && MESSAGES.bitacora && MESSAGES.bitacora.table && MESSAGES.bitacora.table.headers) || {};
+    // Usamos H definido globalmente
     const tablaHTML = `
       <table class="table table-bordered table-hover table-sm align-middle" id="bitacoraTable">
         <thead>
@@ -344,7 +367,7 @@
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(text);
             if (typeof ModalHandler !== 'undefined' && ModalHandler.success) {
-              ModalHandler.success(MESSAGES.bitacora.copiar.success);
+              ModalHandler.success('Datos copiados al portapapeles');
             }
           } else {
             const ta = document.createElement('textarea');

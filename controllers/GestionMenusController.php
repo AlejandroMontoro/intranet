@@ -7,7 +7,6 @@
 session_start();
 require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../config/config.php';
-require_once __DIR__ . '/../config/messages.php';
 require_once __DIR__ . '/../models/MenuModel.php';
 require_once __DIR__ . '/../helpers/BitacoraServicio.php';
 
@@ -32,7 +31,7 @@ class GestionMenusController extends BaseController
     {
         // Verificar que el usuario esté autenticado
         if (!isset($_SESSION['user_id'])) {
-            $this->sendErrorResponse(getMsg('common.notAuthorized', 'No autorizado'), 401, 'NOT_AUTHORIZED');
+            $this->sendErrorResponse('No autorizado', 401, 'NOT_AUTHORIZED');
             return;
         }
         
@@ -41,9 +40,9 @@ class GestionMenusController extends BaseController
             // Auditoría: método no permitido
             $this->bitacora->registrarEvento('MENU_PETICION', 'denegado', [
                 'tipo_recurso' => 'menu',
-                'descripcion' => getMsg('common.methodNotAllowed', 'Método no permitido')
+                'descripcion' => 'Método no permitido'
             ]);
-            $this->sendErrorResponse(getMsg('common.methodNotAllowed', 'Método no permitido'), 405, 'METHOD_NOT_ALLOWED');
+            $this->sendErrorResponse('Método no permitido', 405, 'METHOD_NOT_ALLOWED');
             return;
         }
         
@@ -53,9 +52,9 @@ class GestionMenusController extends BaseController
             // Auditoría: acción no especificada
             $this->bitacora->registrarEvento('MENU_PETICION', 'denegado', [
                 'tipo_recurso' => 'menu',
-                'descripcion' => getMsg('common.invalidRequest', 'Acción no especificada')
+                'descripcion' => 'Acción no especificada'
             ]);
-            $this->sendErrorResponse(getMsg('common.invalidRequest', 'Acción no especificada'), 400, 'INVALID_REQUEST');
+            $this->sendErrorResponse('Acción no especificada', 400, 'INVALID_REQUEST');
             return;
         }
         
@@ -89,9 +88,9 @@ class GestionMenusController extends BaseController
                     // Auditoría: acción inválida
                     $this->bitacora->registrarEvento('MENU_PETICION', 'denegado', [
                         'tipo_recurso' => 'menu',
-                        'descripcion' => getMsg('common.invalidAction', 'Acción no válida')
+                        'descripcion' => 'Acción no válida'
                     ]);
-                    $this->sendErrorResponse(getMsg('common.invalidAction', 'Acción no válida'), 400, 'INVALID_ACTION');
+                    $this->sendErrorResponse('Acción no válida', 400, 'INVALID_ACTION');
                     break;
             }
         } catch (Exception $e) {
@@ -99,9 +98,9 @@ class GestionMenusController extends BaseController
             // Auditoría: error procesando petición
             $this->bitacora->registrarEvento('MENU_PETICION', 'error', [
                 'tipo_recurso' => 'menu',
-                'descripcion' => getMsg('common.serverError', 'Excepción procesando petición')
+                'descripcion' => 'Excepción procesando petición'
             ]);
-            $this->sendErrorResponse(getMsg('common.serverError', 'Error interno del servidor'), 500, 'SERVER_ERROR');
+            $this->sendErrorResponse('Error interno del servidor', 500, 'SERVER_ERROR');
         }
     }
 
